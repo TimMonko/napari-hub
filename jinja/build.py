@@ -31,7 +31,7 @@ import charts
 HERE = Path(__file__).parent
 OUT = HERE / "_site"
 DEFAULT_RECORDS = (
-    HERE.parent.parent / "plugin-api.worktrees" / "record" / "site" / "api" / "hub" / "v0"
+    HERE.parent.parent / "plugin-api.worktrees" / "record" / "site" / "api" / "v1"
 )
 
 

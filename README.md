@@ -1,9 +1,9 @@
 # napari-hub prototypes (local only)
 
 Several builds of the same hub, compared side by side before one is chosen.
-Every prototype reads the same data: plugin-api's records (`api/hub/v0`:
+Every prototype reads the same data: plugin-api's records (`api/v1`:
 `plugins.json` and `plugins/<name>.json`), built locally in
-`../plugin-api.worktrees/record/site/api/hub/v0`. Set `PLUGIN_API_RECORDS`
+`../plugin-api.worktrees/record/site/api/v1`. Set `PLUGIN_API_RECORDS`
 to use another copy.
 
 | Folder | Stack | Preview |

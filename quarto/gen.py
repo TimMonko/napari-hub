@@ -1,6 +1,6 @@
 """Write one Quarto page per plugin from plugin-api's records.
 
-Every fact comes from the record (plugin-api's ``api/hub/v0``); this script
+Every fact comes from the record (plugin-api's ``api/v1``); this script
 only decides what a plugin page says and in what order. The page body is
 Markdown; the README is the record's ready-made HTML.
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 DEFAULT_RECORDS = (
-    HERE.parent.parent / "plugin-api.worktrees" / "record" / "site" / "api" / "hub" / "v0"
+    HERE.parent.parent / "plugin-api.worktrees" / "record" / "site" / "api" / "v1"
 )
 OUT = HERE / "plugins"
 

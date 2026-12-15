@@ -1,6 +1,6 @@
 // The plugins collection: plugin-api's records, one entry per plugin.
 //
-// Every fact comes from the record (api/hub/v0/plugins/<name>.json); the
+// Every fact comes from the record (api/v1/plugins/<name>.json); the
 // schema below lists only the fields this site uses, and Astro checks them
 // at build time.
 import fs from "node:fs";
@@ -9,7 +9,7 @@ import { defineCollection, z } from "astro:content";
 
 const RECORDS =
   process.env.PLUGIN_API_RECORDS ??
-  path.resolve("../../plugin-api.worktrees/record/site/api/hub/v0");
+  path.resolve("../../plugin-api.worktrees/record/site/api/v1");
 
 const link = z.object({ label: z.string(), url: z.string(), kind: z.string() });
 

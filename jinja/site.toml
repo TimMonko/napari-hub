@@ -1,6 +1,6 @@
 # What the napari hub says, and where. Change the site here; the templates
 # only lay it out. Plugin facts come from plugin-api's records: a `field` is
-# a field of its PluginRecord (api/hub/v0/schema.json).
+# a field of its PluginRecord (api/v1/schema.json).
 
 [site]
 title = "napari hub"

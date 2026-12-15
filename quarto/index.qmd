@@ -1,0 +1,23 @@
+---
+title: napari plugins
+listing:
+  id: plugins
+  contents: plugins/*.qmd
+  type: grid
+  grid-columns: 3
+  fields: [title, subtitle, description, categories, date]
+  sort: "date desc"
+  sort-ui: [title, date]
+  filter-ui: [title, subtitle, description]
+  categories: true
+  page-size: 30
+  date-format: iso
+  field-display-names:
+    date: "Last updated"
+---
+
+Discover, install and read about napari plugins. Filter by type on the right,
+or [search every README](search.qmd).
+
+::: {#plugins}
+:::

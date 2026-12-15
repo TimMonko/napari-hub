@@ -1,0 +1,9 @@
+/_site/
+/.quarto/
+/.pixi/
+/plugins/
+/plugins.json
+/readme.css
+*_files/
+
+**/*.quarto_ipynb

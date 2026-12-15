@@ -1,0 +1,33 @@
+---
+title: The plugin ecosystem
+execute:
+  echo: false
+---
+
+```{python}
+import json
+
+import altair as alt
+import pandas as pd
+
+cards = pd.DataFrame(json.load(open("plugins.json", encoding="utf-8")))
+cards["year"] = pd.to_datetime(cards["first_released"]).dt.year
+cards["on conda-forge"] = cards["conda_name"].notna()
+```
+
+There are `{python} len(cards)` napari plugins on PyPI;
+`{python} int(cards["on conda-forge"].sum())` of them are on conda-forge.
+
+## New plugins each year
+
+```{python}
+by_year = (
+    cards.groupby(["year", "on conda-forge"]).size().reset_index(name="plugins")
+)
+alt.Chart(by_year).mark_bar().encode(
+    x=alt.X("year:O", title="First released"),
+    y=alt.Y("plugins:Q", title="Plugins"),
+    color=alt.Color("on conda-forge:N", title="On conda-forge"),
+    tooltip=["year", "on conda-forge", "plugins"],
+).properties(width="container", height=320)
+```

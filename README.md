@@ -9,6 +9,7 @@ to use another copy.
 | Folder | Stack | Preview |
 |---|---|---|
 | `quarto/` | Quarto website, napari-quarto-theme, Pagefind | `pixi run preview` → http://localhost:8201 |
+| `astro/` | Astro, the Jinja prototype's markup and CSS as components, Pagefind | `pixi run preview` → http://localhost:8202 |
 
 Each prototype builds the same three things: the plugin list with filters,
 a plugin page, and an ecosystem page with one Altair plot.

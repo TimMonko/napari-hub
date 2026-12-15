@@ -1,0 +1,14 @@
+[workspace]
+name = "napari-hub-astro"
+description = "Prototype: the napari hub built with Astro"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+
+[dependencies]
+nodejs = ">=22"
+
+[tasks]
+install = { cmd = "npm install", inputs = ["package.json"], outputs = ["node_modules/.package-lock.json"], description = "Install Astro and Pagefind from npm" }
+build = { cmd = "npm run build", depends-on = ["install"], description = "Build dist/ from the records, then index it with Pagefind" }
+preview = { cmd = "npm run preview", depends-on = ["build"], description = "Build, then serve dist/ on http://localhost:8202" }
+serve = { cmd = "npm run preview", description = "Serve the last build on http://localhost:8202" }

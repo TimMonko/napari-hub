@@ -1,0 +1,57 @@
+---
+// One plugin's page.
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import Values from "../../components/Values.astro";
+import { TYPE_LABELS } from "../../lib/plugins.js";
+
+export async function getStaticPaths() {
+  const plugins = await getCollection("plugins");
+  return plugins.map((entry) => ({ params: { name: entry.id }, props: { plugin: entry.data } }));
+}
+const { plugin } = Astro.props;
+const conda = plugin.conda_name?.split("/");
+---
+<Base title={`${plugin.display_name} | napari hub`} description={plugin.summary}>
+  <article class="plugin" data-pagefind-body>
+    <header class="plugin-header">
+      <h1 data-pagefind-meta="display_name">{plugin.display_name}</h1>
+      <p class="summary">{plugin.summary}</p>
+      <p class="byline">{plugin.authors.join(", ") || "Unknown authors"}</p>
+      <ul class="links">
+        {plugin.links.map((link) => (
+          <li><a class="link" href={link.url} rel="noreferrer">
+            {link.kind !== "website" && <Icon name={link.kind} />}{link.label}
+          </a></li>
+        ))}
+      </ul>
+    </header>
+
+    <div class="plugin-body">
+      <section class="readme" aria-label="Description" data-pagefind-weight="2">
+        <h2>Install</h2>
+        <pre><code>pip install {plugin.name}</code></pre>
+        {conda && <pre><code>conda install -c {conda[0]} {conda[1]}</code></pre>}
+        {plugin.readme_html ? <Fragment set:html={plugin.readme_html} /> : <p class="missing">No description available.</p>}
+      </section>
+
+      <aside class="facts" aria-label="Plugin details">
+        <dl>
+          <dt>Version</dt><dd>{plugin.version}</dd>
+          <dt>Last updated</dt><dd>{plugin.last_updated ?? "Unknown"}</dd>
+          <dt>First released</dt><dd>{plugin.first_released ?? "Unknown"}</dd>
+          <dt>License</dt><dd>{plugin.license ?? "Not declared"}</dd>
+          <dt>Plugin type</dt>
+          <dd><Values items={plugin.plugin_types.map((t) => TYPE_LABELS[t] ?? t)} filter="plugin_types" /></dd>
+          <dt>Python versions</dt>
+          <dd>{plugin.python_versions.length ? <Values items={plugin.python_versions} query="python" filter="python_versions" /> : (plugin.requires_python ?? "Not declared")}</dd>
+          <dt>Operating systems</dt><dd><Values items={plugin.operating_systems} /></dd>
+          <dt>Reads</dt><dd><Values items={plugin.reads} query="readerFileExtensions" /></dd>
+          <dt>Writes</dt><dd><Values items={plugin.writes} query="writerFileExtensions" /></dd>
+          <dt>Requirements</dt><dd><Values items={plugin.requirements} /></dd>
+        </dl>
+      </aside>
+    </div>
+  </article>
+</Base>

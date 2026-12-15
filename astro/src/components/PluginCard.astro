@@ -1,0 +1,29 @@
+---
+// One plugin in the list. The data-* attributes are what the filters read.
+import { TYPE_LABELS, readFormats, writtenFormats } from "../lib/plugins.js";
+const { plugin } = Astro.props;
+const root = import.meta.env.BASE_URL;
+---
+<li
+  class="card"
+  data-name={plugin.name}
+  data-title={plugin.display_name.toLowerCase()}
+  data-updated={plugin.last_updated ?? ""}
+  data-released={plugin.first_released ?? ""}
+  data-types={plugin.plugin_types.join(" ")}
+  data-python={plugin.python_versions.join(" ")}
+  data-reads={readFormats(plugin.reads).join(" ")}
+  data-writes={writtenFormats(plugin.writes).join(" ")}
+>
+  <h3><a href={`${root}plugins/${plugin.name}.html`}>{plugin.display_name}</a></h3>
+  <p class="card-summary">{plugin.summary}</p>
+  <p class="card-meta">
+    <span>{plugin.authors.join(", ") || "Unknown authors"}</span>
+    {plugin.last_updated && <span>Updated <time datetime={plugin.last_updated}>{plugin.last_updated}</time></span>}
+  </p>
+  {plugin.plugin_types.length > 0 && (
+    <ul class="tags" aria-label="Plugin type">
+      {plugin.plugin_types.map((t) => <li>{TYPE_LABELS[t] ?? t}</li>)}
+    </ul>
+  )}
+</li>

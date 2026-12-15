@@ -1,0 +1,16 @@
+{
+  "name": "napari-hub-astro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build && pagefind --site dist --glob \"plugins/*.html\" && node scripts/pagefind-ids.mjs",
+    "preview": "astro preview --port 8202"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "pagefind": "^1.6.0",
+    "vega": "^6.4.2",
+    "vega-embed": "^7.5.0",
+    "vega-lite": "^6.5.0"
+  }
+}

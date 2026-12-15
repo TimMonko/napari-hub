@@ -1,0 +1,19 @@
+[workspace]
+name = "napari-hub-eleventy"
+description = "Prototype: the napari hub built with Eleventy, Nunjucks templates and site.toml"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+
+[dependencies]
+nodejs = ">=22"
+# Only for the charts: Altair writes each one as a Vega-Lite spec (JSON).
+python = "3.13.*"
+altair = "*"
+pandas = "*"
+
+[tasks]
+install = { cmd = "npm install", inputs = ["package.json"], outputs = ["node_modules/.package-lock.json"], description = "Install Eleventy and Pagefind from npm" }
+charts = { cmd = "python charts.py", description = "Write charts/*.json from the records with Altair" }
+build = { cmd = "npm run build", depends-on = ["install", "charts"], description = "Build _site/ from the records, then index it with Pagefind" }
+preview = { cmd = "python -m http.server 8204 -d _site", depends-on = ["build"], description = "Build, then serve _site/ on http://localhost:8204" }
+serve = { cmd = "python -m http.server 8204 -d _site", description = "Serve the last build on http://localhost:8204" }

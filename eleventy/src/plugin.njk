@@ -1,0 +1,68 @@
+---
+layout: base.njk
+root: "../"
+pagination:
+  data: records.full
+  size: 1
+  alias: plugin
+permalink: "plugins/{{ plugin.name }}.html"
+eleventyComputed:
+  title: "{{ plugin.display_name }}"
+  description: "{{ plugin.summary }}"
+---
+{#- One plugin's page. The facts and their order are in src/_data/site.toml. -#}
+{% macro fact(spec, plugin, site, root) -%}
+  {#- An empty list is truthy in JavaScript, hence the length checks. #}
+  {%- set value = plugin[spec.field] %}
+  {%- if (not value or value.length == 0) and spec.fallback %}{% set value = plugin[spec.fallback] %}{% endif %}
+  {%- if (value is string and value) or value is number -%}
+    {{ value }}
+    {%- if spec.filter %}<span hidden data-pagefind-filter="{{ spec.filter }}">{{ value }}</span>{% endif %}
+  {%- elif value and value.length -%}
+    <ul class="values">
+      {%- for item in value %}
+      {%- set text = site[spec.labels][item] if spec.labels else item %}
+      <li>{% if spec.query %}<a href="{{ root }}index.html?{{ spec.query }}={{ item | urlencode }}">{{ text }}</a>{% else %}{{ text }}{% endif %}</li>
+      {%- endfor %}
+    </ul>
+    {%- if spec.filter %}{% for item in value %}<span hidden data-pagefind-filter="{{ spec.filter }}">{{ item }}</span>{% endfor %}{% endif %}
+  {%- elif value is string or value == null -%}
+    Not declared
+  {%- else -%}
+    <p class="missing">Not declared</p>
+  {%- endif -%}
+{%- endmacro %}
+<article class="plugin" data-pagefind-body>
+  <header class="plugin-header">
+    <h1 data-pagefind-meta="display_name">{{ plugin.display_name }}</h1>
+    <p class="summary">{{ plugin.summary }}</p>
+    <p class="byline">{{ plugin.authors | join(", ") or "Unknown authors" }}</p>
+    <ul class="links">
+      {%- for link in plugin.links %}
+      <li><a class="link" href="{{ link.url }}" rel="noreferrer">
+        {%- if link.kind != "website" %}{% icon link.kind %}{% endif %}{{ link.label }}</a></li>
+      {%- endfor %}
+    </ul>
+  </header>
+
+  <div class="plugin-body">
+    <section class="readme" aria-label="Description" data-pagefind-weight="2">
+      <h2>Install</h2>
+      <pre><code>pip install {{ plugin.name }}</code></pre>
+      {%- if plugin.conda_name %}
+      {%- set conda = plugin.conda_name | condaParts %}
+      <pre><code>conda install -c {{ conda[0] }} {{ conda[1] }}</code></pre>
+      {%- endif %}
+      {%- if plugin.readme_html %}{{ plugin.readme_html | safe }}{% else %}<p class="missing">No description available.</p>{% endif %}
+    </section>
+
+    <aside class="facts" aria-label="Plugin details">
+      <dl>
+        {%- for spec in site.plugin_page.facts %}
+        <dt>{{ spec.label }}</dt>
+        <dd>{{ fact(spec, plugin, site, root) }}</dd>
+        {%- endfor %}
+      </dl>
+    </aside>
+  </div>
+</article>

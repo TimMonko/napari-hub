@@ -16,6 +16,12 @@ to use another copy.
 Each prototype builds the same three things: the plugin list with filters,
 a plugin page, and an ecosystem page with one Altair plot.
 
+## Plugin manager prototype
+
+`plugin-manager/pixi.toml`: conda-forge napari with the plugin manager from
+TimMonko/napari-plugin-manager `proto/plugin-api-record`, reading the online
+records. `pixi run branch` once, then `pixi run napari`.
+
 ## Online
 
 https://timmonko.github.io/napari-hub/ has the Astro, Jinja and Eleventy

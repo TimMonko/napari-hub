@@ -15,3 +15,11 @@ to use another copy.
 
 Each prototype builds the same three things: the plugin list with filters,
 a plugin page, and an ecosystem page with one Altair plot.
+
+## Online
+
+https://timmonko.github.io/napari-hub/ has the Astro, Jinja and Eleventy
+prototypes, rebuilt daily and on every push to `main` by
+`.github/workflows/pages.yml` (records from TimMonko/plugin-api's
+`preview/pages` branch and npe2api's daily index). Build the same folder
+locally with `scripts/build-pages.sh [out] [base]`.

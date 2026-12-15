@@ -1,2 +1,4 @@
 .pixi/
 __pycache__/
+_pages/
+.data/

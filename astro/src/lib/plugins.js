@@ -1,5 +1,8 @@
 // Small helpers shared by the pages.
 
+/** The site's base path, always ending in "/": prefix internal links with it. */
+export const root = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
 export const TYPE_LABELS = {
   widget: "Widget",
   reader: "Reader",

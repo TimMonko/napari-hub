@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>napari hub prototypes</title>
+  <link rel="icon" href="jinja/static/images/napari-favicon.svg">
+  <style>
+    body { font: 16px/1.55 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+    h1 { margin-bottom: .2rem; } .sub { color: #555; margin-top: 0; }
+    table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid #ddd; vertical-align: top; }
+    code { background: #f3f3f3; padding: .1rem .3rem; border-radius: 3px; } pre { background: #f3f3f3; padding: .7rem; overflow-x: auto; }
+    a { color: #0b62a4; }
+  </style>
+</head>
+<body>
+  <h1>napari hub prototypes</h1>
+  <p class="sub">The same hub, built three ways, from the same data. Built {{ built }}.</p>
+
+  <table>
+    <tr><th>Prototype</th><th>How it's written</th></tr>
+    <tr><td><a href="astro/">Astro</a></td><td>JavaScript components (<code>.astro</code> files): data at the top, HTML below.</td></tr>
+    <tr><td><a href="eleventy/">Eleventy</a></td><td>JavaScript build, Nunjucks templates (nearly Jinja), the site described in <code>site.toml</code>.</td></tr>
+    <tr><td><a href="jinja/">Jinja</a></td><td>Python build script, Jinja templates, the same <code>site.toml</code>.</td></tr>
+  </table>
+  <p>All three produce the same pages: what differs is the source you'd edit.
+    Source: <a href="https://github.com/TimMonko/napari-hub">TimMonko/napari-hub</a>.
+    Plots are Altair (Python) everywhere except Astro's, written as Vega-Lite by hand.</p>
+
+  <h2>Try the same change in each</h2>
+  <ol>
+    <li>Add an "On conda-forge" filter to the plugin list.</li>
+    <li>Show a conda-forge badge and the latest version on each card.</li>
+    <li>Add a prose page with an Altair plot.</li>
+  </ol>
+
+  <h2>Data</h2>
+  <p>Every prototype reads plugin-api's records, one per plugin:
+    <a href="https://timmonko.github.io/plugin-api/api/v1/plugins.json">api/v1/plugins.json</a>
+    (<a href="https://timmonko.github.io/plugin-api/api/v1/schema.json">schema</a>),
+    built daily from <a href="https://github.com/napari/plugin-api-data">plugin-api-data</a>
+    by <a href="https://github.com/TimMonko/plugin-api">TimMonko/plugin-api</a>.</p>
+
+  <h2>Plugin manager</h2>
+  <p>The plugin manager prototype reads the same records in one request, offers extras
+    (<code>plugin[all]</code>) for PyPI installs, and warns in a conda environment when
+    conda-forge is behind PyPI. In a napari environment:</p>
+  <pre>pip install "napari-plugin-manager @ git+https://github.com/TimMonko/napari-plugin-manager@proto/plugin-api-record"
+NAPARI_PLUGIN_API_URL=https://timmonko.github.io/plugin-api/api napari</pre>
+  <p>(PowerShell: <code>$env:NAPARI_PLUGIN_API_URL = "https://timmonko.github.io/plugin-api/api"</code>, then <code>napari</code>.)</p>
+</body>
+</html>

@@ -48,8 +48,7 @@ function pagefind() {
     fetch(new URL("pagefind/ids.json", document.baseURI)).then((r) => r.json()),
   ]).then(async ([pf, ids]) => {
     await pf.init(); // fetch the WebAssembly and index metadata now
-    pf.ids = ids; // Pagefind result id -> plugin name
-    return pf;
+    return { search: pf.debouncedSearch, ids }; // ids: Pagefind result id -> plugin name
   });
   return pagefindPromise;
 }
@@ -57,7 +56,7 @@ function pagefind() {
 async function search() {
   const term = state.q;
   const pf = await pagefind();
-  const response = await pf.debouncedSearch(term, {}, 120);
+  const response = await pf.search(term, {}, 120);
   // null: a newer keystroke replaced this search. A changed term: the box
   // was changed while this one ran.
   if (response === null || state.q !== term) return;

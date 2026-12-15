@@ -1,0 +1,5 @@
+{#- icon("github"): an icon drawn inline (templates/icons/), filled with
+    currentColor. Decorative: the link text beside it says what it is. #}
+{% macro icon(name) -%}
+<span class="icon" aria-hidden="true">{% include "icons/" ~ name ~ ".svg" %}</span>
+{%- endmacro %}

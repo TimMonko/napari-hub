@@ -1,0 +1,20 @@
+[workspace]
+name = "napari-hub-jinja"
+description = "Prototype: the napari hub from site.toml, Jinja templates and Markdown pages"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+
+[dependencies]
+python = "3.13.*"
+jinja2 = "*"
+markdown-it-py = "*"
+altair = "*"
+pandas = "*"
+
+[pypi-dependencies]
+pagefind = { version = "*", extras = ["bin"] }
+
+[tasks]
+build = { cmd = "python build.py", description = "Build _site/ from the records, site.toml and pages/" }
+preview = { cmd = "python -m http.server 8203 -d _site", depends-on = ["build"], description = "Build, then serve _site/ on http://localhost:8203" }
+serve = { cmd = "python -m http.server 8203 -d _site", description = "Serve the last build on http://localhost:8203" }

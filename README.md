@@ -19,13 +19,14 @@ a plugin page, and an ecosystem page with one Altair plot.
 ## Plugin manager prototype
 
 `plugin-manager/pixi.toml`: conda-forge napari with the plugin manager from
-TimMonko/napari-plugin-manager `proto/plugin-api-record`, reading the online
-records. `pixi run branch` once, then `pixi run napari`.
+TimMonko/napari-plugin-manager `proto/plugin-api-record`, reading the
+records from the Cloudflare preview. `pixi run branch` once, then `pixi run napari`.
 
 ## Online
 
 https://timmonko.github.io/napari-hub/ has the Astro, Jinja and Eleventy
 prototypes, rebuilt daily and on every push to `main` by
-`.github/workflows/pages.yml` (records from TimMonko/plugin-api's
-`preview/pages` branch and npe2api's daily index). Build the same folder
+`.github/workflows/pages.yml`, with the records downloaded from the
+plugin-api preview on Cloudflare (`scripts/fetch-records.py`; set
+`PLUGIN_API_URL` for another deployment). Build the same folder
 locally with `scripts/build-pages.sh [out] [base]`.

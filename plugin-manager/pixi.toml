@@ -22,7 +22,8 @@ pyqt6 = "*"   # napari 0.10 needs Qt 6; conda-forge's `pyqt` is Qt 5
 uv = "*"    # swaps in the branch (much faster than pip)
 
 [activation.env]
-NAPARI_PLUGIN_API_URL = "https://timmonko.github.io/plugin-api/api"
+# The plugin-api preview on Cloudflare (TimMonko/plugin-api, daily).
+NAPARI_PLUGIN_API_URL = "https://plugin-api-preview.npe2api-worker.workers.dev/api"
 
 [tasks]
 branch = "uv pip install --python $CONDA_PREFIX --no-deps --reinstall git+https://github.com/TimMonko/napari-plugin-manager.git@proto/plugin-api-record"

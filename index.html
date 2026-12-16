@@ -36,10 +36,10 @@
 
   <h2>Data</h2>
   <p>Every prototype reads plugin-api's records, one per plugin:
-    <a href="https://timmonko.github.io/plugin-api/api/v1/plugins.json">api/v1/plugins.json</a>
-    (<a href="https://timmonko.github.io/plugin-api/api/v1/schema.json">schema</a>),
-    built daily from <a href="https://github.com/napari/plugin-api-data">plugin-api-data</a>
-    by <a href="https://github.com/TimMonko/plugin-api">TimMonko/plugin-api</a>.</p>
+    <a href="https://plugin-api-preview.npe2api-worker.workers.dev/api/v1/plugins.json">api/v1/plugins.json</a>
+    (<a href="https://plugin-api-preview.npe2api-worker.workers.dev/api/v1/schema.json">schema</a>),
+    served by the plugin-api Cloudflare Worker (a preview, <a href="https://plugin-api-preview.npe2api-worker.workers.dev/api/v1/">v1 index</a>),
+    rebuilt daily from npe2api's index by <a href="https://github.com/TimMonko/plugin-api">TimMonko/plugin-api</a>.</p>
 
   <h2>Plugin manager</h2>
   <p>The plugin manager prototype reads the same records in one request, offers extras
@@ -53,7 +53,7 @@ pixi run napari</pre>
   <p>Then Plugins &gt; Install/Uninstall Plugins, and look at napari-ndev: it's behind on conda-forge.
     Or with pip, in any napari environment:</p>
   <pre>pip install "napari-plugin-manager @ git+https://github.com/TimMonko/napari-plugin-manager@proto/plugin-api-record"
-NAPARI_PLUGIN_API_URL=https://timmonko.github.io/plugin-api/api napari</pre>
-  <p>(PowerShell: <code>$env:NAPARI_PLUGIN_API_URL = "https://timmonko.github.io/plugin-api/api"</code>, then <code>napari</code>.)</p>
+NAPARI_PLUGIN_API_URL=https://plugin-api-preview.npe2api-worker.workers.dev/api napari</pre>
+  <p>(PowerShell: <code>$env:NAPARI_PLUGIN_API_URL = "https://plugin-api-preview.npe2api-worker.workers.dev/api"</code>, then <code>napari</code>.)</p>
 </body>
 </html>

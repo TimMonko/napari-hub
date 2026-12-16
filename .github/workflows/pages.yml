@@ -2,9 +2,9 @@ name: Prototypes on GitHub Pages
 
 # Builds the Astro, Jinja and Eleventy prototypes from plugin-api's records
 # and serves them at https://timmonko.github.io/napari-hub/. The records are
-# built here from npe2api's daily index with TimMonko/plugin-api's
-# preview/pages branch (the same build as its own Pages preview), so one
-# checkout replaces 717 downloads.
+# downloaded from the API, as the real hub will read them: by default the
+# Cloudflare preview (TimMonko/plugin-api, refreshed daily at 05:30 UTC);
+# set the PLUGIN_API_URL repository variable to read another deployment.
 
 on:
   workflow_dispatch:
@@ -25,37 +25,21 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      PLUGIN_API_URL: ${{ vars.PLUGIN_API_URL || 'https://plugin-api-preview.npe2api-worker.workers.dev/api' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check out plugin-api (the records' code)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: TimMonko/plugin-api
-          ref: preview/pages
-          path: .data/plugin-api
-          persist-credentials: false
-      - name: Check out npe2api's index (public/ only)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: napari/npe2api
-          path: .data/npe2api
-          sparse-checkout: public
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: false
-      - name: Build the records
-        working-directory: .data/plugin-api
-        run: uv run -p 3.13 --no-project --with-requirements requirements.txt python scripts/build_site.py --public ../npe2api/public --out site
+      - name: Download the records from plugin-api
+        run: python3 scripts/fetch-records.py .data/records
       - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
           run-install: false
           manifest-path: jinja/pixi.toml
           cache: false
       - name: Build the prototypes
-        run: PLUGIN_API_RECORDS="$PWD/.data/plugin-api/site/api/v1" scripts/build-pages.sh _pages /napari-hub
+        run: PLUGIN_API_RECORDS="$PWD/.data/records" scripts/build-pages.sh _pages /napari-hub
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _pages

@@ -1,0 +1,65 @@
+---
+// One plugin in a list: what you need to decide whether to open it.
+import type { Plugin } from "../content.config";
+import { TYPE_LABELS } from "../lib/facts";
+import { href } from "../lib/paths";
+
+interface Props {
+  plugin: Plugin;
+}
+const { plugin } = Astro.props;
+---
+<li class="card">
+  <h3><a href={href(`plugins/${plugin.name}`)}>{plugin.display_name}</a></h3>
+  <p class="summary">{plugin.summary}</p>
+  <p class="meta">
+    <span>{plugin.authors.join(", ") || "Unknown authors"}</span>
+    {plugin.last_updated && <span>Updated <time datetime={plugin.last_updated}>{plugin.last_updated}</time></span>}
+  </p>
+  {plugin.plugin_types.length > 0 && (
+    <ul class="tags" aria-label="Plugin type">
+      {plugin.plugin_types.map((t) => <li>{TYPE_LABELS[t]}</li>)}
+    </ul>
+  )}
+</li>
+
+<style>
+  .card {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+  }
+  .summary {
+    margin: 0.25rem 0;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .tags {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--panel);
+    font-size: 0.8rem;
+  }
+</style>

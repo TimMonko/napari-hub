@@ -1,0 +1,85 @@
+---
+// One plugin's page: who made it, what it does (README), the facts.
+import { getCollection } from "astro:content";
+import FactList from "../../components/FactList.astro";
+import PluginLinks from "../../components/PluginLinks.astro";
+import Readme from "../../components/Readme.astro";
+import type { Plugin } from "../../content.config";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const plugins = await getCollection("plugins");
+  return plugins.map(({ id, data }) => ({ params: { name: id }, props: { plugin: data } }));
+}
+
+const { plugin } = Astro.props as { plugin: Plugin };
+---
+<Base title={`${plugin.display_name} | napari hub`} description={plugin.summary}>
+  <article>
+    <header>
+      <h1>{plugin.display_name}</h1>
+      <p class="summary">{plugin.summary}</p>
+      <p class="byline">{plugin.authors.join(", ") || "Unknown authors"}</p>
+      <PluginLinks links={plugin.links} />
+    </header>
+
+    <div class="body">
+      <section aria-labelledby="about">
+        <h2 id="about" class="visually-hidden">About</h2>
+        <h2>Install</h2>
+        <pre><code>pip install {plugin.name}</code></pre>
+        <Readme html={plugin.readme_html} />
+      </section>
+      <aside aria-label="Plugin details">
+        <FactList plugin={plugin} />
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  header {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  h1 {
+    margin: 0 0 0.25rem;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+  }
+  .summary {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .byline {
+    margin: 0.25rem 0 0.9rem;
+    color: var(--muted);
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 2.5rem;
+    margin-top: 1.5rem;
+  }
+  @media (max-width: 52rem) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    aside {
+      order: -1;
+    }
+  }
+  aside {
+    align-self: start;
+    position: sticky;
+    top: 1rem;
+    padding: 1rem;
+    border-radius: var(--radius);
+    background: var(--panel);
+  }
+  pre {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: var(--panel);
+    overflow-x: auto;
+  }
+</style>

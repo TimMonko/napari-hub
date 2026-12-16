@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build every prototype and put them in one folder for GitHub Pages:
-#   <out>/index.html, <out>/astro/, <out>/jinja/, <out>/eleventy/
+#   <out>/index.html, <out>/astro/, <out>/astro-v2/, <out>/jinja/, <out>/eleventy/
 #
 #   scripts/build-pages.sh [out] [base]
 #
@@ -20,6 +20,9 @@ mkdir -p "$out"
 
 HUB_BASE="$base/astro/" pixi run --manifest-path astro/pixi.toml build
 cp -r astro/dist "$out/astro"
+
+HUB_BASE="$base/astro-v2/" pixi run --manifest-path astro-v2/pixi.toml build
+cp -r astro-v2/dist "$out/astro-v2"
 
 pixi run --manifest-path jinja/pixi.toml build
 cp -r jinja/_site "$out/jinja"

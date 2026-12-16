@@ -1,0 +1,44 @@
+---
+// A plugin's README, as plugin-api renders and sanitizes it (readme_html).
+// Code blocks carry Pygments' classes; napari's code colours style them.
+import "../brand/pygments.css";
+
+interface Props {
+  html: string;
+}
+const { html } = Astro.props;
+---
+{html ? <div class="readme"><Fragment set:html={html} /></div> : <p class="missing">No description available.</p>}
+
+<style>
+  .readme {
+    max-width: var(--measure);
+    overflow-wrap: anywhere;
+  }
+  .readme :global(img) {
+    height: auto;
+  }
+  .readme :global(pre) {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+  .readme :global(:not(pre) > code) {
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+    background: var(--panel);
+  }
+  .readme :global(table) {
+    border-collapse: collapse;
+    display: block;
+    overflow-x: auto;
+  }
+  .readme :global(th),
+  .readme :global(td) {
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--rule);
+  }
+  .missing {
+    color: var(--muted);
+  }
+</style>

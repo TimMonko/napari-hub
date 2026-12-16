@@ -1,9 +1,42 @@
 ---
-// The home page. Stage 2 (skeleton): the frame only; the plugin list and
-// search come with the records (stage 3) and Pagefind (stage 4).
+// The home page: every plugin, newest update first. Works without
+// JavaScript; stage 4 adds Pagefind's search and filters on top.
+import { getCollection } from "astro:content";
+import PluginCard from "../components/PluginCard.astro";
 import Base from "../layouts/Base.astro";
+
+const plugins = (await getCollection("plugins"))
+  .map((entry) => entry.data)
+  .sort((a, b) => (b.last_updated ?? "").localeCompare(a.last_updated ?? ""));
 ---
 <Base>
-  <h1>Explore napari plugins</h1>
-  <p>Work in progress: the Astro-first rebuild of the napari hub.</p>
+  <section class="intro">
+    <h1>Explore napari plugins</h1>
+    <p>
+      {plugins.length} plugins that add readers, writers, widgets, sample data and themes to{" "}
+      <a href="https://napari.org">napari</a>. <a href="https://napari.org/stable/plugins/">Write your own</a>.
+    </p>
+  </section>
+  <section aria-labelledby="plugins-heading">
+    <h2 id="plugins-heading" class="visually-hidden">Plugins</h2>
+    <ol class="cards">
+      {plugins.map((plugin) => <PluginCard plugin={plugin} />)}
+    </ol>
+  </section>
 </Base>
+
+<style>
+  .intro h1 {
+    margin-bottom: 0.25rem;
+  }
+  .intro p {
+    margin-top: 0;
+    max-width: var(--measure);
+    color: var(--muted);
+  }
+  .cards {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

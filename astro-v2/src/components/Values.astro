@@ -1,0 +1,40 @@
+---
+// A fact's values: a short list inline; a long one shows `limit` and puts
+// the rest behind "show all".
+interface Props {
+  values: string[];
+  limit?: number;
+}
+const { values, limit = Infinity } = Astro.props;
+const shown = values.slice(0, limit);
+const rest = values.slice(limit);
+---
+<ul class="values">{shown.map((value) => <li>{value}</li>)}</ul>
+{rest.length > 0 && (
+  <details>
+    <summary>Show all {values.length}</summary>
+    <ul class="values">{rest.map((value) => <li>{value}</li>)}</ul>
+  </details>
+)}
+
+<style>
+  .values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  details {
+    margin-top: 0.25rem;
+  }
+  summary {
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 0.9em;
+  }
+  details .values {
+    margin-top: 0.25rem;
+  }
+</style>

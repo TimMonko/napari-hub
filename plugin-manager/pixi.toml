@@ -7,7 +7,7 @@
 # napari comes from conda-forge, so the plugin manager treats this as a
 # conda environment: plugins that are behind on conda-forge get a warning,
 # and PyPI installs offer extras. conda-forge's napari depends on its own
-# napari-plugin-manager, so `branch` replaces that with pip afterwards.
+# napari-plugin-manager, so `branch` replaces that with uv afterwards.
 # If `pixi run version` ever shows 0.1.12 again, rerun `pixi run branch`.
 
 [workspace]
@@ -19,12 +19,12 @@ platforms = ["win-64", "linux-64", "osx-arm64", "osx-64"]
 python = "3.13.*"
 napari = "*"
 pyqt6 = "*"   # napari 0.10 needs Qt 6; conda-forge's `pyqt` is Qt 5
-pip = "*"
+uv = "*"    # swaps in the branch (much faster than pip)
 
 [activation.env]
 NAPARI_PLUGIN_API_URL = "https://timmonko.github.io/plugin-api/api"
 
 [tasks]
-branch = "python -m pip install --no-deps --force-reinstall git+https://github.com/TimMonko/napari-plugin-manager.git@proto/plugin-api-record"
+branch = "uv pip install --python $CONDA_PREFIX --no-deps --reinstall git+https://github.com/TimMonko/napari-plugin-manager.git@proto/plugin-api-record"
 version = "python -c \"import importlib.metadata as m; print(m.version('napari-plugin-manager'))\""
 napari = "napari"

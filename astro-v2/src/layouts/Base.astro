@@ -1,0 +1,43 @@
+---
+// Every page's frame: head, napari.org's header and footer.
+import "../styles/global.css";
+// The logo, light colours (a standalone SVG has no color-scheme of its own).
+import favicon from "../brand/logo.svg?url";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "napari hub", description = "Discover napari plugins" } = Astro.props;
+// Pages link without ".html"; the canonical address is the same.
+const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <meta name="theme-color" content="#80d1ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#4d485c" media="(prefers-color-scheme: dark)" />
+    <!-- The saved theme, before the first paint, so the page doesn't flash. -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <SiteHeader />
+    <main><slot /></main>
+    <SiteFooter>Plugin data from the napari plugin API. Prototype (Astro, v2).</SiteFooter>
+  </body>
+</html>

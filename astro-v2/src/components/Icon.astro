@@ -1,0 +1,19 @@
+---
+// One of napari's brand icons (src/brand/icons), inline, in currentColor.
+const icons = import.meta.glob<string>("../brand/icons/*.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+export type IconName = "napari" | "napari-hub" | "github" | "pypi" | "bluesky" | "linkedin" | "image-sc" | "zulip";
+
+interface Props {
+  name: IconName;
+}
+
+const { name } = Astro.props;
+const svg = icons[`../brand/icons/${name}.svg`];
+if (!svg) throw new Error(`No brand icon "${name}" (run pixi run brand)`);
+---
+<Fragment set:html={svg} />

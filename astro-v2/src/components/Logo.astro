@@ -1,0 +1,45 @@
+---
+// The napari logo: one drawing for light mode, one for dark (they may be
+// different variants, e.g. jedi and sith; scripts/brand.py picks them).
+// display can't take light-dark(), so this is the one place that repeats
+// the mode rule: the OS's dark mode unless the page chose light, or a page
+// that chose dark (as napari-tokens.css).
+import dark from "../brand/logo-dark.svg?url";
+import light from "../brand/logo-light.svg?url";
+
+interface Props {
+  size?: string;
+}
+const { size = "2rem" } = Astro.props;
+---
+<span class="logo" style={`--size: ${size}`}>
+  <img class="light" src={light} alt="" />
+  <img class="dark" src={dark} alt="" />
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+  }
+  img {
+    width: var(--size);
+    height: var(--size);
+  }
+  .dark {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .light {
+      display: none;
+    }
+    :global(:root:not([data-theme="light"])) .dark {
+      display: block;
+    }
+  }
+  :global(:root[data-theme="dark"]) .light {
+    display: none;
+  }
+  :global(:root[data-theme="dark"]) .dark {
+    display: block;
+  }
+</style>

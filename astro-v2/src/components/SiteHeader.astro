@@ -1,7 +1,7 @@
 ---
 // napari.org's navbar: the logo, the site's pages, the theme toggle.
-import logo from "../brand/logo.svg?raw";
 import { href } from "../lib/paths";
+import Logo from "./Logo.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
 const nav = [
@@ -12,7 +12,7 @@ const here = Astro.url.pathname.replace(/\.html$/, "");
 ---
 <header class="site-header">
   <a class="site-title" href={href()}>
-    <span class="logo"><Fragment set:html={logo} /></span>
+    <Logo />
     napari hub
   </a>
   <nav aria-label="Site">
@@ -43,11 +43,6 @@ const here = Astro.url.pathname.replace(/\.html$/, "");
     gap: 0.6rem;
     font-size: 1.25rem;
     font-weight: 600;
-  }
-  .logo {
-    display: inline-flex;
-    width: 2rem;
-    height: 2rem;
   }
   nav {
     display: flex;

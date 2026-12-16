@@ -9,7 +9,7 @@ to use another copy.
 | Folder | Stack | Preview |
 |---|---|---|
 | `quarto/` | (dropped 2026-12-15) Quarto website, napari-quarto-theme, Pagefind | `pixi run preview` → http://localhost:8201 |
-| `astro/` | Astro, the Jinja prototype's markup and CSS as components, Pagefind | `pixi run preview` → http://localhost:8202 |
+| `astro/` | Astro, the Jinja prototype's markup and CSS as components; the same Altair charts (`charts.py`) shown with a `<Chart>` component; Pagefind | `pixi run preview` → http://localhost:8202 |
 | `eleventy/` | Eleventy, Nunjucks templates, the same `site.toml`; Altair charts written to JSON by `charts.py` and embedded with a `{% chart %}` shortcode; Pagefind | `pixi run preview` → http://localhost:8204 |
 | `jinja/` | `site.toml` (nav, types, plugin-page facts), Jinja templates, Markdown pages with Altair charts (`charts.py`), Pagefind | `pixi run preview` → http://localhost:8203 |
 

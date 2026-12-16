@@ -1,47 +1,16 @@
 ---
-// The ecosystem page: one Vega-Lite chart, with the data counted at build time.
+// The ecosystem page. The chart comes from charts.py (Altair), as in the
+// Eleventy and Jinja prototypes.
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
+import Chart from "../components/Chart.astro";
 
 const plugins = (await getCollection("plugins")).map((e) => e.data);
-const counts = {};
-for (const p of plugins) {
-  if (!p.first_released) continue;
-  const key = `${p.first_released.slice(0, 4)}|${p.conda_name ? "yes" : "no"}`;
-  counts[key] = (counts[key] ?? 0) + 1;
-}
-const values = Object.entries(counts).map(([key, plugins]) => {
-  const [year, conda] = key.split("|");
-  return { year, "on conda-forge": conda, plugins };
-});
 const onConda = plugins.filter((p) => p.conda_name).length;
-const spec = {
-  $schema: "https://vega.github.io/schema/vega-lite/v5.json",
-  width: "container",
-  height: 320,
-  background: "transparent",
-  data: { values },
-  mark: "bar",
-  encoding: {
-    x: { field: "year", type: "ordinal", title: "First released" },
-    y: { field: "plugins", type: "quantitative", title: "Plugins" },
-    color: { field: "on conda-forge", type: "nominal", title: "On conda-forge" },
-    tooltip: [{ field: "year" }, { field: "on conda-forge" }, { field: "plugins" }],
-  },
-};
 ---
 <Base title="Ecosystem | napari hub">
   <h1>The plugin ecosystem</h1>
   <p>There are {plugins.length} napari plugins on PyPI; {onConda} of them are on conda-forge.</p>
   <h2>New plugins each year</h2>
-  <div id="chart" style="width: 100%" data-spec={JSON.stringify(spec)}></div>
+  <Chart name="new_plugins_by_year" />
 </Base>
-
-<script>
-  import embed from "vega-embed";
-  const el = document.getElementById("chart");
-  const dark = () =>
-    document.documentElement.dataset.theme === "dark" ||
-    (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-  embed(el, JSON.parse(el.dataset.spec), { actions: false, theme: dark() ? "dark" : undefined });
-</script>

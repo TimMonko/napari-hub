@@ -18,8 +18,9 @@ python = "3.13.*"
 # From napari-sphinx-theme#246 until it's released; `pixi update
 # napari-sphinx-theme` moves to the branch's newest commit.
 napari-sphinx-theme = { git = "https://github.com/napari/napari-sphinx-theme", branch = "brand/02-brand-folder" }
-# The napari logos.
-napari-resources = "==1.0.2"
+# The napari logos: the "auto" logo (light and dark in one, light-dark())
+# from napari-resources' logos/clean-auto branch until it's released.
+napari-resources = { git = "https://github.com/napari/napari-resources", branch = "logos/clean-auto" }
 
 [tasks]
 install = { cmd = "npm install", inputs = ["package.json"], outputs = ["node_modules/.package-lock.json"], description = "Install Astro and the other npm packages" }

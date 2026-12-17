@@ -1,12 +1,13 @@
 """Copy napari's brand files and logos from the installed packages into src/brand/.
 
-pixi installs napari-sphinx-theme (colours, code colours, icons) and
+pixi installs napari-sphinx-theme (colours, code colours, icons, links) and
 napari-resources (logos); pixi.lock pins both. This copies what the site
 uses, so components import it like any other source file and Vite bundles it:
 
     src/brand/napari-tokens.css   palette and light/dark roles
     src/brand/pygments.css        code colours
     src/brand/icons/*.svg         icons in currentColor
+    src/brand/links.json          napari.org's footer links
     src/brand/logo.svg            the logo, light and dark in one (napari-resources'
                                   "auto" mode: light-dark(), safe to inline)
     src/brand/SOURCE.md           which package versions (and commit) it came from
@@ -45,7 +46,7 @@ def source(dist: str) -> str:
 def main() -> None:
     shutil.rmtree(OUT, ignore_errors=True)
     (OUT / "icons").mkdir(parents=True)
-    for name in ("napari-tokens.css", "pygments.css"):
+    for name in ("napari-tokens.css", "pygments.css", "links.json"):
         shutil.copy2(THEME_BRAND / name, OUT / name)
     for icon in sorted((THEME_BRAND / "icons").glob("*.svg")):
         shutil.copy2(icon, OUT / "icons" / icon.name)

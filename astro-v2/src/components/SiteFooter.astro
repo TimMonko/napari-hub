@@ -1,20 +1,13 @@
 ---
-// napari.org's footer: the community links, as napari-sphinx-theme has them.
+// napari.org's footer: the community links from napari-sphinx-theme's
+// brand/links.json, the same file napari.org's footer is built from.
+import links from "../brand/links.json";
 import Icon, { type IconName } from "./Icon.astro";
-
-const links: { label: string; url: string; icon: IconName; rel?: string }[] = [
-  { label: "napari", url: "https://napari.org", icon: "napari" },
-  { label: "Code", url: "https://github.com/napari", icon: "github" },
-  { label: "Bluesky", url: "https://bsky.app/profile/napari.org", icon: "bluesky" },
-  { label: "LinkedIn", url: "https://www.linkedin.com/company/napari", icon: "linkedin" },
-  { label: "Forum", url: "https://forum.image.sc/tag/napari", icon: "image-sc" },
-  { label: "Chat", url: "https://napari.zulipchat.com", icon: "zulip" },
-];
 ---
 <footer class="site-footer">
   <nav aria-label="napari community">
-    {links.map((link) => (
-      <a href={link.url} rel={link.rel}><Icon name={link.icon} /><span>{link.label}</span></a>
+    {links.footer.map((link) => (
+      <a href={link.url} title={link.title}><Icon name={link.icon as IconName} /><span>{link.label}</span></a>
     ))}
   </nav>
   <p><slot /></p>

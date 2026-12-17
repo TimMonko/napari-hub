@@ -1,14 +1,10 @@
 ---
-// The home page: search and filters over every plugin (Finder), with the
-// plain list, newest update first, for pages without JavaScript.
+// The home page: every plugin, with search and filters (Finder).
 import { getCollection } from "astro:content";
 import Finder from "../components/Finder.astro";
-import PluginCard from "../components/PluginCard.astro";
 import Base from "../layouts/Base.astro";
 
-const plugins = (await getCollection("plugins"))
-  .map((entry) => entry.data)
-  .sort((a, b) => (b.last_updated ?? "").localeCompare(a.last_updated ?? ""));
+const plugins = (await getCollection("plugins")).map((entry) => entry.data);
 ---
 <Base>
   <section class="intro">
@@ -20,12 +16,7 @@ const plugins = (await getCollection("plugins"))
   </section>
   <section aria-labelledby="plugins-heading">
     <h2 id="plugins-heading" class="visually-hidden">Plugins</h2>
-    <Finder>
-      <p class="count">{plugins.length} plugins, most recently updated first</p>
-      <ol class="cards">
-        {plugins.map((plugin) => <PluginCard plugin={plugin} />)}
-      </ol>
-    </Finder>
+    <Finder plugins={plugins} />
   </section>
 </Base>
 
@@ -37,15 +28,5 @@ const plugins = (await getCollection("plugins"))
     margin-top: 0;
     max-width: var(--measure);
     color: var(--muted);
-  }
-  .count {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
-  .cards {
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 </style>

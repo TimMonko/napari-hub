@@ -6,7 +6,8 @@ import "../brand/pygments.css";
 interface Props {
   html: string;
 }
-const { html } = Astro.props;
+// Code blocks scroll sideways; tabindex lets a keyboard reach and scroll them.
+const html = Astro.props.html.replace(/<pre(?=[\s>])/g, '<pre tabindex="0"');
 ---
 {html ? <div class="readme"><Fragment set:html={html} /></div> : <p class="missing">No description available.</p>}
 
@@ -22,6 +23,10 @@ const { html } = Astro.props;
     padding: 0.75rem 1rem;
     border-radius: var(--radius);
     overflow-x: auto;
+  }
+  .readme :global(pre:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .readme :global(:not(pre) > code) {
     padding: 0.1em 0.3em;

@@ -12,6 +12,7 @@ const { plugin } = Astro.props;
 <dl>
   {FACTS.map((fact) => {
     const values = fact.values(plugin);
+    if (!values.length && fact.fallback === undefined) return null;
     return (
       <div>
         <dt>{fact.label}</dt>

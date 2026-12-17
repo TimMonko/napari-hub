@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import {
+  type Card,
+  effectiveSort,
+  emptyState,
+  filterCount,
+  formatMatches,
+  matches,
+  normalizeFormat,
+  readCard,
+  readState,
+  writeState,
+} from "../src/lib/finder";
+
+const card = (overrides: Partial<Card> = {}): Card => ({
+  ...readCard({ name: "demo", title: "demo", updated: "2026-06-01", types: "reader widget", python: "3.12 3.13", reads: ".ome.tif .czi", writes: ".tif" }),
+  ...overrides,
+});
+
+describe("formats", () => {
+  it("normalizes what people type", () => {
+    expect(normalizeFormat(" TIF ")).toBe(".tif");
+    expect(normalizeFormat("*.czi")).toBe(".czi");
+    expect(normalizeFormat(".")).toBe("");
+  });
+  it("finds spellings and OME variants", () => {
+    expect(formatMatches(".tiff", ".tif")).toBe(true);
+    expect(formatMatches(".ome.tif", ".tif")).toBe(true);
+    expect(formatMatches(".ome.zarr", ".ome")).toBe(true);
+    expect(formatMatches(".czi", ".tif")).toBe(false);
+  });
+});
+
+describe("matches", () => {
+  it("passes everything with no filters", () => {
+    expect(matches(card(), emptyState(), null)).toBe(true);
+  });
+  it("needs to be a search result while searching", () => {
+    expect(matches(card(), emptyState(), new Map([["other", 0]]))).toBe(false);
+    expect(matches(card(), emptyState(), new Map([["demo", 0]]))).toBe(true);
+  });
+  it("takes any of the chosen types", () => {
+    expect(matches(card(), { ...emptyState(), types: new Set(["writer", "widget"]) }, null)).toBe(true);
+    expect(matches(card(), { ...emptyState(), types: new Set(["theme"]) }, null)).toBe(false);
+  });
+  it("filters by updated since, Python and conda-forge", () => {
+    expect(matches(card(), { ...emptyState(), since: "2026-06-01" }, null)).toBe(true);
+    expect(matches(card(), { ...emptyState(), since: "2026-06-02" }, null)).toBe(false);
+    expect(matches(card(), { ...emptyState(), python: "3.11" }, null)).toBe(false);
+    expect(matches(card(), { ...emptyState(), conda: true }, null)).toBe(false);
+    expect(matches(card({ conda: true }), { ...emptyState(), conda: true }, null)).toBe(true);
+  });
+  it("reads and writes formats separately", () => {
+    const tif = { ...emptyState(), format: ".tif" };
+    expect(matches(card(), tif, null)).toBe(true);
+    expect(matches(card(), { ...tif, formatMode: "reads" }, null)).toBe(true); // .ome.tif
+    expect(matches(card(), { ...emptyState(), format: ".czi", formatMode: "writes" }, null)).toBe(false);
+  });
+});
+
+describe("state", () => {
+  it("round-trips through the address", () => {
+    const params = new URLSearchParams("q=label&pluginType=reader&pluginType=widget&format=.czi&formatMode=reads&python=3.12&updatedSince=2026-01-01&conda=yes&sort=name");
+    expect(writeState(readState(params)).toString()).toBe(params.toString());
+    expect(filterCount(readState(params))).toBe(5);
+  });
+  it("reads napari hub's older format names", () => {
+    const state = readState(new URLSearchParams("readerFileExtensions=TIF"));
+    expect([state.format, state.formatMode]).toEqual([".tif", "reads"]);
+  });
+  it("ignores values it doesn't know", () => {
+    const state = readState(new URLSearchParams("sort=stars&formatMode=both&updatedSince=last-week"));
+    expect([state.sort, state.formatMode, state.since]).toEqual(["", "any", ""]);
+  });
+  it("uses best match only while searching", () => {
+    expect(effectiveSort(emptyState(), false)).toBe("updated");
+    expect(effectiveSort(emptyState(), true)).toBe("best");
+    expect(effectiveSort({ ...emptyState(), sort: "best" }, false)).toBe("updated");
+    expect(effectiveSort({ ...emptyState(), sort: "name" }, true)).toBe("name");
+  });
+});

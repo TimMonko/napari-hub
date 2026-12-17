@@ -1,16 +1,17 @@
 ---
-// One plugin in a list: what you need to decide whether to open it.
+// One plugin in a list: what you need to decide whether to open it. The
+// data-* attributes are what the home page's filters read (lib/finder.ts).
 import type { Plugin } from "../content.config";
-import { SORTS, TYPE_LABELS } from "../lib/facts";
+import { TYPE_LABELS } from "../lib/facts";
+import { cardAttributes } from "../lib/finder";
 import { href } from "../lib/paths";
 
 interface Props {
   plugin: Plugin;
 }
 const { plugin } = Astro.props;
-const sortKeys = Object.fromEntries(Object.entries(SORTS).map(([key, value]) => [`data-sort-${key}`, value(plugin)]));
 ---
-<li class="card" data-name={plugin.name} {...sortKeys}>
+<li class="card" {...cardAttributes(plugin)}>
   <h3><a href={href(`plugins/${plugin.name}`)}>{plugin.display_name}</a></h3>
   <p class="summary">{plugin.summary}</p>
   <p class="meta">
@@ -26,12 +27,22 @@ const sortKeys = Object.fromEntries(Object.entries(SORTS).map(([key, value]) => 
 
 <style>
   .card {
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    background: var(--panel);
+    content-visibility: auto; /* skip offscreen work */
+    contain-intrinsic-size: auto 9rem;
+  }
+  .card[hidden] {
+    display: none;
   }
   h3 {
     margin: 0;
     font-size: 1.1rem;
+    overflow-wrap: anywhere;
   }
   h3 a {
     text-decoration: none;
@@ -40,27 +51,29 @@ const sortKeys = Object.fromEntries(Object.entries(SORTS).map(([key, value]) => 
     text-decoration: underline;
   }
   .summary {
-    margin: 0.25rem 0;
+    flex: 1;
+    margin: 0;
   }
   .meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.25rem;
+    gap: 0 1rem;
     margin: 0;
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
   }
   .tags {
     display: flex;
-    gap: 0.4rem;
-    margin: 0.5rem 0 0;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.25rem 0 0;
     padding: 0;
     list-style: none;
+    font-size: 0.8rem;
   }
   .tags li {
     padding: 0.05rem 0.5rem;
+    border: 1px solid var(--rule);
     border-radius: 999px;
-    background: var(--panel);
-    font-size: 0.8rem;
   }
 </style>

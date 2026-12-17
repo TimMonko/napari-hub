@@ -1,0 +1,173 @@
+// The home page's filters and sorting, as plain functions: the cards carry
+// their data as data-* attributes (cardAttributes, at build time), the
+// browser reads them back (readCard) and keeps the ones that match.
+// Pagefind only ranks: a search gives result ids, pagefind/ids.json maps
+// them to plugin names. Kept apart from the page script so vitest can test
+// it.
+import type { Plugin } from "../content.config";
+import { readFormats, writtenFormats } from "./formats";
+
+export const SORTS = ["best", "updated", "released", "name"] as const;
+export type Sort = (typeof SORTS)[number];
+export const FORMAT_MODES = ["any", "reads", "writes"] as const;
+export type FormatMode = (typeof FORMAT_MODES)[number];
+
+export interface FinderState {
+  q: string;
+  /** Plugin types, any of. */
+  types: Set<string>;
+  /** An extension, ".tif"; empty for any. */
+  format: string;
+  formatMode: FormatMode;
+  python: string;
+  /** YYYY-MM-DD; empty for any. */
+  since: string;
+  conda: boolean;
+  /** Empty: best match while searching, else recently updated. */
+  sort: Sort | "";
+}
+
+export const emptyState = (): FinderState => ({
+  q: "",
+  types: new Set(),
+  format: "",
+  formatMode: "any",
+  python: "",
+  since: "",
+  conda: false,
+  sort: "",
+});
+
+export interface Card {
+  name: string;
+  title: string;
+  updated: string;
+  released: string;
+  types: string[];
+  python: string[];
+  reads: string[];
+  writes: string[];
+  conda: boolean;
+}
+
+/** A card's data-* attributes. Lists are space-separated (no value has a space). */
+export function cardAttributes(plugin: Plugin): Record<string, string> {
+  return {
+    "data-name": plugin.name,
+    "data-title": plugin.display_name.toLowerCase(),
+    "data-updated": plugin.last_updated ?? "",
+    "data-released": plugin.first_released ?? "",
+    "data-types": plugin.plugin_types.join(" "),
+    "data-python": plugin.python_versions.join(" "),
+    "data-reads": readFormats(plugin.reads).join(" "),
+    "data-writes": writtenFormats(plugin.writes).join(" "),
+    "data-conda": plugin.latest_conda ? "yes" : "",
+  };
+}
+
+const words = (text: string | undefined) => (text ? text.split(" ") : []);
+
+/** A card's data back from its attributes (element.dataset). */
+export function readCard(data: DOMStringMap): Card {
+  return {
+    name: data.name ?? "",
+    title: data.title ?? "",
+    updated: data.updated ?? "",
+    released: data.released ?? "",
+    types: words(data.types),
+    python: words(data.python),
+    reads: words(data.reads),
+    writes: words(data.writes),
+    conda: data.conda === "yes",
+  };
+}
+
+/** What someone typed as a format, as an extension: "TIF" -> ".tif", "*.czi" -> ".czi". */
+export function normalizeFormat(text: string): string {
+  const ext = text.trim().toLowerCase().replace(/^\*+/, "");
+  if (!ext || ext === ".") return "";
+  return ext.startsWith(".") ? ext : `.${ext}`;
+}
+
+/** ".tif" finds .tif and .tiff (starts with) and .ome.tif (ends with); ".ome" finds .ome.tif and .ome.zarr. */
+export function formatMatches(format: string, wanted: string): boolean {
+  return format.startsWith(wanted) || format.endsWith(wanted);
+}
+
+/** Whether a card passes the filters; with a search, it must also be a result. */
+export function matches(card: Card, state: FinderState, rank: Map<string, number> | null): boolean {
+  if (rank && !rank.has(card.name)) return false;
+  if (state.types.size && !card.types.some((type) => state.types.has(type))) return false;
+  if (state.python && !card.python.includes(state.python)) return false;
+  if (state.since && !(card.updated >= state.since)) return false;
+  if (state.conda && !card.conda) return false;
+  if (state.format) {
+    const formats = state.formatMode === "any" ? [...card.reads, ...card.writes] : card[state.formatMode];
+    if (!formats.some((format) => formatMatches(format, state.format))) return false;
+  }
+  return true;
+}
+
+/** The sort in use: best match only means something while searching. */
+export function effectiveSort(state: FinderState, searching: boolean): Sort {
+  if (!state.sort || state.sort === "best") return searching ? "best" : "updated";
+  return state.sort;
+}
+
+export function compare(sort: Sort, rank: Map<string, number> | null): (a: Card, b: Card) => number {
+  switch (sort) {
+    case "best":
+      return (a, b) => (rank?.get(a.name) ?? 0) - (rank?.get(b.name) ?? 0);
+    case "updated":
+      return (a, b) => b.updated.localeCompare(a.updated);
+    case "released":
+      return (a, b) => b.released.localeCompare(a.released);
+    case "name":
+      return (a, b) => a.title.localeCompare(b.title);
+  }
+}
+
+/** How many filters are set: all of them, and those under "More filters". */
+export function moreFilterCount(state: FinderState): number {
+  return (state.format ? 1 : 0) + (state.python ? 1 : 0) + (state.conda ? 1 : 0);
+}
+export function filterCount(state: FinderState): number {
+  return (state.types.size ? 1 : 0) + (state.since ? 1 : 0) + moreFilterCount(state);
+}
+
+const isSort = (value: string | null): value is Sort => SORTS.includes(value as Sort);
+const isFormatMode = (value: string | null): value is FormatMode => FORMAT_MODES.includes(value as FormatMode);
+
+/** The state from the address: ?q=segment&pluginType=reader&format=.czi&sort=name */
+export function readState(params: URLSearchParams): FinderState {
+  const state = emptyState();
+  state.q = (params.get("q") ?? "").trim();
+  state.types = new Set(params.getAll("pluginType"));
+  state.format = normalizeFormat(params.get("format") ?? "");
+  const mode = params.get("formatMode");
+  if (isFormatMode(mode)) state.formatMode = mode;
+  // napari hub's older names, which plugin pages and old links use.
+  const reader = params.get("readerFileExtensions");
+  const writer = params.get("writerFileExtensions");
+  if (reader) [state.format, state.formatMode] = [normalizeFormat(reader), "reads"];
+  else if (writer) [state.format, state.formatMode] = [normalizeFormat(writer), "writes"];
+  state.python = params.get("python") ?? "";
+  state.since = /^\d{4}-\d{2}-\d{2}$/.test(params.get("updatedSince") ?? "") ? params.get("updatedSince")! : "";
+  state.conda = params.get("conda") === "yes";
+  const sort = params.get("sort");
+  if (isSort(sort)) state.sort = sort;
+  return state;
+}
+
+export function writeState(state: FinderState): URLSearchParams {
+  const params = new URLSearchParams();
+  if (state.q) params.set("q", state.q);
+  for (const type of state.types) params.append("pluginType", type);
+  if (state.format) params.set("format", state.format);
+  if (state.format && state.formatMode !== "any") params.set("formatMode", state.formatMode);
+  if (state.python) params.set("python", state.python);
+  if (state.since) params.set("updatedSince", state.since);
+  if (state.conda) params.set("conda", "yes");
+  if (state.sort) params.set("sort", state.sort);
+  return params;
+}

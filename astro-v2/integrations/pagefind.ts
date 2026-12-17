@@ -25,7 +25,8 @@ const RECORDS = "pagefind-records.json";
 
 /** The plugin names that have a card on the built home page. */
 function cardNames(homeHtml: string): Set<string> {
-  return new Set([...homeHtml.matchAll(/<li class="card" data-name="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&")));
+  const cards = homeHtml.matchAll(/<li class="card"[^>]*?\sdata-name="([^"]+)"/g);
+  return new Set([...cards].map((m) => m[1].replace(/&amp;/g, "&")));
 }
 
 /** Result id -> plugin name, from the index's fragment files. */

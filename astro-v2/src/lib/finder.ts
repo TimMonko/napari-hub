@@ -141,7 +141,7 @@ const isFormatMode = (value: string | null): value is FormatMode => FORMAT_MODES
 /** The state from the address: ?q=segment&pluginType=reader&format=.czi&sort=name */
 export function readState(params: URLSearchParams): FinderState {
   const state = emptyState();
-  state.q = (params.get("q") ?? "").trim();
+  state.q = (params.get("q") ?? params.get("search") ?? "").trim(); // "search": the old hub's name
   state.types = new Set(params.getAll("pluginType"));
   state.format = normalizeFormat(params.get("format") ?? "");
   const mode = params.get("formatMode");

@@ -97,7 +97,7 @@ export const FILTERS = FACTS.filter((fact) => fact.filter)
     single: SINGLE.has(fact.filter!),
   }));
 
-/** Sort keys: Pagefind sorts by these strings (dates sort as text). */
+/** Sort keys, on each card as data-sort-<key> (dates sort as text). */
 export const SORTS = {
   updated: (p: Plugin) => p.last_updated ?? "",
   released: (p: Plugin) => p.first_released ?? "",

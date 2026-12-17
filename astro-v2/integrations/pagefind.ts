@@ -1,14 +1,21 @@
 // Builds the Pagefind index as part of `astro build`, with Pagefind's Node
 // API, from dist/pagefind-records.json (one document per plugin, see
-// src/lib/search.ts) instead of scraping the built pages. Each record also
-// carries its card's HTML, cut from the built home page, so the home page's
-// search results are the same cards as its plain list.
+// src/lib/search.ts) instead of scraping the built pages.
+//
+// It also writes pagefind/ids.json: each Pagefind result id -> the plugin's
+// name. The home page ranks and filters the cards it already has with it,
+// so a search fetches no per-result data (measured 2026-12-16: results
+// 0.1 s after the last key on Slow 4G, against 0.85 s when Pagefind's
+// results component fetched each card). Result ids are the fragment files'
+// names; the plugin comes from the fragment's url, in Pagefind's own file
+// format, which is why the build fails unless every plugin is in the map.
 //
 // The build fails unless every plugin has a page, a card and an index entry.
 //
 // In `astro dev`, /pagefind/ is served from the last build's dist/pagefind,
 // so search works while developing (run `pixi run build` once first).
 import fs from "node:fs/promises";
+import zlib from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
@@ -16,19 +23,23 @@ import * as pagefind from "pagefind";
 
 const RECORDS = "pagefind-records.json";
 
-function cards(homeHtml: string): Map<string, string> {
-  // The plain list is the page's only <ol>; cards use <ul> inside.
-  const start = homeHtml.indexOf('<ol class="cards"');
-  const list = start < 0 ? "" : homeHtml.slice(homeHtml.indexOf(">", start) + 1, homeHtml.lastIndexOf("</ol>"));
-  const found = new Map<string, string>();
-  for (const card of list.split(/(?=<li class="card")/)) {
-    const name = card.match(/^<li class="card" data-name="([^"]+)"/)?.[1];
-    if (name) found.set(name.replace(/&amp;/g, "&"), card.trim());
-  }
-  return found;
+/** The plugin names that have a card on the built home page. */
+function cardNames(homeHtml: string): Set<string> {
+  return new Set([...homeHtml.matchAll(/<li class="card" data-name="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&")));
 }
 
-const escapeAttr = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+/** Result id -> plugin name, from the index's fragment files. */
+function resultIds(files: { path: string; content: Uint8Array }[], base: string): Record<string, string> {
+  const ids: Record<string, string> = {};
+  for (const file of files) {
+    const id = file.path.match(/(?:^|\/)fragment\/(.+)\.pf_fragment$/)?.[1];
+    if (!id) continue;
+    const text = zlib.gunzipSync(file.content).toString("utf-8").replace(/^pagefind_dcd/, "");
+    const url: string = JSON.parse(text).url;
+    ids[id] = decodeURIComponent(url.slice(`${base}plugins/`.length));
+  }
+  return ids;
+}
 
 export default function pagefindIntegration(): AstroIntegration {
   let base = "/";
@@ -61,11 +72,11 @@ export default function pagefindIntegration(): AstroIntegration {
         const recordsFile = path.join(out, RECORDS);
         const records: { name: string; html: string }[] = JSON.parse(await fs.readFile(recordsFile, "utf-8"));
         await fs.rm(recordsFile);
-        const cardHtml = cards(await fs.readFile(path.join(out, "index.html"), "utf-8"));
+        const cards = cardNames(await fs.readFile(path.join(out, "index.html"), "utf-8"));
 
         const problems: string[] = [];
         for (const { name } of records) {
-          if (!cardHtml.has(name)) problems.push(`no card for ${name} on the home page`);
+          if (!cards.has(name)) problems.push(`no card for ${name} on the home page`);
           try {
             await fs.access(path.join(out, "plugins", `${name}.html`));
           } catch {
@@ -77,21 +88,22 @@ export default function pagefindIntegration(): AstroIntegration {
         if (!index) throw new Error(`Pagefind: ${errors.join("; ")}`);
         let indexed = 0;
         for (const { name, html } of records) {
-          const card = `<span data-pagefind-meta="card[data-value]" data-value="${escapeAttr(cardHtml.get(name) ?? "")}"></span>`;
-          const result = await index.addHTMLFile({
-            url: `${base}plugins/${name}`,
-            content: html.replace("</main>", `${card}</main>`),
-          });
+          const result = await index.addHTMLFile({ url: `${base}plugins/${encodeURIComponent(name)}`, content: html });
           if (result.errors.length) problems.push(`${name}: ${result.errors.join("; ")}`);
           else indexed++;
         }
         await index.writeFiles({ outputPath: path.join(out, "pagefind") });
+        const { files } = await index.getFiles();
+        const ids = resultIds(files, base);
+        await fs.writeFile(path.join(out, "pagefind", "ids.json"), JSON.stringify(ids));
         await pagefind.close();
 
+        const mapped = new Set(Object.values(ids));
+        for (const { name } of records) if (!mapped.has(name)) problems.push(`no result id for ${name}`);
         if (indexed !== records.length) problems.push(`indexed ${indexed} of ${records.length} plugins`);
         if (problems.length) throw new Error(`Pagefind index incomplete:\n  ${problems.slice(0, 20).join("\n  ")}`);
         const seconds = ((performance.now() - started) / 1000).toFixed(1);
-        logger.info(`Indexed ${indexed} plugins (each with a page and a card) in ${seconds} s`);
+        logger.info(`Indexed ${indexed} plugins (each with a page, a card and a result id) in ${seconds} s`);
       },
     },
   };

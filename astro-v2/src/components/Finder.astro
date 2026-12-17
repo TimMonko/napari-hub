@@ -1,29 +1,37 @@
 ---
-// Search and filters over every plugin: Pagefind's Component UI in faceted
-// mode (an empty search lists everything). The filters are the facts marked
-// as filters (src/lib/facts.ts); each result is the plugin's card, the same
-// HTML as the plain list (integrations/pagefind.ts puts it in the index).
+// Search and filters over every plugin. Pagefind's Component UI gives the
+// search box and the filter dropdowns (faceted mode, with counts); the
+// results are the cards already on the page (the slot), ranked, filtered
+// and sorted in place. integrations/pagefind.ts writes pagefind/ids.json
+// (result id -> plugin), so a search fetches no per-result data: on Slow
+// 4G results show 0.1 s after the last key, against 0.85 s with Pagefind's
+// results component fetching each card (measured 2026-12-16).
 //
-// While browsing (no search, filter or chosen sort) the page shows the
-// plain list (the slot), already in the page: nothing to fetch. Pagefind's
-// results replace it once someone searches, filters or sorts. The controls
-// stay hidden without JavaScript; Pagefind loads when the browser is idle.
+// The slot must hold a p.count and an ol.cards of PluginCards. Without
+// JavaScript it is the whole page: every card, most recently updated
+// first. The controls stay hidden until the script runs.
 import { FILTERS } from "../lib/facts";
 import { href } from "../lib/paths";
 ---
-<pagefind-config faceted bundle-path={href("pagefind/")} sort="updated:desc"></pagefind-config>
+<pagefind-config faceted bundle-path={href("pagefind/")}></pagefind-config>
 
 <search class="finder" hidden>
-  <pagefind-input placeholder="Search plugins: a task, method, author…"></pagefind-input>
+  <pagefind-input placeholder="Search plugins: a task, method, author…" debounce="120"></pagefind-input>
   <div class="controls">
     {FILTERS.map((filter) => (
-      <pagefind-filter-dropdown filter={filter.key} label={filter.label} hide-clear single-select={filter.single || undefined} sort={filter.key === "updated" || filter.key === "python" ? "alphabetical" : "count-desc"}></pagefind-filter-dropdown>
+      <pagefind-filter-dropdown
+        filter={filter.key}
+        label={filter.label}
+        hide-clear
+        single-select={filter.single || undefined}
+        sort={filter.key === "updated" || filter.key === "python" ? "alphabetical" : "count-desc"}
+      ></pagefind-filter-dropdown>
     ))}
     <button type="button" class="clear" hidden>Clear filters</button>
     <label class="sort">
       <span>Sort</span>
       <select name="sort">
-        <option value="">Best match</option>
+        <option value="match">Best match</option>
         <option value="updated">Recently updated</option>
         <option value="released">Newest</option>
         <option value="name">Name</option>
@@ -32,11 +40,6 @@ import { href } from "../lib/paths";
   </div>
 </search>
 
-<div class="search-results" hidden>
-  <pagefind-summary></pagefind-summary>
-  <pagefind-results hide-sub-results></pagefind-results>
-</div>
-
 <div class="plain-list"><slot /></div>
 
 <script>
@@ -44,89 +47,119 @@ import { href } from "../lib/paths";
   import "@pagefind/component-ui/css";
   import { getInstanceManager } from "@pagefind/component-ui";
 
-  type Sort = "" | "updated" | "released" | "name";
-  const SORT_ORDER: Record<Exclude<Sort, "">, Record<string, string>> = {
-    updated: { updated: "desc" },
-    released: { released: "desc" },
-    name: { name: "asc" },
+  type Sort = "match" | "updated" | "released" | "name";
+  const ORDER_TEXT: Record<Sort, string> = {
+    match: ", best match first",
+    updated: ", most recently updated first",
+    released: ", newest first",
+    name: ", by name",
   };
 
   const finder = document.querySelector<HTMLElement>(".finder")!;
-  const searchResults = document.querySelector<HTMLElement>(".search-results")!;
-  const plainList = document.querySelector<HTMLElement>(".plain-list")!;
   const sortSelect = finder.querySelector<HTMLSelectElement>("select[name=sort]")!;
   const clearButton = finder.querySelector<HTMLButtonElement>("button.clear")!;
+  const count = document.querySelector<HTMLElement>(".plain-list .count")!;
+  const list = document.querySelector<HTMLOListElement>(".plain-list ol.cards")!;
+  const cards = new Map([...list.querySelectorAll<HTMLLIElement>(":scope > li.card")].map((li) => [li.dataset.name!, li]));
+  const browseOrder = [...cards.values()];
+  count.setAttribute("aria-live", "polite");
+
   const instance = getInstanceManager().getInstance("default");
+  const ids: Promise<Record<string, string>> = fetch(new URL("ids.json", new URL(document.querySelector("pagefind-config")!.getAttribute("bundle-path")!, location.href)))
+    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`ids.json: ${response.status}`))));
 
-  instance.setTranslations({
-    total_zero_results: "No plugins",
-    total_one_result: "1 plugin",
-    total_many_results: "[COUNT] plugins",
-    zero_results: "No plugins for [SEARCH_TERM]",
-    one_result: "1 plugin for [SEARCH_TERM]",
-    many_results: "[COUNT] plugins for [SEARCH_TERM]",
-  });
-
-  // Each result is the plugin's card, as built for the plain list.
-  const results = searchResults.querySelector("pagefind-results") as HTMLElement & { resultTemplate: unknown };
-  results.resultTemplate = (result: { meta: Record<string, string> }) => result.meta.card;
-
-  // Sort: "best match" while searching, "recently updated" while browsing,
-  // unless someone picked one. Set before each search runs.
+  // The view: what was searched and filtered, and how to sort. "Best match"
+  // only means something with a search; without one it is "recently
+  // updated", the browse order.
+  let term = "";
+  let filters: Record<string, string[]> = {};
   let chosen: Sort | null = null;
-  const effectiveSort = (term: string): Sort => chosen ?? (term ? "" : "updated");
-  instance.on("search", (term) => {
-    const sort = effectiveSort(String(term ?? ""));
-    sortSelect.value = sort;
-    instance.searchSort = sort ? SORT_ORDER[sort] : {};
-  });
-  sortSelect.addEventListener("change", () => {
-    chosen = sortSelect.value as Sort;
-    instance.triggerSearch(instance.searchTerm);
-  });
+  const sort = (): Sort => (chosen === "match" && !term ? "updated" : (chosen ?? (term ? "match" : "updated")));
+  const filtered = () => Object.values(filters).some((values) => values.length);
+
+  function show(names: string[] | null) {
+    const order = sort();
+    let shown = names ? names.map((name) => cards.get(name)!).filter(Boolean) : browseOrder;
+    if (order !== "match") {
+      const key = `sort${order[0].toUpperCase()}${order.slice(1)}`;
+      const dir = order === "name" ? 1 : -1;
+      shown = [...shown].sort((a, b) => dir * a.dataset[key]!.localeCompare(b.dataset[key]!));
+    }
+    const visible = new Set(shown);
+    for (const card of browseOrder) card.hidden = !visible.has(card);
+    list.append(...shown);
+    list.dataset.state = names ? "results" : "browse"; // for tests and measuring
+    sortSelect.value = order;
+    clearButton.hidden = !filtered();
+    const plugins = shown.length === 1 ? "1 plugin" : `${shown.length} plugins`;
+    count.textContent = (term ? `${plugins} for “${term}”` : plugins) + ORDER_TEXT[order];
+  }
 
   // The search, filters and sort live in the address, so a view can be
   // shared or bookmarked: ?q=segment&type=Reader&type=Widget&sort=name
-  const RESERVED = new Set(["q", "sort"]);
-  function writeUrl(term: string, filters: Record<string, string[]>) {
+  function writeUrl() {
     const params = new URLSearchParams();
     if (term) params.set("q", term);
     for (const [key, values] of Object.entries(filters)) for (const value of values) params.append(key, value);
-    if (chosen !== null) params.set("sort", chosen);
+    if (chosen) params.set("sort", chosen);
     const query = params.toString();
     history.replaceState(null, "", query ? `?${query}` : location.pathname);
   }
-  instance.on("search", (term, filters) => writeUrl(String(term ?? ""), (filters ?? {}) as Record<string, string[]>));
+
+  instance.on("search", (searched, searchFilters) => {
+    term = String(searched ?? "").trim();
+    filters = (searchFilters ?? {}) as Record<string, string[]>;
+    writeUrl();
+  });
+  instance.on("results", async (response) => {
+    const results = (response as { results: { id: string }[] }).results;
+    if (!term && !filtered()) return show(null);
+    const names = await ids;
+    show(results.map((result) => names[result.id]));
+  });
+  sortSelect.addEventListener("change", () => {
+    chosen = sortSelect.value as Sort;
+    writeUrl();
+    const ranked = term || filtered() ? [...list.querySelectorAll<HTMLLIElement>(":scope > li.card:not([hidden])")] : null;
+    // Re-sorting a search needs its ranking back: ask Pagefind again.
+    if (ranked && chosen === "match") instance.triggerSearchWithFilters(term, filters);
+    else show(ranked && ranked.map((card) => card.dataset.name!));
+  });
+  clearButton.addEventListener("click", () => instance.triggerFilters({}));
+
+  // Fetch each keystroke's index chunks while the person is still typing,
+  // as Pagefind's own debouncedSearch does; the input only searches after
+  // its debounce. Without this, results come 0.85 s after the last key on
+  // Slow 4G instead of about 0.1 s. Pagefind's instance is private to the
+  // Component UI: if a release renames it, this does nothing and search is
+  // only slower.
+  type Preloader = { preload?: (term: string) => Promise<void> };
+  finder.querySelector("pagefind-input")!.addEventListener("input", (event) => {
+    const value = (event.target as HTMLInputElement).value.trim();
+    const pagefind = (instance as unknown as { __pagefind__?: Preloader }).__pagefind__;
+    if (value) void pagefind?.preload?.(value);
+  });
+  instance.on("error", () => {
+    finder.hidden = true;
+    show(null);
+  });
 
   const params = new URLSearchParams(location.search);
   const startFilters: Record<string, string[]> = {};
-  for (const [key, value] of params) if (!RESERVED.has(key)) (startFilters[key] ??= []).push(value);
-  const startSort = params.get("sort");
-  if (startSort !== null && (startSort === "" || startSort in SORT_ORDER)) chosen = startSort as Sort;
-  if (params.get("q") || Object.keys(startFilters).length || chosen !== null) {
-    instance.triggerSearchWithFilters(params.get("q") ?? "", startFilters);
-  }
-
-  // Browsing shows the plain list; a search, a filter or a chosen sort
-  // shows Pagefind's results.
-  instance.on("search", (term, filters) => {
-    const filtered = Object.values((filters ?? {}) as Record<string, string[]>).some((values) => values.length);
-    const browsing = !term && !filtered && chosen === null;
-    clearButton.hidden = !filtered;
-    searchResults.hidden = browsing;
-    plainList.hidden = !browsing;
-  });
-  clearButton.addEventListener("click", () => instance.triggerFilters({}));
-  instance.on("error", () => {
-    finder.hidden = true;
-    searchResults.hidden = true;
-    plainList.hidden = false;
-  });
-
+  for (const [key, value] of params) if (key !== "q" && key !== "sort") (startFilters[key] ??= []).push(value);
+  const startSort = params.get("sort") as Sort | null;
+  if (startSort && startSort in ORDER_TEXT) chosen = startSort;
   finder.hidden = false;
-  const load = () => instance.triggerLoad();
-  if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 3000 });
-  else setTimeout(load, 1000);
+  if (params.get("q") || Object.keys(startFilters).length) {
+    // Once loaded, faceted mode runs an empty search of its own if none ran
+    // yet; search after it, so ours is the one shown.
+    instance.triggerLoad().then(() => instance.triggerSearchWithFilters(params.get("q") ?? "", startFilters));
+  } else {
+    if (chosen) show(null);
+    const load = () => instance.triggerLoad();
+    if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 3000 });
+    else setTimeout(load, 1000);
+  }
 </script>
 
 <style>
@@ -143,13 +176,16 @@ import { href } from "../lib/paths";
     --pf-border: var(--rule);
     --pf-border-focus: var(--accent);
     --pf-hover: var(--panel);
-    --pf-mark: color-mix(in srgb, var(--napari-primary-blue) 45%, transparent);
     --pf-border-radius: var(--radius);
     --pf-font: inherit;
   }
+  /* Pagefind resets its elements with all: initial, which sets
+     color-scheme back to normal: light-dark() would then pick light. */
+  .finder :global(:is(pagefind-input, pagefind-filter-dropdown)) {
+    color-scheme: inherit;
+  }
   .finder[hidden],
-  .search-results[hidden],
-  .plain-list[hidden] {
+  .clear[hidden] {
     display: none;
   }
   .controls {
@@ -167,9 +203,6 @@ import { href } from "../lib/paths";
     font-size: 0.9rem;
     cursor: pointer;
   }
-  .clear[hidden] {
-    display: none;
-  }
   .sort {
     display: inline-flex;
     align-items: center;
@@ -186,15 +219,7 @@ import { href } from "../lib/paths";
     color: var(--ink);
     font: inherit;
   }
-  .search-results {
-    --pf-text: var(--ink);
-    --pf-text-secondary: var(--muted);
-    --pf-text-muted: var(--muted);
-    --pf-skeleton: var(--panel);
-  }
-  .search-results :global(.pf-results) {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .plain-list :global(li.card[hidden]) {
+    display: none;
   }
 </style>

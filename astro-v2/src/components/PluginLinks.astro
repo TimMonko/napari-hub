@@ -1,13 +1,13 @@
 ---
-// A plugin's links (PyPI, its repository, docs...), with brand icons where
-// napari has one for the kind.
+// A plugin's links (PyPI, its repository on GitHub or GitLab, its website), with icons where
+// there is one for the kind.
 import type { Plugin } from "../content.config";
 import Icon, { type IconName } from "./Icon.astro";
 
 interface Props {
   links: Plugin["links"];
 }
-const ICONS: Record<string, IconName> = { pypi: "pypi", github: "github" };
+const ICONS: Record<string, IconName> = { pypi: "pypi", github: "github", gitlab: "gitlab" };
 const { links } = Astro.props;
 ---
 <ul>

@@ -6,9 +6,9 @@
 //
 // HUB_BASE and HUB_SITE as for the build. Links inside plugins' READMEs
 // are the plugin authors', not the site's: they are counted, not checked.
-// (A README whose repository plugin-api doesn't know keeps links like
-// docs/usage.md, which land on the hub's 404; the fix belongs in
-// plugin-api's README rendering.)
+// (plugin-api points a README's relative links into the plugin's
+// repository, or drops them when it knows none, so none should point
+// into the hub: see plugin-api's README, "A plugin's repository".)
 import fs from "node:fs";
 import path from "node:path";
 import { resolve } from "./serve.mjs";

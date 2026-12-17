@@ -26,8 +26,6 @@ const { plugin } = Astro.props as { plugin: Plugin };
     <div class="body">
       <section aria-labelledby="about">
         <h2 id="about" class="visually-hidden">About</h2>
-        <h2>Install</h2>
-        <pre><code>pip install {plugin.name}</code></pre>
         <Readme html={plugin.readme_html} />
       </section>
       <!-- On phones the facts collapse above the README; on wide screens
@@ -101,11 +99,5 @@ const { plugin } = Astro.props as { plugin: Plugin };
         display: contents;
       }
     }
-  }
-  pre {
-    padding: 0.75rem 1rem;
-    border-radius: var(--radius);
-    background: var(--panel);
-    overflow-x: auto;
   }
 </style>

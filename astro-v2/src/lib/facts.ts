@@ -21,12 +21,17 @@ export interface Fact {
   fallback?: string;
   /** Long lists show this many, with the rest behind "show all". */
   limit?: number;
+  /** Named groups, each folded under its name (an extra and what it adds); values are the names. */
+  groups?: (plugin: Plugin) => { name: string; values: string[] }[];
 }
 
 const one = (value: string | null | undefined): string[] => (value ? [value] : []);
 
+/** Requirements that come with every install; those under an extra are listed with it. */
+const baseRequirements = (p: Plugin) => p.requirements.filter((r) => !/\bextra\s*==/.test(r));
+
 export const FACTS: Fact[] = [
-  { label: "Version", values: (p) => [p.version], fallback: "Unknown" },
+  { label: "PyPI version", values: (p) => [p.version], fallback: "Unknown" },
   {
     label: "Last updated",
     values: (p) => one(p.last_updated),
@@ -48,9 +53,9 @@ export const FACTS: Fact[] = [
   },
   { label: "Operating systems", values: (p) => p.operating_systems, fallback: "Not declared" },
   {
-    label: "On conda-forge",
+    label: "conda-forge version",
     values: (p) => one(p.latest_conda),
-    fallback: "No",
+    fallback: "Unavailable",
   },
   {
     label: "Reads",
@@ -64,5 +69,10 @@ export const FACTS: Fact[] = [
     fallback: "None",
     limit: 12,
   },
-  { label: "Requirements", values: (p) => p.requirements, fallback: "None", limit: 12 },
+  { label: "Requirements", values: baseRequirements, fallback: "None", limit: 12 },
+  {
+    label: "Extras",
+    values: (p) => p.extras.map((extra) => extra.name),
+    groups: (p) => p.extras.map((extra) => ({ name: extra.name, values: extra.requirements })),
+  },
 ];

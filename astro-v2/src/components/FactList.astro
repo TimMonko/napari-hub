@@ -16,7 +16,24 @@ const { plugin } = Astro.props;
     return (
       <div>
         <dt>{fact.label}</dt>
-        <dd>{values.length ? <Values values={values} limit={fact.limit} /> : <span class="none">{fact.fallback}</span>}</dd>
+        <dd>
+          {fact.groups && values.length ? (
+            fact.groups(plugin).map((group) =>
+              group.values.length ? (
+                <details class="group">
+                  <summary><code>{group.name}</code> <span class="none">({group.values.length})</span></summary>
+                  <Values values={group.values} />
+                </details>
+              ) : (
+                <p class="group"><code>{group.name}</code> <span class="none">(adds nothing)</span></p>
+              ),
+            )
+          ) : values.length ? (
+            <Values values={values} limit={fact.limit} />
+          ) : (
+            <span class="none">{fact.fallback}</span>
+          )}
+        </dd>
       </div>
     );
   })}
@@ -41,5 +58,18 @@ const { plugin } = Astro.props;
   }
   .none {
     color: var(--muted);
+  }
+  .group summary {
+    cursor: pointer;
+  }
+  .group[open] summary {
+    margin-bottom: 0.25rem;
+  }
+  p.group {
+    margin: 0;
+    padding-inline-start: 1.1em; /* lines up with the summaries' names */
+  }
+  .group + .group {
+    margin-top: 0.25rem;
   }
 </style>

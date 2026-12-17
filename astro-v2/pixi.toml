@@ -1,5 +1,5 @@
 # The napari hub, built with Astro (astro-v2: Astro-first, from scratch).
-# Design and decisions: basecamp plans/hub-lite-npe2api/research/astro-v2-design.md
+# How it's put together: README.md
 #
 #   pixi run dev       # http://localhost:4321, live reload
 #   pixi run preview   # build, then serve dist/ on http://localhost:8205

@@ -1,3 +1,11 @@
+## This project
+
+Read `README.md` first: what the site is, how to run it, and where each
+piece lives. Use the pixi tasks (`pixi run check`, `pixi run test`,
+`pixi run build`) rather than npm or astro directly; they install the
+packages and copy the brand files first. Every component styles itself in a
+scoped `<style>`; `src/styles/global.css` is the only global stylesheet.
+
 ## Development
 
 When starting the dev server, use background mode:

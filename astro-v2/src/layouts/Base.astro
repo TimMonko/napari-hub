@@ -5,6 +5,7 @@ import "../styles/global.css";
 import favicon from "../brand/logo.svg?url";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import { pagePath } from "../lib/paths";
 
 interface Props {
   title?: string;
@@ -15,7 +16,7 @@ interface Props {
 
 const { title = "napari hub", description = "Discover napari plugins", noindex = false } = Astro.props;
 // Pages link without ".html"; the canonical address is the same.
-const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Astro.site);
+const canonical = new URL(pagePath(Astro.url.pathname), Astro.site);
 ---
 <!doctype html>
 <html lang="en">
@@ -25,7 +26,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Ast
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <!-- Link previews (chat, social). No og:image yet: napari-resources ships no PNG logo. -->
+    {/* Link previews (chat, social). No og:image yet: napari-resources ships no PNG logo. */}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="napari hub" />
     <meta property="og:title" content={title} />
@@ -36,7 +37,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Ast
     <link rel="icon" href={favicon} type="image/svg+xml" />
     <meta name="theme-color" content="#80d1ff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#4d485c" media="(prefers-color-scheme: dark)" />
-    <!-- The saved theme, before the first paint, so the page doesn't flash. -->
+    {/* The saved theme, before the first paint, so the page doesn't flash. */}
     <script is:inline>
       try {
         const t = localStorage.getItem("theme");

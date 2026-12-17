@@ -14,11 +14,11 @@ export async function getStaticPaths() {
 
 const { plugin } = Astro.props as { plugin: Plugin };
 ---
-<Base title={`${plugin.display_name} | napari hub`} description={plugin.summary}>
+<Base title={`${plugin.display_name} | napari hub`} description={plugin.summary || `${plugin.display_name}, a napari plugin`}>
   <article>
     <header>
       <h1>{plugin.display_name}</h1>
-      <p class="summary">{plugin.summary}</p>
+      {plugin.summary && <p class="summary">{plugin.summary}</p>}
       <p class="byline">{plugin.authors.join(", ") || "Unknown authors"}</p>
       <PluginLinks links={plugin.links} />
     </header>
@@ -28,8 +28,8 @@ const { plugin } = Astro.props as { plugin: Plugin };
         <h2 id="about" class="visually-hidden">About</h2>
         <Readme html={plugin.readme_html} />
       </section>
-      <!-- On phones the facts collapse above the README; on wide screens
-           the panel is always open (::details-content), with no summary. -->
+      {/* On phones the facts collapse above the README; on wide screens
+           the panel is always open (::details-content), with no summary. */}
       <details class="facts">
         <summary>Plugin details</summary>
         <FactList plugin={plugin} />

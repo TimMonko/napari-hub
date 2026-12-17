@@ -17,6 +17,8 @@ export interface Fact {
   label: string;
   /** The values; an empty list shows the fallback. */
   values: (plugin: Plugin) => string[];
+  /** Whether the fact is about this plugin at all (Reads, for a reader); if not, it's left out. */
+  applies?: (plugin: Plugin) => boolean;
   /** Shown when there are no values; with none, the fact is left out. */
   fallback?: string;
   /** Long lists show this many, with the rest behind "show all". */
@@ -57,16 +59,20 @@ export const FACTS: Fact[] = [
     values: (p) => one(p.latest_conda),
     fallback: "Unavailable",
   },
+  // Only for readers and writers. Some match no extension ("*", a folder
+  // name): they read or write, but no format can be listed.
   {
     label: "Reads",
+    applies: (p) => p.plugin_types.includes("reader"),
     values: (p) => readFormats(p.reads),
-    fallback: "None",
+    fallback: "No file extension declared",
     limit: 12,
   },
   {
     label: "Writes",
+    applies: (p) => p.plugin_types.includes("writer"),
     values: (p) => writtenFormats(p.writes),
-    fallback: "None",
+    fallback: "No file extension declared",
     limit: 12,
   },
   { label: "Requirements", values: baseRequirements, fallback: "None", limit: 12 },
@@ -76,3 +82,10 @@ export const FACTS: Fact[] = [
     groups: (p) => p.extras.map((extra) => ({ name: extra.name, values: extra.requirements })),
   },
 ];
+
+/** The facts a plugin's page shows, with their values: a fact is left out when it doesn't apply, or when it has no values and no fallback. */
+export function factsFor(plugin: Plugin): { fact: Fact; values: string[] }[] {
+  return FACTS.filter((fact) => fact.applies?.(plugin) ?? true)
+    .map((fact) => ({ fact, values: fact.values(plugin) }))
+    .filter(({ fact, values }) => values.length > 0 || fact.fallback !== undefined);
+}

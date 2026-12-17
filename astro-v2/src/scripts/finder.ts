@@ -67,8 +67,20 @@ function pagefind() {
 
 async function search() {
   const term = state.q;
-  const { pagefind: pf, ids } = await pagefind();
-  const response = await pf.debouncedSearch(term, {}, 120);
+  let response: Awaited<ReturnType<Pagefind["debouncedSearch"]>>;
+  let ids: Record<string, string>;
+  try {
+    const loaded = await pagefind();
+    ids = loaded.ids;
+    response = await loaded.pagefind.debouncedSearch(term, {}, 120);
+  } catch (error) {
+    // Offline, or the index failed to load: say so, and try again on the
+    // next keystroke.
+    console.error(error);
+    loading = undefined;
+    if (state.q === term) count.textContent = "Search isn't available right now. The filters still work.";
+    return;
+  }
   // null: a newer keystroke replaced this search; a changed term: the box
   // changed while it ran.
   if (response === null || state.q !== term) return;
@@ -135,11 +147,17 @@ function setQuery(text: string) {
 
 // --- Wiring --------------------------------------------------------------
 
-input.addEventListener("focus", pagefind, { once: true });
-input.addEventListener("pointerenter", pagefind, { once: true });
+// Load ahead of the first search; a failure here shows when someone searches.
+const preload = () => {
+  pagefind().catch(() => {
+    loading = undefined;
+  });
+};
+input.addEventListener("focus", preload, { once: true });
+input.addEventListener("pointerenter", preload, { once: true });
 const whenIdle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1));
-if (document.readyState === "complete") whenIdle(pagefind);
-else window.addEventListener("load", () => whenIdle(pagefind), { once: true });
+if (document.readyState === "complete") whenIdle(preload);
+else window.addEventListener("load", () => whenIdle(preload), { once: true });
 
 input.addEventListener("input", () => setQuery(input.value));
 input.addEventListener("keydown", (event) => {

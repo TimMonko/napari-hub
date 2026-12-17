@@ -8,3 +8,8 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 export function href(path = ""): string {
   return base + path.replace(/^\//, "");
 }
+
+/** A built page's address as the site links to it: "/plugins/ndevio.html" -> "/plugins/ndevio", "/index.html" -> "/". */
+export function pagePath(pathname: string): string {
+  return pathname.replace(/(index)?\.html$/, "");
+}

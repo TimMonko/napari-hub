@@ -1,6 +1,6 @@
 ---
 // napari.org's navbar: the logo, the site's pages, the theme toggle.
-import { href } from "../lib/paths";
+import { href, pagePath } from "../lib/paths";
 import Logo from "./Logo.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
@@ -8,7 +8,7 @@ const nav = [
   { label: "Browse plugins", url: href() },
   { label: "Plugin docs", url: "https://napari.org/stable/plugins/" },
 ];
-const here = Astro.url.pathname.replace(/\.html$/, "");
+const here = pagePath(Astro.url.pathname);
 ---
 <header class="site-header">
   <a class="site-title" href={href()}>

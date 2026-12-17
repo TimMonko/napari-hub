@@ -14,7 +14,9 @@ async function apiSchema(): Promise<JsonSchema> {
   const dir = process.env.PLUGIN_API_RECORDS;
   if (dir) return JSON.parse(await fs.readFile(path.join(dir, "schema.json"), "utf-8"));
   const url = process.env.PLUGIN_API_URL ?? "https://plugin-api-preview.npe2api-worker.workers.dev/api";
-  return (await fetch(`${url}/v1/schema.json`)).json();
+  const response = await fetch(`${url}/v1/schema.json`);
+  if (!response.ok) throw new Error(`${response.status} for ${response.url}`);
+  return response.json();
 }
 
 /** The JSON types a schema allows, with $refs as "object". */
@@ -35,4 +37,4 @@ test("every field the site uses accepts what plugin-api sends", async () => {
     const theirItems = theirs[field].items?.enum;
     if (theirItems) expect(schema.items?.enum, `"${field}": item values`).toEqual(expect.arrayContaining(theirItems));
   }
-});
+}, 30_000); // fetches over the network, sometimes on a cold start

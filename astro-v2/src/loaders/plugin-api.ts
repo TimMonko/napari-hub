@@ -24,11 +24,24 @@ interface Options {
 type Card = { name: string } & Record<string, unknown>;
 
 export function pluginApiLoader({ url, dir, concurrency = 16 }: Options): Loader {
+  // A network error or a 5xx is tried again (three tries, 1 s then 2 s
+  // apart), so one hiccup among 700 requests doesn't fail the build.
   const read = async (file: string): Promise<unknown> => {
     if (dir) return JSON.parse(await fs.readFile(path.join(dir, file), "utf-8"));
-    const response = await fetch(`${url.replace(/\/$/, "")}/v1/${file}`);
-    if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${response.url}`);
-    return response.json();
+    const address = `${url.replace(/\/$/, "")}/v1/${file}`;
+    for (let attempt = 1; ; attempt++) {
+      let response: Response | undefined;
+      try {
+        response = await fetch(address);
+      } catch (error) {
+        if (attempt === 3) throw error;
+      }
+      if (response?.ok) return response.json();
+      if (response && (response.status < 500 || attempt === 3)) {
+        throw new Error(`${response.status} ${response.statusText} for ${address}`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+    }
   };
 
   return {

@@ -19,3 +19,25 @@ export function writtenFormats(extensions: readonly string[]): string[] {
   }
   return [...formats].sort();
 }
+
+// Formats that come in several spellings, as one filter value each. A
+// format not listed here is its own value (".czi").
+const FAMILIES: Record<string, string> = {
+  ".tif": "TIFF", ".tiff": "TIFF", ".ome.tif": "TIFF", ".ome.tiff": "TIFF", ".btf": "TIFF", ".tf8": "TIFF",
+  ".zarr": "Zarr", ".ome.zarr": "Zarr", ".zip": "Zip",
+  ".jpg": "JPEG", ".jpeg": "JPEG",
+  ".h5": "HDF5", ".hdf5": "HDF5", ".hdf": "HDF5", ".he5": "HDF5",
+  ".nii": "NIfTI", ".nii.gz": "NIfTI",
+  ".mrc": "MRC", ".mrcs": "MRC", ".map": "MRC", ".rec": "MRC", ".st": "MRC",
+  ".csv": "CSV", ".tsv": "CSV", ".txt": "Text",
+  ".npy": "NumPy", ".npz": "NumPy",
+  ".mp4": "Video", ".avi": "Video", ".mov": "Video", ".mkv": "Video", ".webm": "Video",
+  ".png": "PNG", ".gif": "GIF", ".bmp": "BMP",
+  ".nd2": "ND2", ".czi": "CZI", ".lif": "LIF", ".lsm": "LSM", ".ims": "Imaris",
+  ".geojson": "GeoJSON", ".json": "JSON", ".ply": "PLY", ".obj": "OBJ", ".stl": "STL", ".vtk": "VTK", ".vtp": "VTK",
+};
+
+/** Filter values for a list of extensions: families where known, else the extension. */
+export function formatFilters(extensions: readonly string[]): string[] {
+  return [...new Set(extensions.map((ext) => FAMILIES[ext] ?? ext))].sort();
+}

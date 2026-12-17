@@ -1,0 +1,200 @@
+---
+// Search and filters over every plugin: Pagefind's Component UI in faceted
+// mode (an empty search lists everything). The filters are the facts marked
+// as filters (src/lib/facts.ts); each result is the plugin's card, the same
+// HTML as the plain list (integrations/pagefind.ts puts it in the index).
+//
+// While browsing (no search, filter or chosen sort) the page shows the
+// plain list (the slot), already in the page: nothing to fetch. Pagefind's
+// results replace it once someone searches, filters or sorts. The controls
+// stay hidden without JavaScript; Pagefind loads when the browser is idle.
+import { FILTERS } from "../lib/facts";
+import { href } from "../lib/paths";
+---
+<pagefind-config faceted bundle-path={href("pagefind/")} sort="updated:desc"></pagefind-config>
+
+<search class="finder" hidden>
+  <pagefind-input placeholder="Search plugins: a task, method, author…"></pagefind-input>
+  <div class="controls">
+    {FILTERS.map((filter) => (
+      <pagefind-filter-dropdown filter={filter.key} label={filter.label} hide-clear single-select={filter.single || undefined} sort={filter.key === "updated" || filter.key === "python" ? "alphabetical" : "count-desc"}></pagefind-filter-dropdown>
+    ))}
+    <button type="button" class="clear" hidden>Clear filters</button>
+    <label class="sort">
+      <span>Sort</span>
+      <select name="sort">
+        <option value="">Best match</option>
+        <option value="updated">Recently updated</option>
+        <option value="released">Newest</option>
+        <option value="name">Name</option>
+      </select>
+    </label>
+  </div>
+</search>
+
+<div class="search-results" hidden>
+  <pagefind-summary></pagefind-summary>
+  <pagefind-results hide-sub-results></pagefind-results>
+</div>
+
+<div class="plain-list"><slot /></div>
+
+<script>
+  import "@pagefind/component-ui";
+  import "@pagefind/component-ui/css";
+  import { getInstanceManager } from "@pagefind/component-ui";
+
+  type Sort = "" | "updated" | "released" | "name";
+  const SORT_ORDER: Record<Exclude<Sort, "">, Record<string, string>> = {
+    updated: { updated: "desc" },
+    released: { released: "desc" },
+    name: { name: "asc" },
+  };
+
+  const finder = document.querySelector<HTMLElement>(".finder")!;
+  const searchResults = document.querySelector<HTMLElement>(".search-results")!;
+  const plainList = document.querySelector<HTMLElement>(".plain-list")!;
+  const sortSelect = finder.querySelector<HTMLSelectElement>("select[name=sort]")!;
+  const clearButton = finder.querySelector<HTMLButtonElement>("button.clear")!;
+  const instance = getInstanceManager().getInstance("default");
+
+  instance.setTranslations({
+    total_zero_results: "No plugins",
+    total_one_result: "1 plugin",
+    total_many_results: "[COUNT] plugins",
+    zero_results: "No plugins for [SEARCH_TERM]",
+    one_result: "1 plugin for [SEARCH_TERM]",
+    many_results: "[COUNT] plugins for [SEARCH_TERM]",
+  });
+
+  // Each result is the plugin's card, as built for the plain list.
+  const results = searchResults.querySelector("pagefind-results") as HTMLElement & { resultTemplate: unknown };
+  results.resultTemplate = (result: { meta: Record<string, string> }) => result.meta.card;
+
+  // Sort: "best match" while searching, "recently updated" while browsing,
+  // unless someone picked one. Set before each search runs.
+  let chosen: Sort | null = null;
+  const effectiveSort = (term: string): Sort => chosen ?? (term ? "" : "updated");
+  instance.on("search", (term) => {
+    const sort = effectiveSort(String(term ?? ""));
+    sortSelect.value = sort;
+    instance.searchSort = sort ? SORT_ORDER[sort] : {};
+  });
+  sortSelect.addEventListener("change", () => {
+    chosen = sortSelect.value as Sort;
+    instance.triggerSearch(instance.searchTerm);
+  });
+
+  // The search, filters and sort live in the address, so a view can be
+  // shared or bookmarked: ?q=segment&type=Reader&type=Widget&sort=name
+  const RESERVED = new Set(["q", "sort"]);
+  function writeUrl(term: string, filters: Record<string, string[]>) {
+    const params = new URLSearchParams();
+    if (term) params.set("q", term);
+    for (const [key, values] of Object.entries(filters)) for (const value of values) params.append(key, value);
+    if (chosen !== null) params.set("sort", chosen);
+    const query = params.toString();
+    history.replaceState(null, "", query ? `?${query}` : location.pathname);
+  }
+  instance.on("search", (term, filters) => writeUrl(String(term ?? ""), (filters ?? {}) as Record<string, string[]>));
+
+  const params = new URLSearchParams(location.search);
+  const startFilters: Record<string, string[]> = {};
+  for (const [key, value] of params) if (!RESERVED.has(key)) (startFilters[key] ??= []).push(value);
+  const startSort = params.get("sort");
+  if (startSort !== null && (startSort === "" || startSort in SORT_ORDER)) chosen = startSort as Sort;
+  if (params.get("q") || Object.keys(startFilters).length || chosen !== null) {
+    instance.triggerSearchWithFilters(params.get("q") ?? "", startFilters);
+  }
+
+  // Browsing shows the plain list; a search, a filter or a chosen sort
+  // shows Pagefind's results.
+  instance.on("search", (term, filters) => {
+    const filtered = Object.values((filters ?? {}) as Record<string, string[]>).some((values) => values.length);
+    const browsing = !term && !filtered && chosen === null;
+    clearButton.hidden = !filtered;
+    searchResults.hidden = browsing;
+    plainList.hidden = !browsing;
+  });
+  clearButton.addEventListener("click", () => instance.triggerFilters({}));
+  instance.on("error", () => {
+    finder.hidden = true;
+    searchResults.hidden = true;
+    plainList.hidden = false;
+  });
+
+  finder.hidden = false;
+  const load = () => instance.triggerLoad();
+  if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 3000 });
+  else setTimeout(load, 1000);
+</script>
+
+<style>
+  .finder {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    /* Pagefind's colours from the hub's (light-dark()) tokens. */
+    --pf-text: var(--ink);
+    --pf-text-secondary: var(--muted);
+    --pf-text-muted: var(--muted);
+    --pf-background: var(--paper);
+    --pf-border: var(--rule);
+    --pf-border-focus: var(--accent);
+    --pf-hover: var(--panel);
+    --pf-mark: color-mix(in srgb, var(--napari-primary-blue) 45%, transparent);
+    --pf-border-radius: var(--radius);
+    --pf-font: inherit;
+  }
+  .finder[hidden],
+  .search-results[hidden],
+  .plain-list[hidden] {
+    display: none;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .clear {
+    padding: 0.35rem 0.6rem;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .clear[hidden] {
+    display: none;
+  }
+  .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-inline-start: auto;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .sort select {
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+  .search-results {
+    --pf-text: var(--ink);
+    --pf-text-secondary: var(--muted);
+    --pf-text-muted: var(--muted);
+    --pf-skeleton: var(--panel);
+  }
+  .search-results :global(.pf-results) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

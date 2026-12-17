@@ -1,6 +1,7 @@
 // @ts-check
 // The napari hub, built with Astro: a static site from plugin-api's records.
 import { defineConfig } from "astro/config";
+import pagefind from "./integrations/pagefind";
 
 export default defineConfig({
   // Where the site is served from: "/" locally, "/napari-hub/astro-v2/" on
@@ -12,4 +13,5 @@ export default defineConfig({
   // plugins/ndevio, which GitHub Pages and Cloudflare both serve from it.
   build: { format: "file" },
   trailingSlash: "never",
+  integrations: [pagefind()],
 });

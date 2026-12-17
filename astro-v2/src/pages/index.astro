@@ -1,7 +1,8 @@
 ---
-// The home page: every plugin, newest update first. Works without
-// JavaScript; stage 4 adds Pagefind's search and filters on top.
+// The home page: search and filters over every plugin (Finder), with the
+// plain list, newest update first, for pages without JavaScript.
 import { getCollection } from "astro:content";
+import Finder from "../components/Finder.astro";
 import PluginCard from "../components/PluginCard.astro";
 import Base from "../layouts/Base.astro";
 
@@ -19,9 +20,12 @@ const plugins = (await getCollection("plugins"))
   </section>
   <section aria-labelledby="plugins-heading">
     <h2 id="plugins-heading" class="visually-hidden">Plugins</h2>
-    <ol class="cards">
-      {plugins.map((plugin) => <PluginCard plugin={plugin} />)}
-    </ol>
+    <Finder>
+      <p class="count">{plugins.length} plugins, most recently updated first</p>
+      <ol class="cards">
+        {plugins.map((plugin) => <PluginCard plugin={plugin} />)}
+      </ol>
+    </Finder>
   </section>
 </Base>
 
@@ -33,6 +37,11 @@ const plugins = (await getCollection("plugins"))
     margin-top: 0;
     max-width: var(--measure);
     color: var(--muted);
+  }
+  .count {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
   }
   .cards {
     margin: 0;

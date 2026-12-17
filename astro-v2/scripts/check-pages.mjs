@@ -1,0 +1,166 @@
+// Check the built site in a browser (Chromium, through Playwright):
+//
+// - axe (WCAG 2.2 A and AA, and axe's best practices) on the home page,
+//   the 404 page and a few plugin pages, in light and dark mode. A plugin's
+//   README is its author's content, so it is left out of the scan;
+// - no script errors on those pages;
+// - search, filters from the address, the theme toggle and the 404 page's
+//   plugin search work.
+//
+//   node scripts/check-pages.mjs        (pixi run check-pages, after a build)
+//
+// HUB_BASE as for the build. First time: `npx playwright install chromium`.
+import fs from "node:fs";
+import path from "node:path";
+import AxeBuilder from "@axe-core/playwright";
+import { chromium } from "playwright";
+import { serve } from "./serve.mjs";
+
+const dist = path.resolve(import.meta.dirname, "..", "dist");
+const base = (process.env.HUB_BASE ?? "/").replace(/\/?$/, "/");
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
+
+/** Plugin pages that show the facts' different cases, found in the build (plugins come and go). */
+function pluginPages() {
+  const dir = path.join(dist, "plugins");
+  const files = fs.readdirSync(dir).sort();
+  const find = (test) => files.find((file) => test(fs.readFileSync(path.join(dir, file), "utf-8")));
+  const picks = {
+    "long README and extras": find((html) => html.length > 150_000 && html.includes(">Extras</dt>")),
+    "no README": find((html) => html.includes('class="missing"')),
+    "reads no listed format": find((html) => html.includes("No file extension declared")),
+    "a category": find((html) => html.includes(">Category</dt>")),
+  };
+  return Object.entries(picks)
+    .filter(([, file]) => file)
+    .map(([why, file]) => ({ why, path: `plugins/${file.replace(/\.html$/, "")}` }));
+}
+
+const problems = [];
+const fail = (message) => {
+  problems.push(message);
+  console.error(`  FAIL ${message}`);
+};
+
+const { origin, close } = await serve(dist, base);
+const browser = await chromium.launch();
+const url = (p) => `${origin}${base}${p}`;
+
+async function open(p, { theme, width = 1280 } = {}) {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme ?? "light" });
+  if (theme) await context.addInitScript((t) => localStorage.setItem("theme", t), theme);
+  // Nothing from other sites (README images, badges): the checks don't
+  // depend on them, and their failures aren't the site's.
+  await context.route((u) => u.origin !== origin, (route) => route.abort());
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(`script error: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) errors.push(`console: ${message.text()}`);
+  });
+  page.on("response", (response) => {
+    // The page itself may be the 404; anything it loads must be there.
+    if (response.status() >= 400 && response.request().resourceType() !== "document") {
+      errors.push(`${response.status()} for ${response.url()}`);
+    }
+  });
+  const response = await page.goto(url(p), { waitUntil: "load" });
+  return { page, errors, status: response?.status(), close: () => context.close() };
+}
+
+async function scan(name, p, options = {}) {
+  const { page, errors, close: done } = await open(p, options);
+  if (options.before) await options.before(page);
+  const builder = new AxeBuilder({ page }).withTags(TAGS).exclude(".readme");
+  const { violations } = await builder.analyze();
+  for (const v of violations) {
+    fail(`${name}: axe ${v.id} (${v.impact}) on ${v.nodes.length} element(s): ${v.help}\n         ${v.nodes[0].target.join(" ")}`);
+  }
+  for (const error of errors) fail(`${name}: ${error}`);
+  if (!violations.length && !errors.length) console.log(`  ok  ${name}`);
+  await done();
+}
+
+console.log("axe and script errors:");
+const plugins = pluginPages();
+for (const theme of ["light", "dark"]) {
+  await scan(`home (${theme})`, "", { theme });
+  await scan(`home, all filters open (${theme})`, "", {
+    theme,
+    before: async (page) => {
+      await page.locator(".more > summary").click();
+      await page.locator(".dropdown > summary").click();
+    },
+  });
+  await scan(`home, phone (${theme})`, "", { theme, width: 390 });
+  for (const plugin of plugins) await scan(`${plugin.path}, ${plugin.why} (${theme})`, plugin.path, { theme });
+  await scan(`404 (${theme})`, "plugins/no-such-plugin", { theme });
+}
+
+console.log("behaviour:");
+async function behaviour(name, check) {
+  try {
+    await check();
+    console.log(`  ok  ${name}`);
+  } catch (error) {
+    fail(`${name}: ${error.message.split("\n")[0]}`);
+  }
+}
+const expect = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+
+await behaviour("search ranks and narrows the cards", async () => {
+  const { page, close: done } = await open("");
+  const current = await page.locator('.site-header [aria-current="page"]').textContent();
+  expect(current === "Browse plugins", `header marks ${current} as this page`);
+  const total = await page.locator("#plugins > li").count();
+  await page.locator("#q").fill("segmentation");
+  await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
+  const shown = await page.locator("#plugins > li:not([hidden])").count();
+  expect(shown > 0 && shown < total, `${shown} of ${total} cards shown`);
+  expect(new URL(page.url()).searchParams.get("q") === "segmentation", "search not in the address");
+  await done();
+});
+
+await behaviour("filters and search from the address", async () => {
+  const { page, close: done } = await open("?q=tiff&pluginType=reader&sort=name");
+  await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
+  const types = await page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.types));
+  expect(types.length > 0 && types.every((t) => t.split(" ").includes("reader")), "a non-reader is shown");
+  const titles = await page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.title));
+  expect(titles.join("\n") === [...titles].sort((a, b) => a.localeCompare(b)).join("\n"), "not sorted by name");
+  expect((await page.locator("#sort").inputValue()) === "name", "sort control doesn't show name");
+  await done();
+});
+
+await behaviour("theme toggle cycles and is remembered", async () => {
+  const { page, close: done } = await open("");
+  const toggle = page.locator(".theme-toggle");
+  const modes = [];
+  for (let i = 0; i < 3; i++) {
+    await toggle.click();
+    modes.push(await page.evaluate(() => document.documentElement.dataset.theme ?? "auto"));
+  }
+  expect(modes.join() === "light,dark,auto", `modes ${modes.join()}`);
+  await toggle.click(); // light
+  await page.reload();
+  expect((await page.evaluate(() => document.documentElement.dataset.theme)) === "light", "not remembered");
+  await done();
+});
+
+await behaviour("a missing plugin page offers a search", async () => {
+  const { page, status, close: done } = await open("plugins/napari-no-such-plugin");
+  expect(status === 404, `status ${status}`);
+  const link = await page.locator(".search-link").getAttribute("href");
+  expect(link?.endsWith("?q=napari%20no%20such%20plugin"), `link ${link}`);
+  await done();
+});
+
+await browser.close();
+close();
+if (problems.length) {
+  console.error(`${problems.length} problem(s)`);
+  process.exit(1);
+}
+console.log("All pages pass.");

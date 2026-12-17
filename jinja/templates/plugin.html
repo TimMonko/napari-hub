@@ -33,7 +33,7 @@
     <ul class="links">
       {%- for link in plugin.links %}
       <li><a class="link" href="{{ link.url }}" rel="noreferrer">
-        {%- if link.kind != "website" %}{{ icon(link.kind) }}{% endif %}{{ link.label }}</a></li>
+        {%- if link.kind in ["github", "pypi"] %}{{ icon(link.kind) }}{% endif %}{{ link.label }}</a></li>
       {%- endfor %}
     </ul>
   </header>

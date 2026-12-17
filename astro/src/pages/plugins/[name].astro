@@ -22,7 +22,7 @@ const conda = plugin.conda_name?.split("/");
       <ul class="links">
         {plugin.links.map((link) => (
           <li><a class="link" href={link.url} rel="noreferrer">
-            {link.kind !== "website" && <Icon name={link.kind} />}{link.label}
+            {(link.kind === "github" || link.kind === "pypi") && <Icon name={link.kind} />}{link.label}
           </a></li>
         ))}
       </ul>

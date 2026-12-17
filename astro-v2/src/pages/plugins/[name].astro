@@ -30,9 +30,12 @@ const { plugin } = Astro.props as { plugin: Plugin };
         <pre><code>pip install {plugin.name}</code></pre>
         <Readme html={plugin.readme_html} />
       </section>
-      <aside aria-label="Plugin details">
+      <!-- On phones the facts collapse above the README; on wide screens
+           the panel is always open (::details-content), with no summary. -->
+      <details class="facts">
+        <summary>Plugin details</summary>
         <FactList plugin={plugin} />
-      </aside>
+      </details>
     </div>
   </article>
 </Base>
@@ -60,21 +63,44 @@ const { plugin } = Astro.props as { plugin: Plugin };
     gap: 2.5rem;
     margin-top: 1.5rem;
   }
+  .facts {
+    align-self: start;
+    border-radius: var(--radius);
+    background: var(--panel);
+  }
+  .facts summary {
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .facts :global(dl) {
+    padding: 0 1rem 1rem;
+  }
   @media (max-width: 52rem) {
     .body {
       grid-template-columns: minmax(0, 1fr);
     }
-    aside {
+    .facts {
       order: -1;
     }
   }
-  aside {
-    align-self: start;
-    position: sticky;
-    top: 1rem;
-    padding: 1rem;
-    border-radius: var(--radius);
-    background: var(--panel);
+  @media (min-width: 52.01rem) {
+    .facts {
+      position: sticky;
+      top: 1rem;
+      padding-top: 1rem;
+    }
+    /* Always open here. Browsers without ::details-content (before 2025)
+       show the summary instead, and the panel opens on a click. */
+    @supports selector(::details-content) {
+      .facts summary {
+        display: none;
+      }
+      .facts::details-content {
+        content-visibility: visible;
+        display: contents;
+      }
+    }
   }
   pre {
     padding: 0.75rem 1rem;

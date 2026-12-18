@@ -4,8 +4,8 @@
 //   the 404 page and a few plugin pages, in light and dark mode. A plugin's
 //   README is its author's content, so it is left out of the scan;
 // - no script errors on those pages;
-// - search, filters from the address, the theme toggle and the 404 page's
-//   plugin search work.
+// - search, filters from the address, the header search, the theme toggle
+//   and the 404 page's plugin search work.
 //
 //   node scripts/check-pages.mjs        (pixi run check-pages, after a build)
 //
@@ -81,6 +81,13 @@ async function scan(name, p, options = {}) {
   await done();
 }
 
+/** Type in the header's search and wait for its suggestions. */
+async function headerSearch(page, text) {
+  await page.keyboard.press("/");
+  await page.keyboard.type(text);
+  await page.locator(".suggestions a.plugin").first().waitFor({ timeout: 15_000 });
+}
+
 console.log("axe and script errors:");
 const plugins = pluginPages();
 for (const theme of ["light", "dark"]) {
@@ -94,6 +101,9 @@ for (const theme of ["light", "dark"]) {
   });
   await scan(`home, phone (${theme})`, "", { theme, width: 390 });
   for (const plugin of plugins) await scan(`${plugin.path}, ${plugin.why} (${theme})`, plugin.path, { theme });
+  for (const width of [1280, 390]) {
+    await scan(`header search open, ${width}px (${theme})`, plugins[0].path, { theme, width, before: (page) => headerSearch(page, "segment") });
+  }
   await scan(`404 (${theme})`, "plugins/no-such-plugin", { theme });
 }
 
@@ -131,6 +141,44 @@ await behaviour("filters and search from the address", async () => {
   const titles = await page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.title));
   expect(titles.join("\n") === [...titles].sort((a, b) => a.localeCompare(b)).join("\n"), "not sorted by name");
   expect((await page.locator("#sort").inputValue()) === "name", "sort control doesn't show name");
+  await done();
+});
+
+await behaviour("header search: arrow keys open a plugin, Enter the full results", async () => {
+  const { page, close: done } = await open(plugins[0].path);
+  const loaded = () => page.evaluate(() => performance.getEntriesByType("resource").some((r) => /\/pagefind\/|search-plugins/.test(r.name)));
+  expect(!(await loaded()), "the search loaded before anyone used it");
+  await headerSearch(page, "segmentation");
+  const suggested = await page.locator(".suggestions a.plugin").evaluateAll((links) => links.map((a) => a.href));
+  const all = await page.locator(".suggestions a.all").textContent();
+  await page.keyboard.press("ArrowDown");
+  expect((await page.locator('.suggestions [aria-selected="true"]').getAttribute("href")) === new URL(suggested[0]).pathname, "arrow down doesn't pick the first");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(suggested[0], { timeout: 5_000 });
+
+  await headerSearch(page, "segmentation");
+  await page.keyboard.press("Enter");
+  await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
+  expect(new URL(page.url()).searchParams.get("q") === "segmentation", "search not in the address");
+  const shown = await page.locator("#plugins > li:not([hidden]) h3 a").evaluateAll((links) => links.map((a) => a.href));
+  expect(all.includes(String(shown.length)), `"${all}" but ${shown.length} shown`);
+  expect(suggested.every((address, i) => shown[i] === address), "suggestions and results are in different orders");
+  expect((await page.locator(".header-search").count()) === 0, "the home page has two search boxes");
+  await done();
+});
+
+await behaviour("header search: Escape, no match, a suggestion clicked", async () => {
+  const { page, close: done } = await open(plugins[0].path);
+  await headerSearch(page, "ndevio");
+  await page.keyboard.press("Escape");
+  expect(await page.locator(".suggestions").isHidden(), "Escape leaves the list open");
+  expect((await page.locator("#header-q").inputValue()) === "ndevio", "the first Escape cleared the box");
+  await page.locator("#header-q").fill("漢字");
+  // (Pagefind falls back to near matches, so most nonsense finds something.)
+  await page.locator(".suggestions a.all", { hasText: "No plugins match" }).waitFor({ timeout: 15_000 });
+  await page.locator("#header-q").fill("ndevio");
+  await page.locator('.suggestions a.plugin[href$="plugins/ndevio"]').click({ timeout: 15_000 });
+  await page.waitForURL(url("plugins/ndevio"), { timeout: 5_000 });
   await done();
 });
 

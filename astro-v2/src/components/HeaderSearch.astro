@@ -1,0 +1,133 @@
+---
+// The header's plugin search, on every page but the home page: suggestions
+// while typing, and Enter for the full results on the home page, where the
+// filters are. A combobox (WAI-ARIA's pattern): focus stays in the box, the
+// arrow keys move through the suggestions, which are plain links.
+//
+// Before the script runs it is a form that opens the home page with ?q=.
+// With scripting off the home page can't search, so the box is hidden.
+import { href } from "../lib/paths";
+---
+<search class="header-search">
+  <form action={href()} method="get">
+    <label for="header-q" class="visually-hidden">Search plugins</label>
+    <input id="header-q" name="q" type="search" required autocomplete="off" spellcheck="false" placeholder="Search plugins" />
+    <kbd title="Press / to search" aria-hidden="true">/</kbd>
+  </form>
+  <div class="suggestions" id="header-suggestions" role="listbox" aria-label="Plugins" hidden></div>
+  <p class="visually-hidden" role="status"></p>
+</search>
+
+<script>
+  import "../scripts/header-search";
+</script>
+
+<style>
+  .header-search {
+    position: relative;
+    flex: 1 1 14rem;
+    max-width: 26rem;
+  }
+  @media (scripting: none) {
+    .header-search {
+      display: none;
+    }
+  }
+  form {
+    position: relative;
+  }
+  input {
+    width: 100%;
+    height: 2.25rem;
+    padding: 0 2.25rem 0 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  input:focus {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+  kbd {
+    position: absolute;
+    top: 50%;
+    right: 0.6rem;
+    transform: translateY(-50%);
+    padding: 0 0.4rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  input:focus + kbd {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    kbd {
+      display: none; /* no "/" key on a touchscreen */
+    }
+  }
+
+  .suggestions {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    width: max(100%, min(28rem, 100vw - 2 * var(--gutter)));
+    padding: 0.35rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  }
+  .suggestions[hidden] {
+    display: none;
+  }
+  /* The script builds the options, so they carry no scope attribute. */
+  .suggestions :global(a) {
+    display: block;
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius);
+    color: inherit;
+    text-decoration: none;
+  }
+  .suggestions :global(a[aria-selected="true"]) {
+    background: var(--panel);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .suggestions :global(a:hover) {
+    background: var(--panel);
+  }
+  .suggestions :global(a > *) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .suggestions :global(.summary) {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .suggestions :global(.all) {
+    margin-top: 0.25rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Phones: a row of its own, under the logo and the links. */
+  @media (max-width: 52rem) {
+    .header-search {
+      order: 1;
+      flex-basis: 100%;
+      max-width: none;
+    }
+  }
+</style>

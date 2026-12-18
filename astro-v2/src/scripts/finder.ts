@@ -1,10 +1,8 @@
 // The home page's search, filters and sorting (components/Finder.astro).
 // The logic is in lib/finder.ts; this wires it to the page.
 //
-// Pagefind (JS, WebAssembly, index) loads when the browser is idle, or as
-// soon as someone heads for the search box. Its debouncedSearch fetches
-// each keystroke's index chunks while the person types, so results show
-// about 0.1 s after the last key on Slow 4G.
+// Pagefind (scripts/pagefind.ts) loads when the browser is idle, or as soon
+// as someone heads for the search box.
 import {
   type Card,
   compare,
@@ -19,12 +17,7 @@ import {
   type Sort,
   writeState,
 } from "../lib/finder";
-import { href } from "../lib/paths";
-
-interface Pagefind {
-  init(): Promise<void>;
-  debouncedSearch(term: string, options: object, ms: number): Promise<{ results: { id: string }[] } | null>;
-}
+import { preload, searchPlugins } from "./pagefind";
 
 const $ = <T extends Element>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector)!;
 const finder = $<HTMLElement>(".finder");
@@ -51,40 +44,22 @@ const cards = new Map<HTMLLIElement, Card>(items.map((li) => [li, readCard(li.da
 let state = emptyState();
 let rank: Map<string, number> | null = null; // the current search: plugin name -> position
 
-// --- Pagefind, loaded on first need -------------------------------------
-
-let loading: Promise<{ pagefind: Pagefind; ids: Record<string, string> }> | undefined;
-function pagefind() {
-  loading ??= Promise.all([
-    import(/* @vite-ignore */ new URL(href("pagefind/pagefind.js"), location.href).href) as Promise<Pagefind>,
-    fetch(href("pagefind/ids.json")).then((response) => response.json() as Promise<Record<string, string>>),
-  ]).then(async ([pagefind, ids]) => {
-    await pagefind.init(); // the WebAssembly and index metadata, now
-    return { pagefind, ids };
-  });
-  return loading;
-}
-
 async function search() {
   const term = state.q;
-  let response: Awaited<ReturnType<Pagefind["debouncedSearch"]>>;
-  let ids: Record<string, string>;
+  let names: string[] | null;
   try {
-    const loaded = await pagefind();
-    ids = loaded.ids;
-    response = await loaded.pagefind.debouncedSearch(term, {}, 120);
+    names = await searchPlugins(term);
   } catch (error) {
     // Offline, or the index failed to load: say so, and try again on the
     // next keystroke.
     console.error(error);
-    loading = undefined;
     if (state.q === term) count.textContent = "Search isn't available right now. The filters still work.";
     return;
   }
   // null: a newer keystroke replaced this search; a changed term: the box
   // changed while it ran.
-  if (response === null || state.q !== term) return;
-  rank = new Map(response.results.map((result, i) => [ids[result.id], i]));
+  if (names === null || state.q !== term) return;
+  rank = new Map(names.map((name, i) => [name, i]));
   render();
 }
 
@@ -147,12 +122,6 @@ function setQuery(text: string) {
 
 // --- Wiring --------------------------------------------------------------
 
-// Load ahead of the first search; a failure here shows when someone searches.
-const preload = () => {
-  pagefind().catch(() => {
-    loading = undefined;
-  });
-};
 input.addEventListener("focus", preload, { once: true });
 input.addEventListener("pointerenter", preload, { once: true });
 const whenIdle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1));

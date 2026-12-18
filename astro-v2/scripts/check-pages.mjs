@@ -92,6 +92,7 @@ console.log("axe and script errors:");
 const plugins = pluginPages();
 for (const theme of ["light", "dark"]) {
   await scan(`home (${theme})`, "", { theme });
+  await scan(`home, filters in use (${theme})`, "?pluginType=reader&python=3.12&updatedSince=year&conda=yes", { theme });
   await scan(`home, phone (${theme})`, "", { theme, width: 390 });
   await scan(`home, phone, filters open (${theme})`, "", { theme, width: 390, before: (page) => page.locator(".filters-button").click() });
   for (const plugin of plugins) await scan(`${plugin.path}, ${plugin.why} (${theme})`, plugin.path, { theme });
@@ -178,6 +179,22 @@ await behaviour("further down, the search is in view and a new one starts at the
     }
     await done();
   }
+});
+
+await behaviour("filters in use: each can be removed, by keyboard too", async () => {
+  const { page, close: done } = await open("?pluginType=reader&python=3.12&conda=yes");
+  const chips = page.locator(".chips button");
+  expect((await chips.count()) === 3, `${await chips.count()} chips for 3 filters`);
+  await page.getByRole("button", { name: "Remove Reader" }).click();
+  expect(!(await page.locator("input[value=reader]").isChecked()), "Reader is still ticked");
+  expect((await page.evaluate(() => document.activeElement.textContent)).includes("Python 3.12"), "focus isn't on the next chip");
+  await page.keyboard.press("Enter");
+  expect((await page.locator("#python").inputValue()) === "", "Python is still set");
+  await page.keyboard.press("Enter");
+  expect(await page.locator(".active").isHidden(), "an empty row is left");
+  expect(await page.locator(".count").evaluate((count) => count === document.activeElement), "focus is lost");
+  expect(new URL(page.url()).search === "", "filters left in the address");
+  await done();
 });
 
 await behaviour("an option's count is what choosing it shows", async () => {

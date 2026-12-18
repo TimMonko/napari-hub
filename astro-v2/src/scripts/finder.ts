@@ -4,11 +4,11 @@
 // Pagefind (scripts/pagefind.ts) loads when the browser is idle, or as soon
 // as someone heads for the search box.
 import {
+  activeFilters,
   type Card,
   compare,
   effectiveSort,
   emptyState,
-  filterCount,
   matches,
   optionCounts,
   normalizeFormat,
@@ -30,6 +30,8 @@ const periodSelect = $<HTMLSelectElement>("#period", finder);
 const sinceInput = $<HTMLInputElement>("#updatedSince", finder);
 const condaBox = $<HTMLInputElement>("input[name=conda]", finder);
 const sortSelect = $<HTMLSelectElement>("#sort", finder);
+const active = $<HTMLElement>(".active", finder);
+const chips = $<HTMLUListElement>(".chips", active);
 const clearButton = $<HTMLButtonElement>(".clear", finder);
 const filtersButton = $<HTMLButtonElement>(".filters-button", finder);
 const filtersBadge = $<HTMLElement>(".badge", filtersButton);
@@ -63,6 +65,39 @@ async function search() {
 
 // --- Showing the state ---------------------------------------------------
 
+// The filters in use, above the list: a button each, which removes it.
+function showActive() {
+  const filters = activeFilters(state);
+  active.hidden = filtersBadge.hidden = !filters.length;
+  filtersBadge.textContent = String(filters.length);
+  chips.replaceChildren(
+    ...filters.map(({ label, remove }, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      const action = document.createElement("span");
+      action.className = "visually-hidden";
+      action.textContent = "Remove ";
+      const cross = document.createElement("span");
+      cross.ariaHidden = "true";
+      cross.textContent = "×";
+      const name = document.createElement("span");
+      name.append(action, label);
+      button.append(name, cross);
+      button.addEventListener("click", () => {
+        state = { ...state, ...remove };
+        showControls();
+        render();
+        // The button is gone: go on to the next one, or to the count.
+        const left = chips.querySelectorAll("button");
+        (left[Math.min(i, left.length - 1)] ?? count).focus();
+      });
+      const item = document.createElement("li");
+      item.append(button);
+      return item;
+    }),
+  );
+}
+
 function showCounts() {
   const counts = optionCounts(allCards, state, rank);
   const show = (input: HTMLInputElement, n: number) => ($<HTMLElement>(".n", input.parentElement!).textContent = String(n));
@@ -82,17 +117,14 @@ function render() {
   list.append(...shown); // moves them, in order, to the top
   list.dataset.state = rank ? "results" : "browse"; // for tests and measuring
 
-  const narrowed = rank || filterCount(state);
+  const narrowed = rank || activeFilters(state).length;
   const matching = state.q ? ` match “${state.q}”` : "";
   count.textContent = narrowed ? `${shown.length} of ${items.length} plugins${matching}` : `${items.length} plugins`;
 
   showCounts();
   sortSelect.value = sort;
   sortSelect.options[0].disabled = !rank;
-  const set = filterCount(state);
-  clearButton.hidden = !set;
-  filtersBadge.hidden = !set;
-  filtersBadge.textContent = String(set);
+  showActive();
   const query = writeState(state).toString();
   history.replaceState(null, "", query ? `?${query}` : location.pathname);
 }
@@ -196,6 +228,7 @@ clearButton.addEventListener("click", () => {
   state = { ...emptyState(), q: state.q, sort: state.sort };
   showControls();
   render();
+  count.focus(); // this button is gone
 });
 
 // Narrow windows: the filters fold behind a button (CSS shows it only there).

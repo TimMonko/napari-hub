@@ -39,10 +39,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   </search>
 
   <section class="filters" id="filters" aria-labelledby="filters-heading">
-    <div class="filters-head">
-      <h3 id="filters-heading">Filters</h3>
-      <button type="button" class="clear" hidden>Clear filters</button>
-    </div>
+    <h3 id="filters-heading">Filters</h3>
     <fieldset class="filter">
       <legend class="filter-label">Plugin type</legend>
       {Object.entries(TYPE_LABELS).map(([value, label]) => (
@@ -80,7 +77,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   </section>
 
   <div class="bar">
-    <p class="count" role="status" aria-live="polite">{plugins.length} plugins</p>
+    <p class="count" role="status" aria-live="polite" tabindex="-1">{plugins.length} plugins</p>
     <div class="sort">
       <label for="sort">Sort</label>
       <select id="sort" name="sort">
@@ -90,6 +87,10 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
         <option value="name">Name</option>
       </select>
     </div>
+  </div>
+  <div class="active" role="group" aria-label="Filters in use" hidden>
+    <ul class="chips"></ul>
+    <button type="button" class="clear">Clear filters</button>
   </div>
   <ol class="cards" id="plugins">
     {plugins.map((plugin) => <PluginCard plugin={plugin} />)}
@@ -103,7 +104,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
 <style>
   .badge[hidden],
   .filter input[hidden],
-  .clear[hidden] {
+  .active[hidden] {
     display: none;
   }
 
@@ -165,14 +166,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     display: grid;
     gap: 1.25rem;
   }
-  .filters-head {
-    display: flex;
-    gap: 1rem;
-    align-items: baseline;
-    justify-content: space-between;
-    min-height: 1.75rem; /* the same with and without "Clear filters" */
-  }
-  .filters-head h3 {
+  .filters h3 {
     margin: 0;
     font-size: 1.1rem;
   }
@@ -282,6 +276,44 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   .sort label {
     color: var(--muted);
   }
+  .active,
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .active {
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .chips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* The script builds the chips, so they carry no scope attribute. */
+  .chips :global(button) {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--panel);
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .chips :global(button:hover) {
+    border-color: var(--accent);
+  }
+  .chips :global(button:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
   .cards {
     display: grid;
     /* Two columns where 18rem fits twice, else one. */
@@ -298,7 +330,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
       margin-bottom: 1.25rem;
     }
-    .filters-head {
+    .filters h3 {
       grid-column: 1 / -1;
     }
     .finder:not(.filters-open) .filters {
@@ -308,7 +340,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   @media (min-width: 60.01rem) {
     .finder {
       display: grid;
-      grid-template: "filters search" auto "filters bar" auto "filters cards" 1fr / 15rem minmax(0, 1fr);
+      grid-template: "filters search" auto "filters bar" auto "filters active" auto "filters cards" 1fr / 15rem minmax(0, 1fr);
       column-gap: 2.5rem;
     }
     .search {
@@ -316,6 +348,9 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     }
     .bar {
       grid-area: bar;
+    }
+    .active {
+      grid-area: active;
     }
     .cards {
       grid-area: cards;

@@ -5,6 +5,7 @@
 // them to plugin names. Kept apart from the page script so vitest can test
 // it.
 import type { Plugin } from "../content.config";
+import { TYPE_LABELS } from "./facts";
 import { readFormats, writtenFormats } from "./formats";
 
 export const SORTS = ["best", "updated", "released", "name"] as const;
@@ -154,9 +155,20 @@ export function compare(sort: Sort, rank: Map<string, number> | null): (a: Card,
   }
 }
 
-/** How many filters are set. */
-export function filterCount(state: FinderState): number {
-  return [state.types.size, state.since, state.format, state.python, state.conda].filter(Boolean).length;
+/** The filters that are set, each with the change that removes it. */
+export function activeFilters(state: FinderState): { label: string; remove: Partial<FinderState> }[] {
+  const { types, since, format, formatMode, python, conda } = state;
+  const ways = { any: "Reads or writes", reads: "Reads", writes: "Writes" };
+  return [
+    ...[...types].map((type) => ({
+      label: (TYPE_LABELS as Record<string, string>)[type] ?? type,
+      remove: { types: new Set([...types].filter((other) => other !== type)) },
+    })),
+    ...(since ? [{ label: isPeriod(since) ? `Updated: ${PERIODS[since].label.toLowerCase()}` : `Updated since ${since}`, remove: { since: "" } }] : []),
+    ...(format ? [{ label: `${ways[formatMode]} ${format}`, remove: { format: "" } }] : []),
+    ...(python ? [{ label: `Python ${python}`, remove: { python: "" } }] : []),
+    ...(conda ? [{ label: "On conda-forge", remove: { conda: false } }] : []),
+  ];
 }
 
 const isSort = (value: string | null): value is Sort => SORTS.includes(value as Sort);

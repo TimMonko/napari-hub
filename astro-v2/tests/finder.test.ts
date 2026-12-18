@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  activeFilters,
   type Card,
   effectiveSort,
   emptyState,
-  filterCount,
   formatMatches,
   matches,
   normalizeFormat,
@@ -74,7 +74,15 @@ describe("state", () => {
   it("round-trips through the address", () => {
     const params = new URLSearchParams("q=label&pluginType=reader&pluginType=widget&format=.czi&formatMode=reads&python=3.12&updatedSince=2026-01-01&conda=yes&sort=name");
     expect(writeState(readState(params)).toString()).toBe(params.toString());
-    expect(filterCount(readState(params))).toBe(5);
+    const labels = activeFilters(readState(params)).map((filter) => filter.label);
+    expect(labels).toEqual(["Reader", "Widget", "Updated since 2026-01-01", "Reads .czi", "Python 3.12", "On conda-forge"]);
+  });
+  it("removes one filter at a time", () => {
+    let state = readState(new URLSearchParams("q=a&pluginType=reader&pluginType=widget&updatedSince=month&format=.czi"));
+    state = { ...state, ...activeFilters(state)[0].remove };
+    expect(activeFilters(state).map((filter) => filter.label)).toEqual(["Widget", "Updated: past month", "Reads or writes .czi"]);
+    while (activeFilters(state).length) state = { ...state, ...activeFilters(state)[0].remove };
+    expect(writeState(state).toString()).toBe("q=a");
   });
   it("keeps a period relative in the address", () => {
     const state = readState(new URLSearchParams("updatedSince=month"));

@@ -12,6 +12,14 @@ export type Sort = (typeof SORTS)[number];
 export const FORMAT_MODES = ["any", "reads", "writes"] as const;
 export type FormatMode = (typeof FORMAT_MODES)[number];
 
+/** The quick choices for "updated": their days and labels. */
+export const PERIODS = {
+  month: { days: 30, label: "Past month" },
+  "6months": { days: 182, label: "Past 6 months" },
+  year: { days: 365, label: "Past year" },
+} as const;
+const isPeriod = (value: string): value is keyof typeof PERIODS => Object.hasOwn(PERIODS, value);
+
 export interface FinderState {
   q: string;
   /** Plugin types, any of. */
@@ -20,7 +28,7 @@ export interface FinderState {
   format: string;
   formatMode: FormatMode;
   python: string;
-  /** YYYY-MM-DD; empty for any. */
+  /** One of PERIODS, which stays relative to today, or YYYY-MM-DD; empty for any. */
   since: string;
   conda: boolean;
   /** Empty: best match while searching, else recently updated. */
@@ -94,12 +102,17 @@ export function formatMatches(format: string, wanted: string): boolean {
   return format.startsWith(wanted) || format.endsWith(wanted);
 }
 
+/** The first day of `since`, as YYYY-MM-DD. */
+export function sinceDate(since: string, now = Date.now()): string {
+  return isPeriod(since) ? new Date(now - PERIODS[since].days * 86_400_000).toISOString().slice(0, 10) : since;
+}
+
 /** Whether a card passes the filters; with a search, it must also be a result. */
 export function matches(card: Card, state: FinderState, rank: Map<string, number> | null): boolean {
   if (rank && !rank.has(card.name)) return false;
   if (state.types.size && !card.types.some((type) => state.types.has(type))) return false;
   if (state.python && !card.python.includes(state.python)) return false;
-  if (state.since && !(card.updated >= state.since)) return false;
+  if (state.since && !(card.updated >= sinceDate(state.since))) return false;
   if (state.conda && !card.conda) return false;
   if (state.format) {
     const formats = state.formatMode === "any" ? [...card.reads, ...card.writes] : card[state.formatMode];
@@ -149,7 +162,8 @@ export function readState(params: URLSearchParams): FinderState {
   if (reader) [state.format, state.formatMode] = [normalizeFormat(reader), "reads"];
   else if (writer) [state.format, state.formatMode] = [normalizeFormat(writer), "writes"];
   state.python = params.get("python") ?? "";
-  state.since = /^\d{4}-\d{2}-\d{2}$/.test(params.get("updatedSince") ?? "") ? params.get("updatedSince")! : "";
+  const since = params.get("updatedSince") ?? "";
+  if (isPeriod(since) || /^\d{4}-\d{2}-\d{2}$/.test(since)) state.since = since;
   state.conda = params.get("conda") === "yes";
   const sort = params.get("sort");
   if (isSort(sort)) state.sort = sort;

@@ -12,6 +12,7 @@
 // behind a "Filters" button.
 import type { Plugin } from "../content.config";
 import { TYPE_LABELS } from "../lib/facts";
+import { PERIODS } from "../lib/finder";
 import { readFormats, writtenFormats } from "../lib/formats";
 import PluginCard from "./PluginCard.astro";
 
@@ -48,10 +49,15 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
         <label class="check"><input type="checkbox" name="pluginType" value={value} /> {label}</label>
       ))}
     </fieldset>
-    <div class="filter">
-      <label class="filter-label" for="updatedSince">Updated since</label>
-      <input id="updatedSince" name="updatedSince" type="date" />
-    </div>
+    <fieldset class="filter">
+      <legend class="filter-label">Updated</legend>
+      <label class="check"><input type="radio" name="period" value="" checked /> Any time</label>
+      {Object.entries(PERIODS).map(([value, { label }]) => (
+        <label class="check"><input type="radio" name="period" value={value} /> {label}</label>
+      ))}
+      <label class="check"><input type="radio" name="period" value="date" /> Since a date</label>
+      <input id="updatedSince" name="updatedSince" type="date" aria-label="Updated since" hidden />
+    </fieldset>
     <div class="filter">
       <label class="filter-label" for="format">File format</label>
       <input id="format" name="format" list="formats" autocomplete="off" spellcheck="false" placeholder=".tif, .czi, .zarr…" />
@@ -96,6 +102,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
 
 <style>
   .badge[hidden],
+  .filter input[hidden],
   .clear[hidden] {
     display: none;
   }
@@ -195,7 +202,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   legend.filter-label {
     margin-bottom: 0.4rem; /* a legend isn't a grid item */
   }
-  .filter :is(select, input:not([type="checkbox"])),
+  .filter :is(select, input:not([type="checkbox"], [type="radio"])),
   .sort select {
     box-sizing: border-box;
     width: 100%;

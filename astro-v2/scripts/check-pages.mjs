@@ -180,6 +180,23 @@ await behaviour("further down, the search is in view and a new one starts at the
   }
 });
 
+await behaviour("updated: a period, then a date", async () => {
+  const { page, close: done } = await open("");
+  const oldest = () => page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.updated).sort()[0]);
+  await page.getByLabel("Past year").check();
+  expect((await oldest()) >= new Date(Date.now() - 366 * 86_400_000).toISOString().slice(0, 10), `${await oldest()} in the past year`);
+  expect(new URL(page.url()).searchParams.get("updatedSince") === "year", "period not in the address");
+  await page.getByLabel("Since a date").check();
+  await page.locator("#updatedSince").fill("2024-01-01");
+  await page.locator("#updatedSince").dispatchEvent("change");
+  expect((await oldest()) >= "2024-01-01", "an older plugin is shown");
+  await page.reload();
+  expect((await page.locator("#updatedSince").inputValue()) === "2024-01-01", "date not read from the address");
+  await page.locator(".clear").click();
+  expect(await page.getByLabel("Any time").isChecked(), "clearing keeps the date");
+  await done();
+});
+
 await behaviour("with scripting off, the list without the controls", async () => {
   const { page, close: done } = await open("", { scripting: false });
   expect(await page.locator("#plugins > li").first().isVisible(), "no plugins");

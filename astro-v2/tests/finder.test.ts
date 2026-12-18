@@ -9,6 +9,7 @@ import {
   normalizeFormat,
   readCard,
   readState,
+  sinceDate,
   writeState,
 } from "../src/lib/finder";
 
@@ -63,6 +64,12 @@ describe("state", () => {
     const params = new URLSearchParams("q=label&pluginType=reader&pluginType=widget&format=.czi&formatMode=reads&python=3.12&updatedSince=2026-01-01&conda=yes&sort=name");
     expect(writeState(readState(params)).toString()).toBe(params.toString());
     expect(filterCount(readState(params))).toBe(5);
+  });
+  it("keeps a period relative in the address", () => {
+    const state = readState(new URLSearchParams("updatedSince=month"));
+    expect(writeState(state).toString()).toBe("updatedSince=month");
+    expect(sinceDate("month", Date.parse("2026-12-18"))).toBe("2026-11-18");
+    expect(sinceDate("2026-01-01")).toBe("2026-01-01");
   });
   it("reads napari hub's older format names", () => {
     const state = readState(new URLSearchParams("readerFileExtensions=TIF"));

@@ -25,6 +25,7 @@ const typeBoxes = [...finder.querySelectorAll<HTMLInputElement>("input[name=plug
 const formatInput = $<HTMLInputElement>("#format", finder);
 const formatMode = $<HTMLSelectElement>("#formatMode", finder);
 const pythonSelect = $<HTMLSelectElement>("#python", finder);
+const periods = [...finder.querySelectorAll<HTMLInputElement>("input[name=period]")];
 const sinceInput = $<HTMLInputElement>("#updatedSince", finder);
 const condaBox = $<HTMLInputElement>("input[name=conda]", finder);
 const sortSelect = $<HTMLSelectElement>("#sort", finder);
@@ -95,7 +96,11 @@ function showControls() {
   formatMode.value = state.formatMode;
   pythonSelect.value = state.python;
   if (pythonSelect.value !== state.python) state.python = ""; // not an offered version
-  sinceInput.value = state.since;
+  // A date someone typed, or one of the periods ("" is any time).
+  const period = periods.find((radio) => radio.value === state.since) ?? periods.find((radio) => radio.value === "date")!;
+  period.checked = true;
+  sinceInput.hidden = period.value !== "date";
+  sinceInput.value = sinceInput.hidden ? "" : state.since;
   condaBox.checked = state.conda;
 }
 
@@ -157,6 +162,13 @@ pythonSelect.addEventListener("change", () => {
   state.python = pythonSelect.value;
   render();
 });
+for (const radio of periods) {
+  radio.addEventListener("change", () => {
+    sinceInput.hidden = radio.value !== "date";
+    state.since = sinceInput.hidden ? radio.value : sinceInput.value;
+    render();
+  });
+}
 sinceInput.addEventListener("change", () => {
   state.since = sinceInput.value;
   render();

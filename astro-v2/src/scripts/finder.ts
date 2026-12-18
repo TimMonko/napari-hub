@@ -83,6 +83,11 @@ function render() {
   history.replaceState(null, "", query ? `?${query}` : location.pathname);
 }
 
+// After a change further down the page: back to where the new results start.
+function toResults() {
+  if (finder.getBoundingClientRect().top < 0) finder.scrollIntoView();
+}
+
 function showControls() {
   input.value = state.q;
   for (const box of typeBoxes) box.checked = state.types.has(box.value);
@@ -117,7 +122,14 @@ const whenIdle = window.requestIdleCallback ?? ((callback: () => void) => setTim
 if (document.readyState === "complete") whenIdle(preload);
 else window.addEventListener("load", () => whenIdle(preload), { once: true });
 
-input.addEventListener("input", () => setQuery(input.value));
+input.addEventListener("input", () => {
+  setQuery(input.value);
+  toResults();
+});
+// Beside the list only: folded out above it, the filters stay where they are.
+$<HTMLElement>(".filters", finder).addEventListener("change", () => {
+  if (!filtersButton.checkVisibility()) toResults();
+});
 input.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && input.value) {
     input.value = "";
@@ -168,6 +180,7 @@ filtersButton.addEventListener("click", () => {
   const open = filtersButton.getAttribute("aria-expanded") !== "true";
   filtersButton.setAttribute("aria-expanded", String(open));
   finder.classList.toggle("filters-open", open);
+  if (open) toResults(); // the filters are at the top, the button stays in view
 });
 
 document.addEventListener("keydown", (event) => {

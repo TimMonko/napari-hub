@@ -160,6 +160,26 @@ await behaviour("a short window can scroll to the last filter, at the top of the
   await done();
 });
 
+await behaviour("further down, the search is in view and a new one starts at the top", async () => {
+  for (const width of [1280, 390]) {
+    const { page, close: done } = await open("", { width });
+    await page.evaluate(() => scrollTo(0, 5000));
+    await page.locator("#q").click({ timeout: 2_000 });
+    expect((await page.evaluate(() => scrollY)) > 4000, `${width}px: the search scrolled away`);
+    await page.locator("#q").pressSequentially("tracking");
+    await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
+    const { top } = await page.locator("#plugins > li:not([hidden])").first().evaluate((li) => li.getBoundingClientRect());
+    expect(top > 0 && top < 900, `${width}px: the first result is at ${top}px`);
+    if (width === 390) {
+      await page.evaluate(() => scrollTo(0, 3000));
+      await page.locator(".filters-button").click({ timeout: 2_000 });
+      const box = await page.locator(".filters").boundingBox();
+      expect(box.y >= 0 && box.y < 400, `the filters open at ${box.y}px`);
+    }
+    await done();
+  }
+});
+
 await behaviour("with scripting off, the list without the controls", async () => {
   const { page, close: done } = await open("", { scripting: false });
   expect(await page.locator("#plugins > li").first().isVisible(), "no plugins");

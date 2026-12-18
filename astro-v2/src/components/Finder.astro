@@ -49,15 +49,15 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
         <label class="check"><input type="checkbox" name="pluginType" value={value} /> {label}</label>
       ))}
     </fieldset>
-    <fieldset class="filter">
-      <legend class="filter-label">Updated</legend>
-      <label class="check"><input type="radio" name="period" value="" checked /> Any time</label>
-      {Object.entries(PERIODS).map(([value, { label }]) => (
-        <label class="check"><input type="radio" name="period" value={value} /> {label}</label>
-      ))}
-      <label class="check"><input type="radio" name="period" value="date" /> Since a date</label>
+    <div class="filter">
+      <label class="filter-label" for="period">Updated</label>
+      <select id="period" name="period">
+        <option value="">Any time</option>
+        {Object.entries(PERIODS).map(([value, { label }]) => <option value={value}>{label}</option>)}
+        <option value="date">Since a date…</option>
+      </select>
       <input id="updatedSince" name="updatedSince" type="date" aria-label="Updated since" hidden />
-    </fieldset>
+    </div>
     <div class="filter">
       <label class="filter-label" for="format">File format</label>
       <input id="format" name="format" list="formats" autocomplete="off" spellcheck="false" placeholder=".tif, .czi, .zarr…" />
@@ -202,7 +202,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   legend.filter-label {
     margin-bottom: 0.4rem; /* a legend isn't a grid item */
   }
-  .filter :is(select, input:not([type="checkbox"], [type="radio"])),
+  .filter :is(select, input:not([type="checkbox"])),
   .sort select {
     box-sizing: border-box;
     width: 100%;

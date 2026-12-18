@@ -76,7 +76,7 @@ src/
     pagefind-records.json.ts what the search index reads (deleted after the build)
     search-plugins.json.ts   titles and summaries for the header search's suggestions
   components/                each styles itself in a scoped <style>
-    Finder.astro             the home page's search, filters and card list
+    Finder.astro             the home page's search, filter sidebar and card list
     HeaderSearch.astro       the search in every other page's header
     PluginCard.astro         one plugin in the list
     FactList.astro           a plugin page's facts panel

@@ -46,8 +46,8 @@ const { origin, close } = await serve(dist, base);
 const browser = await chromium.launch();
 const url = (p) => `${origin}${base}${p}`;
 
-async function open(p, { theme, width = 1280 } = {}) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme ?? "light" });
+async function open(p, { theme, width = 1280, height = 900, scripting = true } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, javaScriptEnabled: scripting, colorScheme: theme ?? "light" });
   if (theme) await context.addInitScript((t) => localStorage.setItem("theme", t), theme);
   // Nothing from other sites (README images, badges): the checks don't
   // depend on them, and their failures aren't the site's.
@@ -92,14 +92,8 @@ console.log("axe and script errors:");
 const plugins = pluginPages();
 for (const theme of ["light", "dark"]) {
   await scan(`home (${theme})`, "", { theme });
-  await scan(`home, all filters open (${theme})`, "", {
-    theme,
-    before: async (page) => {
-      await page.locator(".more > summary").click();
-      await page.locator(".dropdown > summary").click();
-    },
-  });
   await scan(`home, phone (${theme})`, "", { theme, width: 390 });
+  await scan(`home, phone, filters open (${theme})`, "", { theme, width: 390, before: (page) => page.locator(".filters-button").click() });
   for (const plugin of plugins) await scan(`${plugin.path}, ${plugin.why} (${theme})`, plugin.path, { theme });
   for (const width of [1280, 390]) {
     await scan(`header search open, ${width}px (${theme})`, plugins[0].path, { theme, width, before: (page) => headerSearch(page, "segment") });
@@ -141,6 +135,35 @@ await behaviour("filters and search from the address", async () => {
   const titles = await page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.title));
   expect(titles.join("\n") === [...titles].sort((a, b) => a.localeCompare(b)).join("\n"), "not sorted by name");
   expect((await page.locator("#sort").inputValue()) === "name", "sort control doesn't show name");
+  await done();
+});
+
+await behaviour("a short window can scroll to the last filter, at the top of the page and further down", async () => {
+  const { page, close: done } = await open("", { height: 420 });
+  const last = page.locator(".filters input[name=conda]");
+  const inView = () => last.evaluate((box) => {
+    const { top, bottom, left } = box.getBoundingClientRect();
+    return top >= 0 && bottom <= innerHeight && document.elementFromPoint(left + 2, (top + bottom) / 2) === box;
+  });
+  for (const start of [0, 3000]) {
+    await page.evaluate((y) => scrollTo(0, y), start);
+    await page.locator(".filters").evaluate((filters) => (filters.scrollTop = 0));
+    expect(!(await inView()), "the window isn't short enough to test");
+    const { x, y } = await page.locator(".filters").boundingBox();
+    await page.mouse.move(x + 100, Math.max(y, 0) + 60);
+    for (let i = 0; i < 20 && !(await inView()); i++) {
+      await page.mouse.wheel(0, 100);
+      await page.evaluate(() => new Promise((frame) => requestAnimationFrame(() => requestAnimationFrame(frame))));
+    }
+    expect(await inView(), `the wheel doesn't reach the last filter from ${start}px`);
+  }
+  await done();
+});
+
+await behaviour("with scripting off, the list without the controls", async () => {
+  const { page, close: done } = await open("", { scripting: false });
+  expect(await page.locator("#plugins > li").first().isVisible(), "no plugins");
+  for (const control of ["#q", "#filters", "#sort"]) expect(await page.locator(control).isHidden(), `${control} is shown`);
   await done();
 });
 

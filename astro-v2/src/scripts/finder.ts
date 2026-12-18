@@ -10,7 +10,6 @@ import {
   emptyState,
   filterCount,
   matches,
-  moreFilterCount,
   normalizeFormat,
   readCard,
   readState,
@@ -22,9 +21,7 @@ import { preload, searchPlugins } from "./pagefind";
 const $ = <T extends Element>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector)!;
 const finder = $<HTMLElement>(".finder");
 const input = $<HTMLInputElement>("#q", finder);
-const typeMenu = $<HTMLDetailsElement>(".dropdown", finder);
-const typeBoxes = [...typeMenu.querySelectorAll<HTMLInputElement>("input[name=pluginType]")];
-const typeValue = $<HTMLElement>(".dropdown-value", typeMenu);
+const typeBoxes = [...finder.querySelectorAll<HTMLInputElement>("input[name=pluginType]")];
 const formatInput = $<HTMLInputElement>("#format", finder);
 const formatMode = $<HTMLSelectElement>("#formatMode", finder);
 const pythonSelect = $<HTMLSelectElement>("#python", finder);
@@ -32,8 +29,6 @@ const sinceInput = $<HTMLInputElement>("#updatedSince", finder);
 const condaBox = $<HTMLInputElement>("input[name=conda]", finder);
 const sortSelect = $<HTMLSelectElement>("#sort", finder);
 const clearButton = $<HTMLButtonElement>(".clear", finder);
-const more = $<HTMLDetailsElement>(".more", finder);
-const moreBadge = $<HTMLElement>(".badge", more);
 const filtersButton = $<HTMLButtonElement>(".filters-button", finder);
 const filtersBadge = $<HTMLElement>(".badge", filtersButton);
 const count = $<HTMLElement>(".count");
@@ -65,11 +60,6 @@ async function search() {
 
 // --- Showing the state ---------------------------------------------------
 
-function showBadge(badge: HTMLElement, n: number) {
-  badge.hidden = !n;
-  badge.textContent = String(n);
-}
-
 function render() {
   const sort: Sort = effectiveSort(state, rank !== null);
   const order = compare(sort, rank);
@@ -85,11 +75,10 @@ function render() {
 
   sortSelect.value = sort;
   sortSelect.options[0].disabled = !rank;
-  const chosen = typeBoxes.filter((box) => box.checked).map((box) => box.parentElement!.textContent!.trim());
-  typeValue.textContent = chosen.length ? chosen.join(", ") : "Any";
-  clearButton.hidden = !filterCount(state);
-  showBadge(moreBadge, moreFilterCount(state));
-  showBadge(filtersBadge, filterCount(state));
+  const set = filterCount(state);
+  clearButton.hidden = !set;
+  filtersBadge.hidden = !set;
+  filtersBadge.textContent = String(set);
   const query = writeState(state).toString();
   history.replaceState(null, "", query ? `?${query}` : location.pathname);
 }
@@ -143,16 +132,6 @@ for (const box of typeBoxes) {
     render();
   });
 }
-// The type menu closes on a click elsewhere or Escape.
-document.addEventListener("click", (event) => {
-  if (!typeMenu.contains(event.target as Node)) typeMenu.open = false;
-});
-typeMenu.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    typeMenu.open = false;
-    $<HTMLElement>("summary", typeMenu).focus();
-  }
-});
 
 formatInput.addEventListener("input", () => {
   state.format = normalizeFormat(formatInput.value);
@@ -184,7 +163,7 @@ clearButton.addEventListener("click", () => {
   render();
 });
 
-// Phones: the filters fold behind a button (CSS shows it only there).
+// Narrow windows: the filters fold behind a button (CSS shows it only there).
 filtersButton.addEventListener("click", () => {
   const open = filtersButton.getAttribute("aria-expanded") !== "true";
   filtersButton.setAttribute("aria-expanded", String(open));
@@ -199,9 +178,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-finder.hidden = false;
 state = readState(new URLSearchParams(location.search));
 showControls();
-more.open = moreFilterCount(state) > 0; // a link with a format, Python or conda filter shows them
 render(); // filters from the address apply at once; search results follow
 if (state.q) search();

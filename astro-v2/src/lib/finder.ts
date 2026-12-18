@@ -127,12 +127,9 @@ export function compare(sort: Sort, rank: Map<string, number> | null): (a: Card,
   }
 }
 
-/** How many filters are set: all of them, and those under "More filters". */
-export function moreFilterCount(state: FinderState): number {
-  return (state.format ? 1 : 0) + (state.python ? 1 : 0) + (state.conda ? 1 : 0);
-}
+/** How many filters are set. */
 export function filterCount(state: FinderState): number {
-  return (state.types.size ? 1 : 0) + (state.since ? 1 : 0) + moreFilterCount(state);
+  return [state.types.size, state.since, state.format, state.python, state.conda].filter(Boolean).length;
 }
 
 const isSort = (value: string | null): value is Sort => SORTS.includes(value as Sort);

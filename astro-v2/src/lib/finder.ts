@@ -121,6 +121,20 @@ export function matches(card: Card, state: FinderState, rank: Map<string, number
   return true;
 }
 
+/** How many plugins each option would show, with the search and the other filters as they are. */
+export function optionCounts(cards: Card[], state: FinderState, rank: Map<string, number> | null) {
+  const count = (change: Partial<FinderState>) => {
+    const changed = { ...state, ...change };
+    return cards.filter((card) => matches(card, changed, rank)).length;
+  };
+  return {
+    type: (type: string) => count({ types: new Set([type]) }),
+    since: (since: string) => count({ since }),
+    python: (python: string) => count({ python }),
+    conda: () => count({ conda: true }),
+  };
+}
+
 /** The sort in use: best match only means something while searching. */
 export function effectiveSort(state: FinderState, searching: boolean): Sort {
   if (!state.sort || state.sort === "best") return searching ? "best" : "updated";

@@ -7,6 +7,7 @@ import {
   formatMatches,
   matches,
   normalizeFormat,
+  optionCounts,
   readCard,
   readState,
   sinceDate,
@@ -56,6 +57,16 @@ describe("matches", () => {
     expect(matches(card(), tif, null)).toBe(true);
     expect(matches(card(), { ...tif, formatMode: "reads" }, null)).toBe(true); // .ome.tif
     expect(matches(card(), { ...emptyState(), format: ".czi", formatMode: "writes" }, null)).toBe(false);
+  });
+});
+
+describe("optionCounts", () => {
+  it("counts an option with the other filters, not its own group's choice", () => {
+    const cards = [card(), card({ name: "b", types: ["widget"], python: ["3.12"], conda: true }), card({ name: "c", types: ["theme"] })];
+    const counts = optionCounts(cards, { ...emptyState(), types: new Set(["widget"]) }, null);
+    expect([counts.type("widget"), counts.type("theme"), counts.type("writer")]).toEqual([2, 1, 0]);
+    expect([counts.python("3.12"), counts.python("3.13"), counts.conda()]).toEqual([2, 1, 1]);
+    expect(optionCounts(cards, emptyState(), new Map([["b", 0]])).type("widget")).toBe(1);
   });
 });
 

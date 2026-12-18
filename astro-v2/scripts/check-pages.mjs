@@ -180,6 +180,18 @@ await behaviour("further down, the search is in view and a new one starts at the
   }
 });
 
+await behaviour("an option's count is what choosing it shows", async () => {
+  const { page, close: done } = await open("?q=tracking&updatedSince=year");
+  await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
+  for (const option of ["input[value=reader]", "input[name=conda]"]) {
+    const n = await page.locator("label", { has: page.locator(option) }).locator(".n").textContent();
+    await page.locator(option).check();
+    const shown = await page.locator("#plugins > li:not([hidden])").count();
+    expect(String(shown) === n, `${option} says ${n}, shows ${shown}`);
+  }
+  await done();
+});
+
 await behaviour("updated: a period, then a date", async () => {
   const { page, close: done } = await open("");
   const oldest = () => page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.updated).sort()[0]);

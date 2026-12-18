@@ -46,7 +46,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     <fieldset class="filter">
       <legend class="filter-label">Plugin type</legend>
       {Object.entries(TYPE_LABELS).map(([value, label]) => (
-        <label class="check"><input type="checkbox" name="pluginType" value={value} /> {label}</label>
+        <label class="check"><input type="checkbox" name="pluginType" value={value} /> {label} <span class="n"></span></label>
       ))}
     </fieldset>
     <div class="filter">
@@ -76,7 +76,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
         {pythonVersions.map((version) => <option value={version}>{version}</option>)}
       </select>
     </div>
-    <label class="check"><input type="checkbox" name="conda" /> On conda-forge</label>
+    <label class="check"><input type="checkbox" name="conda" /> On conda-forge <span class="n"></span></label>
   </section>
 
   <div class="bar">
@@ -224,6 +224,14 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     gap: 0.5rem;
     align-items: center;
     cursor: pointer;
+  }
+
+  /* How many plugins an option would show; the script fills it in. */
+  .n {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
   }
 
   /* How many filters are set, beside "Filters". */

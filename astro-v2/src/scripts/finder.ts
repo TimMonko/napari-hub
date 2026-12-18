@@ -10,6 +10,7 @@ import {
   emptyState,
   filterCount,
   matches,
+  optionCounts,
   normalizeFormat,
   readCard,
   readState,
@@ -36,6 +37,7 @@ const count = $<HTMLElement>(".count");
 const list = $<HTMLOListElement>("#plugins");
 const items = [...list.querySelectorAll<HTMLLIElement>(":scope > li.card")];
 const cards = new Map<HTMLLIElement, Card>(items.map((li) => [li, readCard(li.dataset)]));
+const allCards = [...cards.values()];
 
 let state = emptyState();
 let rank: Map<string, number> | null = null; // the current search: plugin name -> position
@@ -61,6 +63,16 @@ async function search() {
 
 // --- Showing the state ---------------------------------------------------
 
+function showCounts() {
+  const counts = optionCounts(allCards, state, rank);
+  const show = (input: HTMLInputElement, n: number) => ($<HTMLElement>(".n", input.parentElement!).textContent = String(n));
+  for (const box of typeBoxes) show(box, counts.type(box.value));
+  show(condaBox, counts.conda());
+  const showOption = (option: HTMLOptionElement, n: number) => (option.text = `${(option.dataset.label ??= option.text)} (${n})`);
+  for (const option of periodSelect.options) if (option.value && option.value !== "date") showOption(option, counts.since(option.value));
+  for (const option of pythonSelect.options) if (option.value) showOption(option, counts.python(option.value));
+}
+
 function render() {
   const sort: Sort = effectiveSort(state, rank !== null);
   const order = compare(sort, rank);
@@ -74,6 +86,7 @@ function render() {
   const matching = state.q ? ` match “${state.q}”` : "";
   count.textContent = narrowed ? `${shown.length} of ${items.length} plugins${matching}` : `${items.length} plugins`;
 
+  showCounts();
   sortSelect.value = sort;
   sortSelect.options[0].disabled = !rank;
   const set = filterCount(state);

@@ -33,7 +33,7 @@ const picture = thumbnail(plugin.name);
   </div>
   {picture && (
     <a class="picture" href={href(`plugins/${plugin.name}`)} tabindex="-1" aria-hidden="true">
-      <img {...picture} alt="" loading="lazy" fetchpriority="low" decoding="async" />
+      <img {...picture} alt="" loading="lazy" decoding="async" />
     </a>
   )}
 </li>
@@ -69,6 +69,9 @@ const picture = thumbnail(plugin.name);
     .picture {
       grid-area: 1 / 2 / span 2;
       margin-top: 0.25rem;
+    }
+    img {
+      max-height: 10rem; /* about 16:10; taller ones are cropped */
     }
   }
   .card[hidden] {

@@ -19,6 +19,7 @@ installs Astro and Pagefind.
 | `pixi run serve` | Serve the last build on http://localhost:8205 |
 | `pixi run check` | Type-check (`astro check`) |
 | `pixi run test` | Unit tests (vitest) |
+| `pixi run pictures` | Make the cards' thumbnails from the plugins' READMEs |
 | `pixi run brand` | Copy napari's brand files into `src/brand/` (the other tasks run it) |
 | `pixi run links` | Check the last build's internal links and sitemap |
 | `pixi run check-pages` | axe and a few behaviours, on the last build, in Chromium |
@@ -131,6 +132,12 @@ card and a search entry.
 Every other page has the same search in its header. It suggests the first six
 plugins while you type; Enter opens the home page with the search filled in,
 where the filters are. It loads nothing until someone heads for the box.
+
+**Pictures.** `pixi run pictures` makes a small thumbnail per plugin from its
+README (`public/pictures/`, git-ignored; run it before a build, or no card has
+one). The rule is automatic: the first image that isn't a badge, a logo or an
+empty napari window. The daily deploy makes them too, and keeps them between
+runs (`.github/workflows/pages.yml`).
 
 **Styles.** `src/styles/global.css` holds napari's tokens (imported from
 `src/brand/napari-tokens.css`), the hub's colour roles, a reset and base

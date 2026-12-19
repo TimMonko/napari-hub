@@ -226,6 +226,21 @@ await behaviour("updated: a period, then a date", async () => {
   await done();
 });
 
+await behaviour("a row's picture is right of its name, its details always under it", async () => {
+  const { page, close: done } = await open("");
+  for (const row of ["#plugins > li:has(img)", "#plugins > li:not(:has(img))"]) {
+    const card = page.locator(row).first();
+    if (!(await card.count())) continue; // no pictures were made
+    await card.scrollIntoViewIfNeeded();
+    const [name, details] = [await card.locator("h3").boundingBox(), await card.locator(".details").boundingBox()];
+    expect(details.x === name.x && details.y > name.y, "the details aren't under the name");
+    if (row.includes("not(")) continue;
+    const picture = await card.locator("img").boundingBox();
+    expect(picture.x >= name.x + name.width && Math.abs(picture.y - name.y) < 16, "the picture isn't beside the name");
+  }
+  await done();
+});
+
 await behaviour("with scripting off, the list without the controls", async () => {
   const { page, close: done } = await open("", { scripting: false });
   expect(await page.locator("#plugins > li").first().isVisible(), "no plugins");

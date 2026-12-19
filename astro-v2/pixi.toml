@@ -29,6 +29,7 @@ dev = { cmd = "npm run dev", depends-on = ["install", "brand"], description = "S
 build = { cmd = "npm run build", depends-on = ["install", "brand"], description = "Build dist/" }
 check = { cmd = "npm run check", depends-on = ["install", "brand"], description = "Type-check with astro check" }
 test = { cmd = "npm test", depends-on = ["install", "brand"], description = "Run the unit tests" }
+pictures = { cmd = "node scripts/pictures.mjs", depends-on = ["install"], description = "Make the cards' thumbnails from the plugins' READMEs" }
 links = { cmd = "node scripts/check-links.mjs", description = "Check the last build's internal links and sitemap" }
 browsers = { cmd = "npx playwright install chromium", depends-on = ["install"], description = "Download the Chromium that check-pages uses (once)" }
 check-pages = { cmd = "node scripts/check-pages.mjs", depends-on = ["install"], description = "axe and smoke checks of the last build in Chromium" }

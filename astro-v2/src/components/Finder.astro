@@ -316,9 +316,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   }
   .cards {
     display: grid;
-    /* Two columns where 18rem fits twice, else one. */
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(18rem, calc((100% - 2rem) / 2))), 1fr));
-    gap: 0 2rem;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     margin: 0;
     padding: 0;

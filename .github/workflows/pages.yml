@@ -49,8 +49,8 @@ jobs:
           path: |
             astro-v2/public/pictures
             astro-v2/src/generated
-          key: pictures-${{ hashFiles('astro-v2/scripts/pictures.mjs', 'astro-v2/src/lib/pictures.ts') }}-${{ steps.date.outputs.month }}-${{ github.run_id }}
-          restore-keys: pictures-${{ hashFiles('astro-v2/scripts/pictures.mjs', 'astro-v2/src/lib/pictures.ts') }}-${{ steps.date.outputs.month }}-
+          key: pictures-${{ hashFiles('astro-v2/scripts/pictures.py') }}-${{ steps.date.outputs.month }}-${{ github.run_id }}
+          restore-keys: pictures-${{ hashFiles('astro-v2/scripts/pictures.py') }}-${{ steps.date.outputs.month }}-
       - name: Build the prototypes
         run: PLUGIN_API_RECORDS="$PWD/.data/records" scripts/build-pages.sh _pages /napari-hub
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

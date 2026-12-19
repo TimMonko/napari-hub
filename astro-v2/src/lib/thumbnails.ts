@@ -1,4 +1,4 @@
-// The README thumbnails scripts/pictures.mjs made. Without them (pixi run
+// The README thumbnails scripts/pictures.py made. Without them (pixi run
 // pictures hasn't run), no plugin has one.
 import { href } from "./paths";
 

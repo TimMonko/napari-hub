@@ -18,7 +18,7 @@ installs Astro and Pagefind.
 | `pixi run preview` | Build, then serve `dist/` on http://localhost:8205 |
 | `pixi run serve` | Serve the last build on http://localhost:8205 |
 | `pixi run check` | Type-check (`astro check`) |
-| `pixi run test` | Unit tests (vitest) |
+| `pixi run test` | Unit tests (vitest, and doctest for `scripts/pictures.py`) |
 | `pixi run pictures` | Make the cards' thumbnails from the plugins' READMEs |
 | `pixi run brand` | Copy napari's brand files into `src/brand/` (the other tasks run it) |
 | `pixi run links` | Check the last build's internal links and sitemap |

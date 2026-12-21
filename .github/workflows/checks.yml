@@ -1,22 +1,20 @@
-name: astro-v2 checks
+name: Checks
 
-# Type-checks, tests and builds astro-v2 from plugin-api's records, then
+# Type-checks, tests and builds the hub from plugin-api's records, then
 # checks the build: internal links and the sitemap (scripts/check-links.mjs),
 # and axe plus a few behaviours in Chromium (scripts/check-pages.mjs).
-# The same commands run locally: see astro-v2/README.md, "Checks".
+# The same commands run locally: see README.md, "Checks".
 
 on:
   workflow_dispatch:
   pull_request:
-    paths: [astro-v2/**, .github/workflows/astro-v2.yml]
   push:
     branches: [main]
-    paths: [astro-v2/**, .github/workflows/astro-v2.yml]
 
 permissions: {}
 
 concurrency:
-  group: astro-v2-${{ github.ref }}
+  group: checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,9 +22,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: astro-v2
     env:
       PLUGIN_API_URL: ${{ vars.PLUGIN_API_URL || 'https://plugin-api-preview.npe2api-worker.workers.dev/api' }}
     steps:
@@ -35,7 +30,7 @@ jobs:
           persist-credentials: false
       - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
-          manifest-path: astro-v2/pixi.toml
+          manifest-path: pixi.toml
           cache: false
       - name: Type-check
         run: pixi run check

@@ -1,10 +1,15 @@
-# napari hub (Astro)
+# napari hub
 
 Every napari plugin in one searchable list, with a page each, built with
 [Astro](https://astro.build) from [plugin-api](https://github.com/napari/plugin-api)'s
 records, in napari.org's colours. The output is a static site: plain HTML,
 one small script on the home page, and a [Pagefind](https://pagefind.app)
 search index.
+
+Online, rebuilt daily: https://timmonko.github.io/napari-hub/. The earlier
+prototypes it was chosen from (Astro, Jinja, Eleventy and Quarto builds of
+the same hub) are kept at the
+[`prototypes`](https://github.com/TimMonko/napari-hub/tree/prototypes) tag.
 
 ## Run it
 
@@ -30,8 +35,8 @@ installs Astro and Pagefind.
 
 ## Checks
 
-CI (`.github/workflows/astro-v2.yml`, on pull requests and pushes to
-`main` that touch `astro-v2/`) runs `check`, `test`, `build`, `links`
+CI (`.github/workflows/checks.yml`, on pull requests and pushes to
+`main`) runs `check`, `test`, `build`, `links`
 and `check-pages`; run them in that order to check locally.
 
 - `scripts/check-links.mjs`: every link and asset the site's own markup
@@ -50,8 +55,8 @@ and `check-pages`; run them in that order to check locally.
   `pygments.css`; their dark-mode comment contrast is fixed upstream in
   napari-sphinx-theme#250.
 
-Both take `HUB_BASE` like the build, so a build under
-`/napari-hub/astro-v2/` is checked under that path.
+Both take `HUB_BASE` like the build, so a build under `/napari-hub/` is
+checked under that path.
 
 ## Where the data comes from
 
@@ -114,7 +119,7 @@ tests/                       vitest: facts, filters, formats, and the schema aga
 ```
 
 Everything git ignores is listed, with the command that makes it, in the
-repo's one `.gitignore` (at the top, `../.gitignore`).
+one `.gitignore`. Any of it can be deleted; the command makes it again.
 
 **Content Security Policy.** Astro writes a CSP `<meta>` into every page
 (`security.csp` in `astro.config.mjs`): only the site's own scripts run
@@ -186,15 +191,17 @@ which commit a build used.
 without `.html`; GitHub Pages and Cloudflare serve both.
 
 - `HUB_BASE`: the path the site is served under (default `/`), e.g.
-  `HUB_BASE=/napari-hub/astro-v2/`.
+  `HUB_BASE=/napari-hub/`.
 - `HUB_SITE`: the origin, for canonical links, the sitemap and robots.txt
   (default `https://timmonko.github.io`).
 
 The host should serve `404.html` for missing pages (GitHub Pages and
 Cloudflare Pages both do).
 
-`pixi run pages` in the repo's top folder builds it, with the other
-prototypes, under `/napari-hub/astro-v2/` (see `../README.md`).
+`.github/workflows/pages.yml` makes the thumbnails, builds with
+`HUB_BASE=/napari-hub/` and deploys `dist/` to GitHub Pages daily at
+06:00 UTC and on every push to `main`. It keeps the thumbnails between runs
+and makes them all again each month.
 
 ## Versions
 

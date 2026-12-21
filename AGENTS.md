@@ -6,6 +6,11 @@ piece lives. Use the pixi tasks (`pixi run check`, `pixi run test`,
 packages and copy the brand files first. Every component styles itself in a
 scoped `<style>`; `src/styles/global.css` is the only global stylesheet.
 
+- Add commands as pixi tasks, with a description, not as shell scripts.
+  A step that needs code goes in a script in `scripts/` that the task runs.
+- There is one `.gitignore`. Add a made file there, under the command that
+  makes it.
+
 ## Development
 
 When starting the dev server, use background mode:

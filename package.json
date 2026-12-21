@@ -1,5 +1,5 @@
 {
-  "name": "napari-hub-astro-v2",
+  "name": "napari-hub",
   "private": true,
   "type": "module",
   "engines": {

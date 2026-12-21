@@ -1,10 +1,10 @@
-# The napari hub, built with Astro (astro-v2: Astro-first, from scratch).
+# The napari hub, built with Astro.
 # How it's put together: README.md
 #
 #   pixi run dev       # http://localhost:4321, live reload
 #   pixi run preview   # build, then serve dist/ on http://localhost:8205
 [workspace]
-name = "napari-hub-astro-v2"
+name = "napari-hub"
 description = "The napari hub, built with Astro"
 channels = ["conda-forge"]
 platforms = ["win-64", "linux-64", "osx-arm64"]

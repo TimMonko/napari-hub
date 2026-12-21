@@ -46,7 +46,7 @@ RECORDS = os.environ.get("PLUGIN_API_RECORDS")
 API = os.environ.get(
     "PLUGIN_API_URL", "https://plugin-api-preview.npe2api-worker.workers.dev/api"
 ).rstrip("/")
-HEADERS = {"User-Agent": "napari-hub-prototypes"}
+HEADERS = {"User-Agent": "napari-hub"}
 
 MAX_BYTES = 15_000_000
 TIMEOUT = 15  # seconds, for a whole image

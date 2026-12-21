@@ -1,5 +1,5 @@
 // Check the built site's internal links: every href and src the site's own
-// markup writes (site-absolute: /napari-hub/astro-v2/...) and every
+// markup writes (site-absolute: /napari-hub/...) and every
 // sitemap URL must reach a file in dist/, as the host would serve it.
 //
 //   node scripts/check-links.mjs        (pixi run links, after a build)

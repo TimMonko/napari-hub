@@ -1,11 +1,10 @@
-name: Prototypes on GitHub Pages
+name: GitHub Pages
 
-# Builds every prototype from plugin-api's records with `pixi run pages`
-# (the root pixi.toml) and serves them at https://timmonko.github.io/napari-hub/.
-# The records are downloaded from the API, as the real hub will read them: by
-# default the Cloudflare preview (TimMonko/plugin-api, refreshed daily at
-# 05:30 UTC); set the PLUGIN_API_URL repository variable to read another
-# deployment.
+# Builds the hub, with its README thumbnails, and serves it at
+# https://timmonko.github.io/napari-hub/. The records come from the API, as
+# the real hub will read them: by default the Cloudflare preview
+# (TimMonko/plugin-api, refreshed daily at 05:30 UTC); set the
+# PLUGIN_API_URL repository variable to read another deployment.
 
 on:
   workflow_dispatch:
@@ -38,22 +37,27 @@ jobs:
           cache: false
       - id: date
         run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
-      # astro-v2's README thumbnails from earlier runs. A cache is never
+      # The README thumbnails from earlier runs. A cache is never
       # changed once saved, so every run saves its own and starts from the
       # latest. All are made again each month (an image can change at the same
       # address) and when the rule for them changes.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            astro-v2/public/thumbnails
-            astro-v2/src/generated
-          key: thumbnails-${{ hashFiles('astro-v2/scripts/thumbnails.py') }}-${{ steps.date.outputs.month }}-${{ github.run_id }}
-          restore-keys: thumbnails-${{ hashFiles('astro-v2/scripts/thumbnails.py') }}-${{ steps.date.outputs.month }}-
-      - name: Build the prototypes
-        run: pixi run pages
+            public/thumbnails
+            src/generated
+          key: thumbnails-${{ hashFiles('scripts/thumbnails.py') }}-${{ steps.date.outputs.month }}-${{ github.run_id }}
+          restore-keys: thumbnails-${{ hashFiles('scripts/thumbnails.py') }}-${{ steps.date.outputs.month }}-
+      # The site is fine without new thumbnails, so a failure here only warns.
+      - name: README thumbnails
+        run: pixi run thumbnails || echo "::warning::No new README thumbnails"
+      - name: Build
+        run: pixi run build
+        env:
+          HUB_BASE: /napari-hub/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: _pages
+          path: dist
 
   deploy:
     needs: build

@@ -16,7 +16,7 @@ pillow = ">=13.0.0,<14" # scripts/thumbnails.py
 # Formatting and checks: `pixi run format`, `pixi run lint`, `pixi run hooks`.
 ruff = ">=0.17.8,<0.18"
 pyrefly = ">=1.5.3,<2"
-pre-commit = ">=4.7.0,<5"
+prek = ">=0.6.1,<0.7"
 
 [pypi-dependencies]
 # napari's look: colours, code colours and icons as plain files (brand/).
@@ -45,5 +45,5 @@ check-pages = { cmd = "node scripts/check-pages.mjs", depends-on = ["install"], 
 preview = { cmd = "npm run preview", depends-on = ["_thumbnails-if-missing", "build"], description = "Build, then serve dist/ on http://localhost:8205" }
 serve = { cmd = "npm run preview", description = "Serve the last build on http://localhost:8205" }
 format = { cmd = "ruff check --fix . && ruff format . && npx prettier --write .", depends-on = ["install"], description = "Fix and format the code: ruff for Python, prettier for the rest" }
-lint = { cmd = "pre-commit run --all-files", depends-on = ["install", "brand"], description = "Every pre-commit hook on every file (formatting, ruff, pyrefly), as CI runs it" }
-hooks = { cmd = "pre-commit install", description = "Run the pre-commit hooks on each commit (once per clone)" }
+lint = { cmd = "prek run --all-files", depends-on = ["install", "brand"], description = "Every hook in prek.toml on every file (file checks, ruff, pyrefly, prettier), as CI runs it" }
+hooks = { cmd = "prek install --scope repo", description = "Run the prek hooks on each commit, in this clone and its worktrees (once per clone)" }

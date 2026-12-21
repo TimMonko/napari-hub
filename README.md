@@ -29,6 +29,9 @@ installs Astro and Pagefind.
 | `pixi run links` | Check the last build's internal links and sitemap |
 | `pixi run check-pages` | axe and a few behaviours, on the last build, in Chromium |
 | `pixi run browsers` | Download that Chromium (once) |
+| `pixi run format` | Fix and format the code: ruff for Python, prettier for the rest |
+| `pixi run lint` | Every pre-commit hook on every file: formatting, ruff, pyrefly |
+| `pixi run hooks` | Run those hooks on each commit (once per clone) |
 
 `pixi run dev` serves the search index from the last build, so run
 `pixi run build` once before searching on the dev server.
@@ -36,8 +39,16 @@ installs Astro and Pagefind.
 ## Checks
 
 CI (`.github/workflows/checks.yml`, on pull requests and pushes to
-`main`) runs `check`, `test`, `build`, `links`
-and `check-pages`; run them in that order to check locally.
+`main`) runs `lint`, `check`, `test`, `build`, `links` and `check-pages`;
+run them in that order to check locally.
+
+- `lint` runs `.pre-commit-config.yaml`'s hooks on every file: whitespace
+  and file checks, then ruff (lint and format) and pyrefly (types) on the
+  Python in `scripts/`, and prettier (with its Astro plugin) on everything
+  else but Markdown, which is written by hand. Each tool runs through pixi,
+  so the version is the one in `pixi.lock` or `package-lock.json`; settings
+  are in `ruff.toml`, `pyrefly.toml` and `.prettierrc.json`. Text files are
+  LF everywhere (`.gitattributes`, `.editorconfig`).
 
 - `scripts/check-links.mjs`: every link and asset the site's own markup
   writes, and every sitemap URL, reaches a file in `dist/` (as the host

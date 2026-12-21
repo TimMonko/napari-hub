@@ -13,8 +13,9 @@ scoped `<style>`; `src/styles/global.css` is the only global stylesheet.
 - Add or update an npm package with `pixi run npm install <package>` and
   commit `package.json` and `package-lock.json` together; `pixi run install`
   is `npm ci`, which only installs what the lockfile has.
-- Before calling a change done, run the checks in README.md, "Checks", in
-  that order (`check`, `test`, `build`, `links`, `check-pages`).
+- Run `pixi run format` after editing, and before calling a change done,
+  the checks in README.md, "Checks", in that order (`lint`, `check`,
+  `test`, `build`, `links`, `check-pages`).
 
 ## Development
 

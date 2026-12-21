@@ -61,10 +61,10 @@ jobs:
         run: pixi run build
       - name: Internal links and sitemap
         run: pixi run links
-      - name: Install Chromium
-        run: pixi run npx playwright install --with-deps chromium
       - name: Accessibility (axe) and behaviour
         run: pixi run check-pages
+        env:
+          CHECK_PAGES_CHANNEL: chrome # the runner's
       # For preview.yml, which can't see the pull request's number.
       - name: Note the pull request's number
         if: github.event_name == 'pull_request'

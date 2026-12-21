@@ -43,7 +43,11 @@ const fail = (message) => {
 };
 
 const { origin, close } = await serve(dist, base);
-const browser = await chromium.launch();
+// Playwright's Chromium (`pixi run browsers`), or with CHECK_PAGES_CHANNEL
+// an installed browser: CI uses the runner's Chrome, which needs no
+// download and no system packages (installing those took minutes on slow
+// Ubuntu mirrors).
+const browser = await chromium.launch({ channel: process.env.CHECK_PAGES_CHANNEL || undefined });
 const url = (p) => `${origin}${base}${p}`;
 
 async function open(p, { theme, width = 1280, height = 900, scripting = true, measure = false } = {}) {

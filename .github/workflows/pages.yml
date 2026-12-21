@@ -65,12 +65,11 @@ jobs:
         run: pixi run links
         env:
           HUB_BASE: /napari-hub/
-      - name: Install Chromium
-        run: pixi run npx playwright install --with-deps chromium
       - name: Accessibility (axe) and behaviour
         run: pixi run check-pages
         env:
           HUB_BASE: /napari-hub/
+          CHECK_PAGES_CHANNEL: chrome # the runner's
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site

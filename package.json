@@ -1,6 +1,7 @@
 {
   "name": "napari-hub",
   "private": true,
+  "license": "BSD-3-Clause",
   "type": "module",
   "engines": {
     "node": ">=22.23.4"

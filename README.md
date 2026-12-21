@@ -236,9 +236,22 @@ The host should serve `404.html` for missing pages (GitHub Pages and
 Cloudflare Pages both do).
 
 `.github/workflows/pages.yml` makes the thumbnails, builds with
-`HUB_BASE=/napari-hub/` and deploys `dist/` to GitHub Pages daily at
+`HUB_BASE=/napari-hub/`, checks the build (`links`, `check-pages`) and
+publishes it to the `gh-pages` branch, which GitHub Pages serves, daily at
 06:00 UTC and on every push to `main`. It keeps the thumbnails between runs
-and makes them all again each month.
+and makes them all again each month. Each deploy replaces the branch with a
+single commit, so it doesn't grow.
+
+**Pull request previews.** Checks builds a pull request for
+`/napari-hub/pr-preview/pr-<number>/`, with `HUB_NOINDEX=1` (every page
+`noindex`) and the daily deploy's thumbnails, checks that build, and keeps
+it as an artifact. `.github/workflows/preview.yml` then copies it into
+`gh-pages` under `pr-preview/pr-<number>/` and comments the address on the
+pull request; the next deploy removes previews of closed pull requests.
+It runs no pull request code, and checks the build is the pull request's
+current head. Pull requests from people without write access are
+previewed once a maintainer adds the `preview` label and reruns their
+Checks, since a preview is served from the hub's own address.
 
 ## Versions
 

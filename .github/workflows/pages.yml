@@ -71,20 +71,65 @@ jobs:
         run: pixi run check-pages
         env:
           HUB_BASE: /napari-hub/
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: site
           path: dist
+          retention-days: 7
 
+  # GitHub Pages serves the gh-pages branch: the site at its root, and the
+  # pull request previews preview.yml adds under pr-preview/. Each deploy
+  # replaces the branch with one commit, so it doesn't grow day by day, and
+  # keeps the previews of open pull requests.
   deploy:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      contents: write # gh-pages
+      pull-requests: read # which previews to keep
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+      - name: Publish to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOKEN: ${{ github.token }}
+        run: |
+          pages="$RUNNER_TEMP/gh-pages"
+          git init -q "$pages" && cd "$pages"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          remote="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          for _ in 1 2 3 4 5; do
+            # A preview pushed meanwhile makes the push fail (the lease), and
+            # the next try keeps it.
+            lease=gh-pages:
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            if git fetch -q --depth=1 "$remote" gh-pages; then
+              lease="gh-pages:$(git rev-parse FETCH_HEAD)"
+              git checkout -q --force --detach FETCH_HEAD && git clean -fdqx
+            fi
+            # Previews of pull requests that are still open stay.
+            mkdir -p "$RUNNER_TEMP/keep" && rm -rf "$RUNNER_TEMP/keep/"*
+            for dir in pr-preview/pr-*/; do
+              [ -d "$dir" ] || continue
+              number=${dir#pr-preview/pr-}; number=${number%/}
+              state=$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json state --jq .state) || state=OPEN
+              [ "$state" = OPEN ] && mv "$dir" "$RUNNER_TEMP/keep/"
+            done
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            cp -R "$RUNNER_TEMP/site/." .
+            # Jekyll would leave out _astro/.
+            touch .nojekyll
+            if compgen -G "$RUNNER_TEMP/keep/*" > /dev/null; then
+              mkdir -p pr-preview && mv "$RUNNER_TEMP/keep/"* pr-preview/
+            fi
+            git add -A
+            commit=$(git commit-tree "$(git write-tree)" -m "Deploy $GITHUB_SHA")
+            git push -q --force-with-lease="$lease" "$remote" "$commit:refs/heads/gh-pages" && exit 0
+            sleep $((RANDOM % 10 + 5))
+          done
+          exit 1

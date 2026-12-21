@@ -14,7 +14,10 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title = "napari hub", description = "Discover napari plugins", noindex = false } = Astro.props;
+const { title = "napari hub", description = "Discover napari plugins" } = Astro.props;
+// HUB_NOINDEX=1 keeps a whole build out of search engines: the pull
+// request previews (.github/workflows/checks.yml).
+const noindex = Astro.props.noindex || process.env.HUB_NOINDEX === "1";
 // Pages link without ".html"; the canonical address is the same.
 const canonical = new URL(pagePath(Astro.url.pathname), Astro.site);
 ---

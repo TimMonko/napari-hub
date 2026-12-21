@@ -1,0 +1,3 @@
+# Type-checks the Python (scripts/*.py) against pixi's environment, which has
+# Pillow and the brand packages: `pixi run lint`, or the pre-commit hook.
+project-includes = ["scripts/**/*.py"]

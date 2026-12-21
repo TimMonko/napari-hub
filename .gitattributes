@@ -1,0 +1,3 @@
+# Text files are LF, in the repository and in every checkout (Windows too),
+# as the formatters write them.
+* text=auto eol=lf

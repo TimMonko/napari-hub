@@ -1,0 +1,9 @@
+# Python (scripts/*.py): `pixi run format` fixes and formats, `pixi run lint`
+# checks, and the pre-commit hooks run both on each commit.
+line-length = 88
+target-version = "py313"
+
+[lint]
+# pyflakes and pycodestyle, import order, newer syntax, likely bugs,
+# simpler forms, ruff's own rules.
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]

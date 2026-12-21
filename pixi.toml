@@ -13,6 +13,10 @@ platforms = ["win-64", "linux-64", "osx-arm64"]
 nodejs = ">=22.23.4"
 python = "3.13.*"
 pillow = ">=13.0.0,<14" # scripts/thumbnails.py
+# Formatting and checks: `pixi run format`, `pixi run lint`, `pixi run hooks`.
+ruff = ">=0.17.8,<0.18"
+pyrefly = ">=1.5.3,<2"
+pre-commit = ">=4.7.0,<5"
 
 [pypi-dependencies]
 # napari's look: colours, code colours and icons as plain files (brand/).
@@ -40,3 +44,6 @@ browsers = { cmd = "npx playwright install chromium", depends-on = ["install"], 
 check-pages = { cmd = "node scripts/check-pages.mjs", depends-on = ["install"], description = "axe and smoke checks of the last build in Chromium" }
 preview = { cmd = "npm run preview", depends-on = ["_thumbnails-if-missing", "build"], description = "Build, then serve dist/ on http://localhost:8205" }
 serve = { cmd = "npm run preview", description = "Serve the last build on http://localhost:8205" }
+format = { cmd = "ruff check --fix . && ruff format . && npx prettier --write .", depends-on = ["install"], description = "Fix and format the code: ruff for Python, prettier for the rest" }
+lint = { cmd = "pre-commit run --all-files", depends-on = ["install", "brand"], description = "Every pre-commit hook on every file (formatting, ruff, pyrefly), as CI runs it" }
+hooks = { cmd = "pre-commit install", description = "Run the pre-commit hooks on each commit (once per clone)" }

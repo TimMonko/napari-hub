@@ -1,6 +1,7 @@
 name: Checks
 
-# Type-checks, tests and builds the hub from plugin-api's records, then
+# Runs the pre-commit hooks on every file (formatting, ruff, pyrefly),
+# type-checks, tests and builds the hub from plugin-api's records, then
 # checks the build: internal links and the sitemap (scripts/check-links.mjs),
 # and axe plus a few behaviours in Chromium (scripts/check-pages.mjs).
 # The same commands run locally: see README.md, "Checks".
@@ -34,6 +35,8 @@ jobs:
         with:
           manifest-path: pixi.toml
           cache: false
+      - name: pre-commit hooks (formatting, ruff, pyrefly)
+        run: pixi run lint
       - name: Type-check
         run: pixi run check
       - name: Unit tests

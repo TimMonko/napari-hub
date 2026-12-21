@@ -13,13 +13,13 @@ installs Astro and Pagefind.
 
 | Command | What it does |
 |---|---|
-| `pixi run dev` | Live-reloading site on http://localhost:4321 |
+| `pixi run dev` | Live-reloading site on http://localhost:4321 (makes the thumbnails first if there are none) |
 | `pixi run build` | Build `dist/`, with the search index |
-| `pixi run preview` | Build, then serve `dist/` on http://localhost:8205 |
+| `pixi run preview` | Build, then serve `dist/` on http://localhost:8205 (makes the thumbnails first if there are none) |
 | `pixi run serve` | Serve the last build on http://localhost:8205 |
 | `pixi run check` | Type-check (`astro check`) |
-| `pixi run test` | Unit tests (vitest, and doctest for `scripts/pictures.py`) |
-| `pixi run pictures` | Make the cards' thumbnails from the plugins' READMEs |
+| `pixi run test` | Unit tests (vitest, and doctest for `scripts/thumbnails.py`) |
+| `pixi run thumbnails` | Make or refresh the cards' thumbnails from the plugins' READMEs (about a minute the first time, 20 s after) |
 | `pixi run brand` | Copy napari's brand files into `src/brand/` (the other tasks run it) |
 | `pixi run links` | Check the last build's internal links and sitemap |
 | `pixi run check-pages` | axe and a few behaviours, on the last build, in Chromium |
@@ -133,9 +133,11 @@ Every other page has the same search in its header. It suggests the first six
 plugins while you type; Enter opens the home page with the search filled in,
 where the filters are. It loads nothing until someone heads for the box.
 
-**Pictures.** `pixi run pictures` makes a small thumbnail per plugin from its
-README (`public/pictures/`, git-ignored; run it before a build, or no card has
-one). The rule is automatic: the first image that isn't a badge, a logo or an
+**Thumbnails.** `pixi run thumbnails` makes a small thumbnail per plugin from its
+README (`public/thumbnails/` and `src/generated/`, git-ignored). `dev` and
+`preview` make them once if there are none; `build` doesn't, so run
+`pixi run thumbnails` first when you want them in a build, and again to pick
+up new plugins. The rule is automatic: the first image that isn't a badge, a logo or an
 empty napari window. The daily deploy makes them too, and keeps them between
 runs (`.github/workflows/pages.yml`).
 

@@ -1,6 +1,6 @@
 ---
 // One plugin in a list: what you need to decide whether to open it, and its
-// README's picture (lib/thumbnails.ts) at the right, so that names line up
+// README's thumbnail (lib/thumbnails.ts) at the right, so that names line up
 // whether or not there is one. The data-* attributes are what the home page's
 // filters read (lib/finder.ts).
 import type { Plugin } from "../content.config";
@@ -13,7 +13,7 @@ interface Props {
   plugin: Plugin;
 }
 const { plugin } = Astro.props;
-const picture = thumbnail(plugin.name);
+const image = thumbnail(plugin.name);
 ---
 <li class="card" {...cardAttributes(plugin)}>
   <div>
@@ -31,9 +31,9 @@ const picture = thumbnail(plugin.name);
       </ul>
     )}
   </div>
-  {picture && (
-    <a class="picture" href={href(`plugins/${plugin.name}`)} tabindex="-1" aria-hidden="true">
-      <img {...picture} alt="" loading="lazy" decoding="async" />
+  {image && (
+    <a class="thumbnail" href={href(`plugins/${plugin.name}`)} tabindex="-1" aria-hidden="true">
+      <img {...image} alt="" loading="lazy" decoding="async" />
     </a>
   )}
 </li>
@@ -47,7 +47,7 @@ const picture = thumbnail(plugin.name);
     content-visibility: auto; /* skip offscreen work */
     contain-intrinsic-size: auto 7rem;
   }
-  .picture {
+  .thumbnail {
     margin-top: 0.5rem;
   }
   img {
@@ -66,7 +66,7 @@ const picture = thumbnail(plugin.name);
       grid-template: auto 1fr / minmax(0, 1fr) clamp(13rem, 33%, 270px);
       align-items: start;
     }
-    .picture {
+    .thumbnail {
       grid-area: 1 / 2 / span 2;
       margin-top: 0.25rem;
     }

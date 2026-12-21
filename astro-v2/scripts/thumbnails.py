@@ -1,8 +1,11 @@
 """Make a small picture per plugin, from its README, for the home page's list.
 
-    pixi run pictures      (again later: only new addresses are fetched)
+    pixi run thumbnails      (again later: only new addresses are fetched)
 
-Writes public/pictures/<name>.webp and src/generated/pictures.json (both
+`pixi run dev` and `pixi run preview` run it with --if-missing: once, when
+there are none yet.
+
+Writes public/thumbnails/<name>.webp and src/generated/thumbnails.json (both
 git-ignored). READMEs link full-size screenshots and GIFs of many MB; a list
 of them needs thumbnails, and the visitor's browser then asks no other site
 for anything.
@@ -13,7 +16,7 @@ rarely are) and has something in the middle (many screenshots and GIFs start
 on an empty napari window). GIFs give the first of a few frames that has.
 
 READMEs come from PLUGIN_API_RECORDS if set, else from the API. Addresses
-looked at and not usable are kept in src/generated/pictures-rejected.json.
+looked at and not usable are kept in src/generated/thumbnails-rejected.json.
 Delete src/generated to make everything again.
 """
 
@@ -24,6 +27,7 @@ import io
 import json
 import os
 import re
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPException
@@ -35,9 +39,9 @@ from urllib.request import Request, urlopen
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "public" / "pictures"
-MANIFEST = ROOT / "src" / "generated" / "pictures.json"
-REJECTED = ROOT / "src" / "generated" / "pictures-rejected.json"
+OUT = ROOT / "public" / "thumbnails"
+MANIFEST = ROOT / "src" / "generated" / "thumbnails.json"
+REJECTED = ROOT / "src" / "generated" / "thumbnails-rejected.json"
 RECORDS = os.environ.get("PLUGIN_API_RECORDS")
 API = os.environ.get(
     "PLUGIN_API_URL", "https://plugin-api-preview.npe2api-worker.workers.dev/api"
@@ -137,6 +141,8 @@ def save(path: Path, value) -> None:
 
 
 def main() -> None:
+    if "--if-missing" in sys.argv[1:] and MANIFEST.exists():
+        return
     start = time.perf_counter()
     OUT.mkdir(parents=True, exist_ok=True)
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
@@ -178,7 +184,7 @@ def main() -> None:
     save(REJECTED, sorted(rejected))
     reused = sum(before.get(name) is entry for name, entry in made.items())
     print(
-        f"{len(made)} of {len(names)} plugins have a picture ({reused} reused), "
+        f"{len(made)} of {len(names)} plugins have a thumbnail ({reused} reused), "
         f"{len(unanswered)} images without an answer, {time.perf_counter() - start:.0f} s"
     )
 

@@ -22,7 +22,7 @@ HUB_BASE="$base/astro/" pixi run --manifest-path astro/pixi.toml build
 cp -r astro/dist "$out/astro"
 
 # README thumbnails for astro-v2's cards. The site is fine without them.
-pixi run --manifest-path astro-v2/pixi.toml pictures || echo "::warning::No new README thumbnails"
+pixi run --manifest-path astro-v2/pixi.toml thumbnails || echo "::warning::No new README thumbnails"
 HUB_BASE="$base/astro-v2/" pixi run --manifest-path astro-v2/pixi.toml build
 cp -r astro-v2/dist "$out/astro-v2"
 

@@ -10,6 +10,7 @@ interface Props {
 const ICONS: Record<string, IconName> = { pypi: "pypi", github: "github", gitlab: "gitlab" };
 const { links } = Astro.props;
 ---
+
 <ul>
   {links.map((link) => (
     <li>

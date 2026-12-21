@@ -164,7 +164,14 @@ export function activeFilters(state: FinderState): { label: string; remove: Part
       label: (TYPE_LABELS as Record<string, string>)[type] ?? type,
       remove: { types: new Set([...types].filter((other) => other !== type)) },
     })),
-    ...(since ? [{ label: isPeriod(since) ? `Updated: ${PERIODS[since].label.toLowerCase()}` : `Updated since ${since}`, remove: { since: "" } }] : []),
+    ...(since
+      ? [
+          {
+            label: isPeriod(since) ? `Updated: ${PERIODS[since].label.toLowerCase()}` : `Updated since ${since}`,
+            remove: { since: "" },
+          },
+        ]
+      : []),
     ...(format ? [{ label: `${ways[formatMode]} ${format}`, remove: { format: "" } }] : []),
     ...(python ? [{ label: `Python ${python}`, remove: { python: "" } }] : []),
     ...(conda ? [{ label: "On conda-forge", remove: { conda: false } }] : []),

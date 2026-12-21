@@ -14,7 +14,11 @@ export async function getStaticPaths() {
 
 const { plugin } = Astro.props as { plugin: Plugin };
 ---
-<Base title={`${plugin.display_name} | napari hub`} description={plugin.summary || `${plugin.display_name}, a napari plugin`}>
+
+<Base
+  title={`${plugin.display_name} | napari hub`}
+  description={plugin.summary || `${plugin.display_name}, a napari plugin`}
+>
   <article>
     <header>
       <h1>{plugin.display_name}</h1>
@@ -25,7 +29,9 @@ const { plugin } = Astro.props as { plugin: Plugin };
 
     <div class="body">
       <section aria-labelledby="about">
-        <h2 id="about" class="visually-hidden">About</h2>
+        <h2 id="about" class="visually-hidden">
+          About
+        </h2>
         <Readme html={plugin.readme_html} />
       </section>
       {/* On phones the facts collapse above the README; on wide screens

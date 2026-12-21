@@ -9,11 +9,20 @@ const { values, limit = Infinity } = Astro.props;
 const shown = values.slice(0, limit);
 const rest = values.slice(limit);
 ---
-<ul class="values">{shown.map((value) => <li>{value}</li>)}</ul>
+
+<ul class="values">
+  {shown.map((value) => (
+    <li>{value}</li>
+  ))}
+</ul>
 {rest.length > 0 && (
   <details>
     <summary>Show all {values.length}</summary>
-    <ul class="values">{rest.map((value) => <li>{value}</li>)}</ul>
+    <ul class="values">
+      {rest.map((value) => (
+        <li>{value}</li>
+      ))}
+    </ul>
   </details>
 )}
 

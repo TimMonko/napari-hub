@@ -8,11 +8,24 @@
 // With scripting off the home page can't search, so the box is hidden.
 import { href } from "../lib/paths";
 ---
+
 <search class="header-search">
   <form action={href()} method="get">
-    <label for="header-q" class="visually-hidden">Search plugins</label>
-    <input id="header-q" name="q" type="search" required autocomplete="off" spellcheck="false" placeholder="Search plugins" />
-    <kbd title="Press / to search" aria-hidden="true">/</kbd>
+    <label for="header-q" class="visually-hidden">
+      Search plugins
+    </label>
+    <input
+      id="header-q"
+      name="q"
+      type="search"
+      required
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Search plugins"
+    />
+    <kbd title="Press / to search" aria-hidden="true">
+      /
+    </kbd>
   </form>
   <div class="suggestions" id="header-suggestions" role="listbox" aria-label="Plugins" hidden></div>
   <p class="visually-hidden" role="status"></p>

@@ -9,6 +9,7 @@ interface Props {
 }
 const { plugin } = Astro.props;
 ---
+
 <dl>
   {factsFor(plugin).map(({ fact, values }) => {
     return (
@@ -19,11 +20,15 @@ const { plugin } = Astro.props;
             fact.groups(plugin).map((group) =>
               group.values.length ? (
                 <details class="group">
-                  <summary><code>{group.name}</code> <span class="none">({group.values.length})</span></summary>
+                  <summary>
+                    <code>{group.name}</code> <span class="none">({group.values.length})</span>
+                  </summary>
                   <Values values={group.values} />
                 </details>
               ) : (
-                <p class="group"><code>{group.name}</code> <span class="none">(adds nothing)</span></p>
+                <p class="group">
+                  <code>{group.name}</code> <span class="none">(adds nothing)</span>
+                </p>
               ),
             )
           ) : values.length ? (

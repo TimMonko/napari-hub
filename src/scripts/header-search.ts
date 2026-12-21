@@ -50,7 +50,10 @@ function option(address: string, className: string, title: string, summary?: str
   link.tabIndex = -1; // reached with the arrow keys
   link.setAttribute("role", "option");
   link.setAttribute("aria-selected", "false");
-  for (const [name, text] of [["title", title], ["summary", summary]]) {
+  for (const [name, text] of [
+    ["title", title],
+    ["summary", summary],
+  ]) {
     if (!text) continue;
     const line = document.createElement("span");
     line.className = name!;
@@ -74,9 +77,13 @@ async function suggest() {
     if (names === null || input.value.trim() !== term) return;
     options = [];
     highlight(-1);
-    const links = names.slice(0, SHOWN).map((name) => option(href(`plugins/${name}`), "plugin", ...(about[name] ?? [name, ""])));
+    const links = names
+      .slice(0, SHOWN)
+      .map((name) => option(href(`plugins/${name}`), "plugin", ...(about[name] ?? [name, ""])));
     const found = names.length === 1 ? "1 plugin" : `${names.length} plugins`;
-    const label = names.length ? `See ${names.length === 1 ? "it" : `all ${names.length}`} with filters` : `No plugins match “${term}”. Browse them all`;
+    const label = names.length
+      ? `See ${names.length === 1 ? "it" : `all ${names.length}`} with filters`
+      : `No plugins match “${term}”. Browse them all`;
     links.push(option(names.length ? `${href()}?q=${encodeURIComponent(term)}` : href(), "all", label));
     list.replaceChildren(...links);
     status.textContent = `${found} found`;

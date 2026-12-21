@@ -8,15 +8,7 @@ const icons = import.meta.glob<string>(["../brand/icons/*.svg", "../icons/*.svg"
 });
 
 export type IconName =
-  | "napari"
-  | "napari-hub"
-  | "github"
-  | "gitlab"
-  | "pypi"
-  | "bluesky"
-  | "linkedin"
-  | "image-sc"
-  | "zulip";
+  "napari" | "napari-hub" | "github" | "gitlab" | "pypi" | "bluesky" | "linkedin" | "image-sc" | "zulip";
 
 interface Props {
   name: IconName;
@@ -26,4 +18,5 @@ const { name } = Astro.props;
 const svg = icons[`../brand/icons/${name}.svg`] ?? icons[`../icons/${name}.svg`];
 if (!svg) throw new Error(`No icon "${name}" in src/brand/icons (run pixi run brand) or src/icons`);
 ---
+
 <Fragment set:html={svg} />

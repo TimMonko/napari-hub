@@ -22,7 +22,11 @@ const broken = new Map(); // target -> first page linking to it
 let checked = 0;
 let readmeLinks = 0;
 
-const unescape = (text) => text.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const unescape = (text) =>
+  text
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
 const links = (html) => [...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => unescape(m[1]));
 // A plugin page's README runs from its <div class="readme"> to the facts panel.
 const README = /<div class="readme"[\s\S]*?(?=<details class="facts")/;

@@ -12,6 +12,7 @@ const nav = [
 ];
 const here = pagePath(Astro.url.pathname);
 ---
+
 <header class="site-header">
   <a class="site-title" href={href()}>
     <Logo />
@@ -20,7 +21,9 @@ const here = pagePath(Astro.url.pathname);
   {here !== href() && <HeaderSearch />}
   <nav aria-label="Site">
     {nav.map((item) => (
-      <a href={item.url} aria-current={item.url === here ? "page" : undefined}>{item.label}</a>
+      <a href={item.url} aria-current={item.url === here ? "page" : undefined}>
+        {item.label}
+      </a>
     ))}
   </nav>
   <ThemeToggle />

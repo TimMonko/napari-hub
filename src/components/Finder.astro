@@ -25,13 +25,25 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   (a, b) => Number(a.split(".")[1]) - Number(b.split(".")[1]),
 );
 ---
+
 <div class="finder">
   <search class="search">
     <form role="search" class="search-form">
-      <label for="q" class="visually-hidden">Search plugins</label>
-      <input id="q" name="q" type="search" autocomplete="off" spellcheck="false"
-             placeholder="Search plugins: a task, method, author…" aria-describedby="search-hint" />
-      <kbd id="search-hint" class="hint" title="Press / to search">/</kbd>
+      <label for="q" class="visually-hidden">
+        Search plugins
+      </label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Search plugins: a task, method, author…"
+        aria-describedby="search-hint"
+      />
+      <kbd id="search-hint" class="hint" title="Press / to search">
+        /
+      </kbd>
     </form>
     <button type="button" class="filters-button" aria-expanded="false" aria-controls="filters">
       Filters <span class="badge" hidden></span>
@@ -43,46 +55,77 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     <fieldset class="filter">
       <legend class="filter-label">Plugin type</legend>
       {Object.entries(TYPE_LABELS).map(([value, label]) => (
-        <label class="check"><input type="checkbox" name="pluginType" value={value} /> {label} <span class="n"></span></label>
+        <label class="check">
+          <input type="checkbox" name="pluginType" value={value} /> {label} <span class="n"></span>
+        </label>
       ))}
     </fieldset>
     <div class="filter">
-      <label class="filter-label" for="period">Updated</label>
+      <label class="filter-label" for="period">
+        Updated
+      </label>
       <select id="period" name="period">
         <option value="">Any time</option>
-        {Object.entries(PERIODS).map(([value, { label }]) => <option value={value}>{label}</option>)}
+        {Object.entries(PERIODS).map(([value, { label }]) => (
+          <option value={value}>{label}</option>
+        ))}
         <option value="date">Since a date…</option>
       </select>
       <input id="updatedSince" name="updatedSince" type="date" aria-label="Updated since" hidden />
     </div>
     <div class="filter">
-      <label class="filter-label" for="format">File format</label>
-      <input id="format" name="format" list="formats" autocomplete="off" spellcheck="false" placeholder=".tif, .czi, .zarr…" />
-      <label class="visually-hidden" for="formatMode">Which way</label>
+      <label class="filter-label" for="format">
+        File format
+      </label>
+      <input
+        id="format"
+        name="format"
+        list="formats"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder=".tif, .czi, .zarr…"
+      />
+      <label class="visually-hidden" for="formatMode">
+        Which way
+      </label>
       <select id="formatMode" name="formatMode">
         <option value="any">reads or writes</option>
         <option value="reads">reads</option>
         <option value="writes">writes</option>
       </select>
-      <datalist id="formats">{formats.map((format) => <option value={format} />)}</datalist>
+      <datalist id="formats">
+        {formats.map((format) => (
+          <option value={format} />
+        ))}
+      </datalist>
     </div>
     <div class="filter">
-      <label class="filter-label" for="python">Python</label>
+      <label class="filter-label" for="python">
+        Python
+      </label>
       <select id="python" name="python">
         <option value="">Any</option>
-        {pythonVersions.map((version) => <option value={version}>{version}</option>)}
+        {pythonVersions.map((version) => (
+          <option value={version}>{version}</option>
+        ))}
       </select>
     </div>
-    <label class="check"><input type="checkbox" name="conda" /> On conda-forge <span class="n"></span></label>
+    <label class="check">
+      <input type="checkbox" name="conda" /> On conda-forge <span class="n"></span>
+    </label>
   </section>
 
   <div class="bar">
-    <p class="count" role="status" aria-live="polite" tabindex="-1">{plugins.length} plugins</p>
+    <p class="count" role="status" aria-live="polite" tabindex="-1">
+      {plugins.length} plugins
+    </p>
     <div class="sort">
       <label for="sort">Sort</label>
       <select id="sort" name="sort">
         <option value="best">Best match</option>
-        <option value="updated" selected>Recently updated</option>
+        <option value="updated" selected>
+          Recently updated
+        </option>
         <option value="released">Newest</option>
         <option value="name">Name</option>
       </select>
@@ -90,10 +133,14 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   </div>
   <div class="active" role="group" aria-label="Filters in use" hidden>
     <ul class="chips"></ul>
-    <button type="button" class="clear">Clear filters</button>
+    <button type="button" class="clear">
+      Clear filters
+    </button>
   </div>
   <ol class="cards" id="plugins">
-    {plugins.map((plugin) => <PluginCard plugin={plugin} />)}
+    {plugins.map((plugin) => (
+      <PluginCard plugin={plugin} />
+    ))}
   </ol>
 </div>
 
@@ -338,7 +385,10 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   @media (min-width: 60.01rem) {
     .finder {
       display: grid;
-      grid-template: "filters search" auto "filters bar" auto "filters active" auto "filters cards" 1fr / 15rem minmax(0, 1fr);
+      grid-template: "filters search" auto "filters bar" auto "filters active" auto "filters cards" 1fr / 15rem minmax(
+          0,
+          1fr
+        );
       column-gap: 2.5rem;
     }
     .search {

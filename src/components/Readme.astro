@@ -11,9 +11,19 @@ interface Props {
 // level down (its <h1> becomes an <h2>; <h6> stays).
 const html = Astro.props.html
   .replace(/<pre(?=[\s>])/g, '<pre tabindex="0"')
-  .replace(/<(\/?)h([1-6])(?=[\s>])/gi, (_, slash: string, level: string) => `<${slash}h${Math.min(Number(level) + 1, 6)}`);
+  .replace(
+    /<(\/?)h([1-6])(?=[\s>])/gi,
+    (_, slash: string, level: string) => `<${slash}h${Math.min(Number(level) + 1, 6)}`,
+  );
 ---
-{html ? <div class="readme"><Fragment set:html={html} /></div> : <p class="missing">No description available.</p>}
+
+{html ? (
+  <div class="readme">
+    <Fragment set:html={html} />
+  </div>
+) : (
+  <p class="missing">No description available.</p>
+)}
 
 <style>
   .readme {

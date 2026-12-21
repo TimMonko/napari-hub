@@ -4,7 +4,10 @@
 export function readFormats(patterns: readonly string[]): string[] {
   const formats = new Set<string>();
   for (const pattern of patterns) {
-    const ext = pattern.trim().toLowerCase().replace(/^\*+|\*+$/g, "");
+    const ext = pattern
+      .trim()
+      .toLowerCase()
+      .replace(/^\*+|\*+$/g, "");
     if (ext.startsWith(".") && ext.length > 1 && !/[*/:?[\]]/.test(ext)) formats.add(ext);
   }
   return [...formats].sort();

@@ -2,7 +2,10 @@
 // thumbnails hasn't run), no plugin has one.
 import { href } from "./paths";
 
-const manifests = import.meta.glob<Record<string, { width: number; height: number }>>("../generated/thumbnails.json", { eager: true, import: "default" });
+const manifests = import.meta.glob<Record<string, { width: number; height: number }>>("../generated/thumbnails.json", {
+  eager: true,
+  import: "default",
+});
 const made = Object.values(manifests)[0] ?? {};
 
 export function thumbnail(name: string): { src: string; width: number; height: number } | null {

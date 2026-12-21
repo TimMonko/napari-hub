@@ -4,15 +4,21 @@
 import Base from "../layouts/Base.astro";
 import { href } from "../lib/paths";
 ---
+
 <Base title="Page not found | napari hub" description="This page isn't on the napari hub." noindex>
   <section class="not-found">
     <h1>Page not found</h1>
     <p>There's nothing at this address on the napari hub.</p>
     <p class="search" hidden>
-      Looking for the plugin <strong class="name"></strong>? It may have been renamed or removed: <a
-        class="search-link" href={href()}>search for it</a>.
+      Looking for the plugin <strong class="name"></strong>? It may have been renamed or removed:{" "}
+      <a class="search-link" href={href()}>
+        search for it
+      </a>
+      .
     </p>
-    <p><a href={href()}>Browse all plugins</a></p>
+    <p>
+      <a href={href()}>Browse all plugins</a>
+    </p>
   </section>
 </Base>
 

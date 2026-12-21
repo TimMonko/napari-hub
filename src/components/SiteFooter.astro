@@ -4,13 +4,19 @@
 import links from "../brand/links.json";
 import Icon, { type IconName } from "./Icon.astro";
 ---
+
 <footer class="site-footer">
   <nav aria-label="napari community">
     {links.footer.map((link) => (
-      <a href={link.url} title={link.title}><Icon name={link.icon as IconName} /><span>{link.label}</span></a>
+      <a href={link.url} title={link.title}>
+        <Icon name={link.icon as IconName} />
+        <span>{link.label}</span>
+      </a>
     ))}
   </nav>
-  <p><slot /></p>
+  <p>
+    <slot />
+  </p>
 </footer>
 
 <style>

@@ -101,18 +101,23 @@ function showActive() {
 
 function showCounts() {
   const counts = optionCounts(allCards, state, rank);
-  const show = (input: HTMLInputElement, n: number) => ($<HTMLElement>(".n", input.parentElement!).textContent = String(n));
+  const show = (input: HTMLInputElement, n: number) =>
+    ($<HTMLElement>(".n", input.parentElement!).textContent = String(n));
   for (const box of typeBoxes) show(box, counts.type(box.value));
   show(condaBox, counts.conda());
-  const showOption = (option: HTMLOptionElement, n: number) => (option.text = `${(option.dataset.label ??= option.text)} (${n})`);
-  for (const option of periodSelect.options) if (option.value && option.value !== "date") showOption(option, counts.since(option.value));
+  const showOption = (option: HTMLOptionElement, n: number) =>
+    (option.text = `${(option.dataset.label ??= option.text)} (${n})`);
+  for (const option of periodSelect.options)
+    if (option.value && option.value !== "date") showOption(option, counts.since(option.value));
   for (const option of pythonSelect.options) if (option.value) showOption(option, counts.python(option.value));
 }
 
 function render() {
   const sort: Sort = effectiveSort(state, rank !== null);
   const order = compare(sort, rank);
-  const shown = items.filter((li) => matches(cards.get(li)!, state, rank)).sort((a, b) => order(cards.get(a)!, cards.get(b)!));
+  const shown = items
+    .filter((li) => matches(cards.get(li)!, state, rank))
+    .sort((a, b) => order(cards.get(a)!, cards.get(b)!));
   const visible = new Set(shown);
   for (const li of items) li.hidden = !visible.has(li);
   list.append(...shown); // moves them, in order, to the top
@@ -158,7 +163,8 @@ function setQuery(text: string) {
   state.q = text.trim();
   if (!before && state.q) state.sort = "";
   if (before && !state.q && state.sort === "best") state.sort = "";
-  if (state.q) search(); // renders when results arrive; until then the list stays
+  if (state.q)
+    search(); // renders when results arrive; until then the list stays
   else {
     rank = null;
     render();

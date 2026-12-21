@@ -47,16 +47,24 @@ const browser = await chromium.launch();
 const url = (p) => `${origin}${base}${p}`;
 
 async function open(p, { theme, width = 1280, height = 900, scripting = true } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, javaScriptEnabled: scripting, colorScheme: theme ?? "light" });
+  const context = await browser.newContext({
+    viewport: { width, height },
+    javaScriptEnabled: scripting,
+    colorScheme: theme ?? "light",
+  });
   if (theme) await context.addInitScript((t) => localStorage.setItem("theme", t), theme);
   // Nothing from other sites (README images, badges): the checks don't
   // depend on them, and their failures aren't the site's.
-  await context.route((u) => u.origin !== origin, (route) => route.abort());
+  await context.route(
+    (u) => u.origin !== origin,
+    (route) => route.abort(),
+  );
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(`script error: ${error.message}`));
   page.on("console", (message) => {
-    if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) errors.push(`console: ${message.text()}`);
+    if (message.type() === "error" && !message.text().startsWith("Failed to load resource"))
+      errors.push(`console: ${message.text()}`);
   });
   page.on("response", (response) => {
     // The page itself may be the 404; anything it loads must be there.
@@ -74,7 +82,9 @@ async function scan(name, p, options = {}) {
   const builder = new AxeBuilder({ page }).withTags(TAGS).exclude(".readme");
   const { violations } = await builder.analyze();
   for (const v of violations) {
-    fail(`${name}: axe ${v.id} (${v.impact}) on ${v.nodes.length} element(s): ${v.help}\n         ${v.nodes[0].target.join(" ")}`);
+    fail(
+      `${name}: axe ${v.id} (${v.impact}) on ${v.nodes.length} element(s): ${v.help}\n         ${v.nodes[0].target.join(" ")}`,
+    );
   }
   for (const error of errors) fail(`${name}: ${error}`);
   if (!violations.length && !errors.length) console.log(`  ok  ${name}`);
@@ -92,12 +102,22 @@ console.log("axe and script errors:");
 const plugins = pluginPages();
 for (const theme of ["light", "dark"]) {
   await scan(`home (${theme})`, "", { theme });
-  await scan(`home, filters in use (${theme})`, "?pluginType=reader&python=3.12&updatedSince=year&conda=yes", { theme });
+  await scan(`home, filters in use (${theme})`, "?pluginType=reader&python=3.12&updatedSince=year&conda=yes", {
+    theme,
+  });
   await scan(`home, phone (${theme})`, "", { theme, width: 390 });
-  await scan(`home, phone, filters open (${theme})`, "", { theme, width: 390, before: (page) => page.locator(".filters-button").click() });
+  await scan(`home, phone, filters open (${theme})`, "", {
+    theme,
+    width: 390,
+    before: (page) => page.locator(".filters-button").click(),
+  });
   for (const plugin of plugins) await scan(`${plugin.path}, ${plugin.why} (${theme})`, plugin.path, { theme });
   for (const width of [1280, 390]) {
-    await scan(`header search open, ${width}px (${theme})`, plugins[0].path, { theme, width, before: (page) => headerSearch(page, "segment") });
+    await scan(`header search open, ${width}px (${theme})`, plugins[0].path, {
+      theme,
+      width,
+      before: (page) => headerSearch(page, "segment"),
+    });
   }
   await scan(`404 (${theme})`, "plugins/no-such-plugin", { theme });
 }
@@ -131,9 +151,13 @@ await behaviour("search ranks and narrows the cards", async () => {
 await behaviour("filters and search from the address", async () => {
   const { page, close: done } = await open("?q=tiff&pluginType=reader&sort=name");
   await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
-  const types = await page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.types));
+  const types = await page
+    .locator("#plugins > li:not([hidden])")
+    .evaluateAll((cards) => cards.map((c) => c.dataset.types));
   expect(types.length > 0 && types.every((t) => t.split(" ").includes("reader")), "a non-reader is shown");
-  const titles = await page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.title));
+  const titles = await page
+    .locator("#plugins > li:not([hidden])")
+    .evaluateAll((cards) => cards.map((c) => c.dataset.title));
   expect(titles.join("\n") === [...titles].sort((a, b) => a.localeCompare(b)).join("\n"), "not sorted by name");
   expect((await page.locator("#sort").inputValue()) === "name", "sort control doesn't show name");
   await done();
@@ -142,10 +166,11 @@ await behaviour("filters and search from the address", async () => {
 await behaviour("a short window can scroll to the last filter, at the top of the page and further down", async () => {
   const { page, close: done } = await open("", { height: 420 });
   const last = page.locator(".filters input[name=conda]");
-  const inView = () => last.evaluate((box) => {
-    const { top, bottom, left } = box.getBoundingClientRect();
-    return top >= 0 && bottom <= innerHeight && document.elementFromPoint(left + 2, (top + bottom) / 2) === box;
-  });
+  const inView = () =>
+    last.evaluate((box) => {
+      const { top, bottom, left } = box.getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight && document.elementFromPoint(left + 2, (top + bottom) / 2) === box;
+    });
   for (const start of [0, 3000]) {
     await page.evaluate((y) => scrollTo(0, y), start);
     await page.locator(".filters").evaluate((filters) => (filters.scrollTop = 0));
@@ -169,7 +194,10 @@ await behaviour("further down, the search is in view and a new one starts at the
     expect((await page.evaluate(() => scrollY)) > 4000, `${width}px: the search scrolled away`);
     await page.locator("#q").pressSequentially("tracking");
     await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
-    const { top } = await page.locator("#plugins > li:not([hidden])").first().evaluate((li) => li.getBoundingClientRect());
+    const { top } = await page
+      .locator("#plugins > li:not([hidden])")
+      .first()
+      .evaluate((li) => li.getBoundingClientRect());
     expect(top > 0 && top < 900, `${width}px: the first result is at ${top}px`);
     if (width === 390) {
       await page.evaluate(() => scrollTo(0, 3000));
@@ -187,7 +215,10 @@ await behaviour("filters in use: each can be removed, by keyboard too", async ()
   expect((await chips.count()) === 3, `${await chips.count()} chips for 3 filters`);
   await page.getByRole("button", { name: "Remove Reader" }).click();
   expect(!(await page.locator("input[value=reader]").isChecked()), "Reader is still ticked");
-  expect((await page.evaluate(() => document.activeElement.textContent)).includes("Python 3.12"), "focus isn't on the next chip");
+  expect(
+    (await page.evaluate(() => document.activeElement.textContent)).includes("Python 3.12"),
+    "focus isn't on the next chip",
+  );
   await page.keyboard.press("Enter");
   expect((await page.locator("#python").inputValue()) === "", "Python is still set");
   await page.keyboard.press("Enter");
@@ -201,7 +232,10 @@ await behaviour("an option's count is what choosing it shows", async () => {
   const { page, close: done } = await open("?q=tracking&updatedSince=year");
   await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
   for (const option of ["input[value=reader]", "input[name=conda]"]) {
-    const n = await page.locator("label", { has: page.locator(option) }).locator(".n").textContent();
+    const n = await page
+      .locator("label", { has: page.locator(option) })
+      .locator(".n")
+      .textContent();
     await page.locator(option).check();
     const shown = await page.locator("#plugins > li:not([hidden])").count();
     expect(String(shown) === n, `${option} says ${n}, shows ${shown}`);
@@ -211,9 +245,13 @@ await behaviour("an option's count is what choosing it shows", async () => {
 
 await behaviour("updated: a period, then a date", async () => {
   const { page, close: done } = await open("");
-  const oldest = () => page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.updated).sort()[0]);
+  const oldest = () =>
+    page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.updated).sort()[0]);
   await page.locator("#period").selectOption("year");
-  expect((await oldest()) >= new Date(Date.now() - 366 * 86_400_000).toISOString().slice(0, 10), `${await oldest()} in the past year`);
+  expect(
+    (await oldest()) >= new Date(Date.now() - 366 * 86_400_000).toISOString().slice(0, 10),
+    `${await oldest()} in the past year`,
+  );
   expect(new URL(page.url()).searchParams.get("updatedSince") === "year", "period not in the address");
   await page.locator("#period").selectOption("date");
   await page.locator("#updatedSince").fill("2024-01-01");
@@ -244,19 +282,26 @@ await behaviour("a row's thumbnail is right of its name, its details always unde
 await behaviour("with scripting off, the list without the controls", async () => {
   const { page, close: done } = await open("", { scripting: false });
   expect(await page.locator("#plugins > li").first().isVisible(), "no plugins");
-  for (const control of ["#q", "#filters", "#sort"]) expect(await page.locator(control).isHidden(), `${control} is shown`);
+  for (const control of ["#q", "#filters", "#sort"])
+    expect(await page.locator(control).isHidden(), `${control} is shown`);
   await done();
 });
 
 await behaviour("header search: arrow keys open a plugin, Enter the full results", async () => {
   const { page, close: done } = await open(plugins[0].path);
-  const loaded = () => page.evaluate(() => performance.getEntriesByType("resource").some((r) => /\/pagefind\/|search-plugins/.test(r.name)));
+  const loaded = () =>
+    page.evaluate(() =>
+      performance.getEntriesByType("resource").some((r) => /\/pagefind\/|search-plugins/.test(r.name)),
+    );
   expect(!(await loaded()), "the search loaded before anyone used it");
   await headerSearch(page, "segmentation");
   const suggested = await page.locator(".suggestions a.plugin").evaluateAll((links) => links.map((a) => a.href));
   const all = await page.locator(".suggestions a.all").textContent();
   await page.keyboard.press("ArrowDown");
-  expect((await page.locator('.suggestions [aria-selected="true"]').getAttribute("href")) === new URL(suggested[0]).pathname, "arrow down doesn't pick the first");
+  expect(
+    (await page.locator('.suggestions [aria-selected="true"]').getAttribute("href")) === new URL(suggested[0]).pathname,
+    "arrow down doesn't pick the first",
+  );
   await page.keyboard.press("Enter");
   await page.waitForURL(suggested[0], { timeout: 5_000 });
 
@@ -266,7 +311,10 @@ await behaviour("header search: arrow keys open a plugin, Enter the full results
   expect(new URL(page.url()).searchParams.get("q") === "segmentation", "search not in the address");
   const shown = await page.locator("#plugins > li:not([hidden]) h3 a").evaluateAll((links) => links.map((a) => a.href));
   expect(all.includes(String(shown.length)), `"${all}" but ${shown.length} shown`);
-  expect(suggested.every((address, i) => shown[i] === address), "suggestions and results are in different orders");
+  expect(
+    suggested.every((address, i) => shown[i] === address),
+    "suggestions and results are in different orders",
+  );
   expect((await page.locator(".header-search").count()) === 0, "the home page has two search boxes");
   await done();
 });
@@ -288,7 +336,10 @@ await behaviour("header search: Escape, no match, a suggestion clicked", async (
 
 await behaviour('"/" focuses the search box on both pages; Ctrl+/ and typing elsewhere don\'t', async () => {
   const plugin = pluginPages()[0].path;
-  for (const [p, box] of [["", "#q"], [plugin, "#header-q"]]) {
+  for (const [p, box] of [
+    ["", "#q"],
+    [plugin, "#header-q"],
+  ]) {
     const { page, close: done } = await open(p);
     const focused = () => page.evaluate(() => document.activeElement?.id ?? "");
     await page.keyboard.press("Control+/");

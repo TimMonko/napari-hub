@@ -5,5 +5,7 @@ import { getCollection } from "astro:content";
 
 export const GET: APIRoute = async () => {
   const plugins = await getCollection("plugins");
-  return new Response(JSON.stringify(Object.fromEntries(plugins.map(({ data }) => [data.name, [data.display_name, data.summary]]))));
+  return new Response(
+    JSON.stringify(Object.fromEntries(plugins.map(({ data }) => [data.name, [data.display_name, data.summary]]))),
+  );
 };

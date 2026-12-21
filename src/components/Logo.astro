@@ -12,7 +12,10 @@ const { size = "2rem" } = Astro.props;
 // screen readers.
 const inline = svg.replace(/^<\?xml[^>]*>\s*/, "").replace("<svg ", '<svg aria-hidden="true" focusable="false" ');
 ---
-<span class="logo" style={`--size: ${size}`}><Fragment set:html={inline} /></span>
+
+<span class="logo" style={`--size: ${size}`}>
+  <Fragment set:html={inline} />
+</span>
 
 <style>
   .logo {

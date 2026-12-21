@@ -35,7 +35,10 @@ function resultIds(files: { path: string; content: Uint8Array }[], base: string)
   for (const file of files) {
     const id = file.path.match(/(?:^|\/)fragment\/(.+)\.pf_fragment$/)?.[1];
     if (!id) continue;
-    const text = zlib.gunzipSync(file.content).toString("utf-8").replace(/^pagefind_dcd/, "");
+    const text = zlib
+      .gunzipSync(file.content)
+      .toString("utf-8")
+      .replace(/^pagefind_dcd/, "");
     const url: string = JSON.parse(text).url;
     ids[id] = decodeURIComponent(url.slice(`${base}plugins/`.length));
   }
@@ -59,7 +62,11 @@ export default function pagefindIntegration(): AstroIntegration {
           const file = path.join(outDir, url.pathname.slice(base.length));
           try {
             const body = await fs.readFile(file);
-            const type = file.endsWith(".js") ? "text/javascript" : file.endsWith(".css") ? "text/css" : "application/octet-stream";
+            const type = file.endsWith(".js")
+              ? "text/javascript"
+              : file.endsWith(".css")
+                ? "text/css"
+                : "application/octet-stream";
             res.setHeader("Content-Type", type);
             res.end(body);
           } catch {
@@ -93,7 +100,10 @@ export default function pagefindIntegration(): AstroIntegration {
           const { index, errors } = await pagefind.createIndex({});
           if (!index) throw new Error(`Pagefind: ${errors.join("; ")}`);
           for (const { name, html } of records) {
-            const result = await index.addHTMLFile({ url: `${base}plugins/${encodeURIComponent(name)}`, content: html });
+            const result = await index.addHTMLFile({
+              url: `${base}plugins/${encodeURIComponent(name)}`,
+              content: html,
+            });
             if (result.errors.length) problems.push(`${name}: ${result.errors.join("; ")}`);
             else indexed++;
           }

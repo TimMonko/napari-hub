@@ -31,7 +31,8 @@ const plugin = (overrides: Partial<Plugin> = {}): Plugin => ({
   ...overrides,
 });
 
-const shown = (p: Plugin) => Object.fromEntries(factsFor(p).map(({ fact, values }) => [fact.label, values.length ? values : fact.fallback]));
+const shown = (p: Plugin) =>
+  Object.fromEntries(factsFor(p).map(({ fact, values }) => [fact.label, values.length ? values : fact.fallback]));
 
 describe("factsFor", () => {
   test("a fact with a fallback shows it when empty", () => {
@@ -49,6 +50,9 @@ describe("factsFor", () => {
     expect(io).toMatchObject({ Reads: [".tif"], Writes: [".zarr"] });
   });
   test("a reader of any path reads, but declares no extension", () => {
-    expect(shown(plugin({ plugin_types: ["reader"], reads: ["*"] }))).toHaveProperty("Reads", "No file extension declared");
+    expect(shown(plugin({ plugin_types: ["reader"], reads: ["*"] }))).toHaveProperty(
+      "Reads",
+      "No file extension declared",
+    );
   });
 });

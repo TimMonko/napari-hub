@@ -9,7 +9,14 @@ import { z } from "astro/zod";
 import { pluginSchema } from "../src/content.config";
 import { DEFAULT_API_URL } from "../src/loaders/plugin-api";
 
-type JsonSchema = { type?: string | string[]; anyOf?: JsonSchema[]; $ref?: string; enum?: unknown[]; items?: JsonSchema; properties?: Record<string, JsonSchema> };
+type JsonSchema = {
+  type?: string | string[];
+  anyOf?: JsonSchema[];
+  $ref?: string;
+  enum?: unknown[];
+  items?: JsonSchema;
+  properties?: Record<string, JsonSchema>;
+};
 
 async function apiSchema(): Promise<JsonSchema> {
   const dir = process.env.PLUGIN_API_RECORDS;
@@ -34,7 +41,10 @@ test("every field the site uses accepts what plugin-api sends", async () => {
     expect(theirs, `plugin-api has no field "${field}"`).toHaveProperty(field);
     const sent = types(theirs[field]);
     const accepted = types(schema);
-    expect([...sent].filter((t) => !accepted.has(t)), `"${field}": plugin-api sends types the site rejects`).toEqual([]);
+    expect(
+      [...sent].filter((t) => !accepted.has(t)),
+      `"${field}": plugin-api sends types the site rejects`,
+    ).toEqual([]);
     const theirItems = theirs[field].items?.enum;
     if (theirItems) expect(schema.items?.enum, `"${field}": item values`).toEqual(expect.arrayContaining(theirItems));
   }

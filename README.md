@@ -129,7 +129,7 @@ scripts/
   check-pages.mjs            axe and behaviours in Chromium (pixi run check-pages)
   serve.mjs                  serves dist/ as GitHub Pages does, for the checks
   thumbnails.py              README thumbnails for the rows (pixi run thumbnails)
-tests/                       vitest: facts, filters, formats, and the schema against plugin-api's
+tests/                       vitest: facts, filters, formats, the records loader, and the schema against plugin-api's
 ```
 
 Everything git ignores is listed, with the command that makes it, in the

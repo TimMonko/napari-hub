@@ -25,11 +25,13 @@ interface Options {
   concurrency?: number;
   /** How long one request may take, in ms, before it's tried again. */
   timeout?: number;
+  /** The wait before the first retry, in ms; the second waits twice as long. */
+  retryDelay?: number;
 }
 
 type Card = { name: string } & Record<string, unknown>;
 
-export function pluginApiLoader({ url, dir, concurrency = 16, timeout = 30_000 }: Options): Loader {
+export function pluginApiLoader({ url, dir, concurrency = 16, timeout = 30_000, retryDelay = 1000 }: Options): Loader {
   // A network error, a request that hangs or a 5xx is tried again (three
   // tries, 1 s then 2 s apart), so one hiccup among 700 requests doesn't
   // fail the build, and a stuck connection can't stall it.
@@ -49,7 +51,7 @@ export function pluginApiLoader({ url, dir, concurrency = 16, timeout = 30_000 }
       if (response && (response.status < 500 || attempt === 3)) {
         throw new Error(`${response.status} ${response.statusText} for ${address}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      await new Promise((resolve) => setTimeout(resolve, retryDelay * attempt));
     }
   };
 

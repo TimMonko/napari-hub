@@ -259,7 +259,8 @@ usage reporting is off in every pixi task (`ASTRO_TELEMETRY_DISABLED` in
 (Node, Python, Pillow, the tools and the brand packages): `pixi update`
 moves all of them, `pixi update <name>` one, and
 `.github/workflows/update-pixi.yml` opens a pull request doing it on the
-1st of each month, with a table of the changes, and runs Checks on it.
+1st of each month, with a table of the changes; approve its Checks run on
+the pull request (GitHub holds runs of pull requests a workflow opened).
 
 ## License
 

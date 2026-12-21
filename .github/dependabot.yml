@@ -1,0 +1,21 @@
+# Weekly pull requests for the npm packages (package.json and its lockfile)
+# and the actions the workflows pin by commit. One grouped pull request each
+# for minor and patch updates; a major update comes on its own. pixi's
+# packages (Node, Python, Pillow, the brand packages) aren't covered:
+# `pixi update`, see README.md, "Versions".
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        update-types: [minor, patch]

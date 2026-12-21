@@ -52,7 +52,9 @@
       try {
         if (mode === "auto") localStorage.removeItem("theme");
         else localStorage.setItem("theme", mode);
-      } catch {}
+      } catch {
+        // Storage blocked: the choice lasts until the page is left.
+      }
       show();
     });
     show();

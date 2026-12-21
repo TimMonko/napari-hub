@@ -8,10 +8,10 @@ import type { Plugin } from "../content.config";
 import { TYPE_LABELS } from "./facts";
 import { readFormats, writtenFormats } from "./formats";
 
-export const SORTS = ["best", "updated", "released", "name"] as const;
+const SORTS = ["best", "updated", "released", "name"] as const;
 export type Sort = (typeof SORTS)[number];
-export const FORMAT_MODES = ["any", "reads", "writes"] as const;
-export type FormatMode = (typeof FORMAT_MODES)[number];
+const FORMAT_MODES = ["any", "reads", "writes"] as const;
+type FormatMode = (typeof FORMAT_MODES)[number];
 
 /** The quick choices for "updated": their days and labels. */
 export const PERIODS = {

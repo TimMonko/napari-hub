@@ -29,8 +29,9 @@ installs Astro and Pagefind.
 | `pixi run links` | Check the last build's internal links and sitemap |
 | `pixi run check-pages` | axe and a few behaviours, on the last build, in Chromium |
 | `pixi run browsers` | Download that Chromium (once) |
-| `pixi run format` | Fix and format the code: ruff for Python, prettier for the rest |
-| `pixi run lint` | Every hook in `prek.toml` on every file: file checks, ruff, pyrefly, prettier |
+| `pixi run lighthouse` | Lighthouse budgets on the last build's home and 404 pages, in your Chrome |
+| `pixi run format` | Fix and format the code: ruff for Python, eslint and prettier for the rest |
+| `pixi run lint` | Every hook in `prek.toml` on every file: file checks, ruff, pyrefly, eslint, knip, prettier |
 | `pixi run hooks` | Run those hooks on each commit (once per clone) |
 
 `pixi run dev` serves the search index from the last build, so run
@@ -39,17 +40,20 @@ installs Astro and Pagefind.
 ## Checks
 
 CI (`.github/workflows/checks.yml`, on pull requests and pushes to
-`main`) runs `lint`, `check`, `test`, `build`, `links` and `check-pages`;
-run them in that order to check locally.
+`main`) runs `lint`, `check`, `test`, `build`, `links`, `check-pages` and
+`lighthouse`; run them in that order to check locally.
 
 - `lint` runs the hooks in `prek.toml` on every file with
   [prek](https://prek.j178.dev) (a faster pre-commit): prek's built-in
   file checks (whitespace, line endings, JSON/TOML/YAML, merge markers,
   keys), then ruff (lint and format) and pyrefly (types) on the Python in
-  `scripts/`, and prettier (with its Astro plugin) on everything else but
-  Markdown, which is written by hand. Each tool runs through pixi,
-  so the version is the one in `pixi.lock` or `package-lock.json`; settings
-  are in `ruff.toml`, `pyrefly.toml` and `.prettierrc.json`. Text files are
+  `scripts/`; eslint (the recommended rules of ESLint, typescript-eslint
+  and eslint-plugin-astro) on the TypeScript, scripts and `.astro` files;
+  knip, for files, exports and npm packages nothing uses; and last
+  prettier (with its Astro plugin) on everything else but Markdown, which
+  is written by hand. Each tool runs through pixi, so the version is the
+  one in `pixi.lock` or `package-lock.json`; settings are in `ruff.toml`,
+  `pyrefly.toml`, `eslint.config.mjs`, `knip.json` and `.prettierrc.json`. Text files are
   LF everywhere (`.gitattributes`, `.editorconfig`).
 
 - `scripts/check-links.mjs`: every link and asset the site's own markup
@@ -66,7 +70,14 @@ run them in that order to check locally.
   requests to other sites are blocked, so the checks don't depend on them.
   Code colours inside READMEs come from napari-sphinx-theme's
   `pygments.css`; their dark-mode comment contrast is fixed upstream in
-  napari-sphinx-theme#250.
+  napari-sphinx-theme#250. The axe scans run four at a time, each in its
+  own browser context.
+- `lighthouserc.json`: Lighthouse (desktop, median of three runs) on the
+  home and 404 pages: performance at least 95, accessibility and best
+  practices 100, SEO 100 on the home page (the 404 is `noindex`), at most
+  250 kB transferred and a layout shift under 0.1. Plugin pages are left
+  out: their scores are mostly their README's images. `@lhci/cli` uses
+  the Chrome it finds (the runner's in CI); reports go to `.lighthouseci/`.
 
 Both take `HUB_BASE` like the build, so a build under `/napari-hub/` is
 checked under that path.
@@ -116,7 +127,7 @@ src/
     header-search.ts         the header search's suggestions and keys
     pagefind.ts              loads Pagefind; both searches use it
     slash.ts                 the "/" key that focuses a search box
-  styles/global.css          the one global stylesheet: tokens, reset, base type
+  styles/global.css          the one global stylesheet: napari tokens, page measures, reset, base type
   brand/                     made by scripts/brand.py; git-ignored
   generated/                 made by scripts/thumbnails.py (which thumbnails exist); git-ignored
 public/thumbnails/           made by scripts/thumbnails.py; git-ignored
@@ -224,7 +235,8 @@ and makes them all again each month.
 
 ## Versions
 
-Astro 7.5.2 (latest on 2026-12-21), TypeScript 6 (`@astrojs/check`
+Astro 7.5.2 (latest on 2026-12-21; `pixi run npx @astrojs/upgrade` moves
+Astro and its integrations together), TypeScript 6 (`@astrojs/check`
 supports up to 6, so not 7 yet), Node 26 from pixi. `package.json` has an
 `overrides` entry for svgo's `css-select` and `css-what`: Astro 7.5.2
 pulls in svgo 4.1.0, whose `css-what` 7 has advisories; drop the entry once
@@ -234,7 +246,9 @@ Two lockfiles pin everything. `package-lock.json` (npm): `pixi run install`
 runs `npm ci`, which installs exactly it and never changes it; to add or
 update a package, `pixi run npm install <package>@<version>` and commit both
 files. Dependabot (`.github/dependabot.yml`) opens a weekly pull request for
-npm packages and the actions the workflows pin by commit. `pixi.lock`
+npm packages and the actions the workflows pin by commit. Astro's anonymous
+usage reporting is off in every pixi task (`ASTRO_TELEMETRY_DISABLED` in
+`pixi.toml`). `pixi.lock`
 (Node, Python, Pillow and the brand packages): `pixi update` moves all of
 them, `pixi update <name>` one.
 

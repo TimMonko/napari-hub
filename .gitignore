@@ -10,6 +10,9 @@ __pycache__/
 /dist/
 /.astro/
 
+# pixi run lighthouse
+/.lighthouseci/
+
 # pixi run brand (napari's brand files, from the installed packages)
 /src/brand/
 

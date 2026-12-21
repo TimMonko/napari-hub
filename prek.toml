@@ -3,7 +3,7 @@
 # every file, as CI does.
 #
 # The file checks are built into prek, so nothing is downloaded. ruff,
-# pyrefly and prettier run through pixi, so each has one version: the one in
+# pyrefly, eslint, knip and prettier run through pixi, so each has one version: the one in
 # pixi.lock or package-lock.json.
 #:schema https://www.schemastore.org/prek.json
 
@@ -72,6 +72,23 @@ language = "system"
 types = ["python"]
 pass_filenames = false
 
+[[repos.hooks]]
+id = "eslint"
+name = "eslint"
+entry = "pixi run --frozen npx --no-install eslint --fix"
+language = "system"
+files = '\.(astro|ts|mjs|js)$'
+
+# Unused files, exports and npm packages; it reads the whole project.
+[[repos.hooks]]
+id = "knip"
+name = "knip"
+entry = "pixi run --frozen npx --no-install knip"
+language = "system"
+files = '\.(astro|ts|mjs|js|json)$'
+pass_filenames = false
+
+# Last, so it formats what the fixers above wrote.
 [[repos.hooks]]
 id = "prettier"
 name = "prettier"

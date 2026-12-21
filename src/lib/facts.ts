@@ -32,7 +32,7 @@ const one = (value: string | null | undefined): string[] => (value ? [value] : [
 /** Requirements that come with every install; those under an extra are listed with it. */
 const baseRequirements = (p: Plugin) => p.requirements.filter((r) => !/\bextra\s*==/.test(r));
 
-export const FACTS: Fact[] = [
+const FACTS: Fact[] = [
   { label: "PyPI version", values: (p) => [p.version], fallback: "Unknown" },
   {
     label: "Last updated",

@@ -27,6 +27,10 @@ napari-sphinx-theme = { git = "https://github.com/napari/napari-sphinx-theme", b
 # from napari-resources' logos/clean-auto branch until it's released.
 napari-resources = { git = "https://github.com/napari/napari-resources", branch = "logos/clean-auto" }
 
+[activation.env]
+# Astro sends anonymous usage data from every build unless this is set.
+ASTRO_TELEMETRY_DISABLED = "1"
+
 [tasks]
 # npm ci installs exactly package-lock.json and never rewrites it; it runs
 # again when either file changes. To add or update a package: `pixi run npm
@@ -42,8 +46,9 @@ _thumbnails-if-missing = { cmd = "python scripts/thumbnails.py --if-missing", de
 links = { cmd = "node scripts/check-links.mjs", description = "Check the last build's internal links and sitemap" }
 browsers = { cmd = "npx playwright install chromium", depends-on = ["install"], description = "Download the Chromium that check-pages uses (once)" }
 check-pages = { cmd = "node scripts/check-pages.mjs", depends-on = ["install"], description = "axe and smoke checks of the last build in Chromium" }
+lighthouse = { cmd = "npm run lighthouse", depends-on = ["install"], description = "Lighthouse budgets (lighthouserc.json) on the last build's home and 404 pages, in Chrome" }
 preview = { cmd = "npm run preview", depends-on = ["_thumbnails-if-missing", "build"], description = "Build, then serve dist/ on http://localhost:8205" }
 serve = { cmd = "npm run preview", description = "Serve the last build on http://localhost:8205" }
-format = { cmd = "ruff check --fix . && ruff format . && npx prettier --write .", depends-on = ["install"], description = "Fix and format the code: ruff for Python, prettier for the rest" }
-lint = { cmd = "prek run --all-files", depends-on = ["install"], description = "Every hook in prek.toml on every file (file checks, ruff, pyrefly, prettier), as CI runs it" }
+format = { cmd = "ruff check --fix . && ruff format . && npx eslint --fix . && npx prettier --write .", depends-on = ["install"], description = "Fix and format the code: ruff for Python, eslint and prettier for the rest" }
+lint = { cmd = "prek run --all-files", depends-on = ["install"], description = "Every hook in prek.toml on every file (file checks, ruff, pyrefly, eslint, knip, prettier), as CI runs it" }
 hooks = { cmd = "prek install --scope repo", depends-on = ["install"], description = "Run the prek hooks on each commit, in this clone and its worktrees (once per clone)" }

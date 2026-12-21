@@ -15,7 +15,9 @@ scoped `<style>`; `src/styles/global.css` is the only global stylesheet.
   is `npm ci`, which only installs what the lockfile has.
 - Run `pixi run format` after editing, and before calling a change done,
   the checks in README.md, "Checks", in that order (`lint`, `check`,
-  `test`, `build`, `links`, `check-pages`).
+  `test`, `build`, `links`, `check-pages`, `lighthouse`).
+- A colour or an icon comes from napari-sphinx-theme's `brand/`; one the hub
+  needs and napari lacks is added there first (README.md, "Common changes").
 
 ## Development
 

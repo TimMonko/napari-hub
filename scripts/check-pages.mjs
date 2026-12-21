@@ -76,19 +76,25 @@ async function open(p, { theme, width = 1280, height = 900, scripting = true } =
   return { page, errors, status: response?.status(), close: () => context.close() };
 }
 
+/** axe and script errors on one page: the problems found, empty if none. */
 async function scan(name, p, options = {}) {
   const { page, errors, close: done } = await open(p, options);
-  if (options.before) await options.before(page);
-  const builder = new AxeBuilder({ page }).withTags(TAGS).exclude(".readme");
-  const { violations } = await builder.analyze();
-  for (const v of violations) {
-    fail(
-      `${name}: axe ${v.id} (${v.impact}) on ${v.nodes.length} element(s): ${v.help}\n         ${v.nodes[0].target.join(" ")}`,
-    );
+  try {
+    if (options.before) await options.before(page);
+    const builder = new AxeBuilder({ page }).withTags(TAGS).exclude(".readme");
+    const { violations } = await builder.analyze();
+    return [
+      ...violations.map(
+        (v) =>
+          `${name}: axe ${v.id} (${v.impact}) on ${v.nodes.length} element(s): ${v.help}\n         ${v.nodes[0].target.join(" ")}`,
+      ),
+      ...errors.map((error) => `${name}: ${error}`),
+    ];
+  } catch (error) {
+    return [`${name}: ${error.message.split("\n")[0]}`];
+  } finally {
+    await done();
   }
-  for (const error of errors) fail(`${name}: ${error}`);
-  if (!violations.length && !errors.length) console.log(`  ok  ${name}`);
-  await done();
 }
 
 /** Type in the header's search and wait for its suggestions. */
@@ -100,27 +106,45 @@ async function headerSearch(page, text) {
 
 console.log("axe and script errors:");
 const plugins = pluginPages();
+const scans = [];
+const queue = (name, p, options) => scans.push({ name, run: () => scan(name, p, options) });
 for (const theme of ["light", "dark"]) {
-  await scan(`home (${theme})`, "", { theme });
-  await scan(`home, filters in use (${theme})`, "?pluginType=reader&python=3.12&updatedSince=year&conda=yes", {
+  queue(`home (${theme})`, "", { theme });
+  queue(`home, filters in use (${theme})`, "?pluginType=reader&python=3.12&updatedSince=year&conda=yes", {
     theme,
   });
-  await scan(`home, phone (${theme})`, "", { theme, width: 390 });
-  await scan(`home, phone, filters open (${theme})`, "", {
+  queue(`home, phone (${theme})`, "", { theme, width: 390 });
+  queue(`home, phone, filters open (${theme})`, "", {
     theme,
     width: 390,
     before: (page) => page.locator(".filters-button").click(),
   });
-  for (const plugin of plugins) await scan(`${plugin.path}, ${plugin.why} (${theme})`, plugin.path, { theme });
+  for (const plugin of plugins) queue(`${plugin.path}, ${plugin.why} (${theme})`, plugin.path, { theme });
   for (const width of [1280, 390]) {
-    await scan(`header search open, ${width}px (${theme})`, plugins[0].path, {
+    queue(`header search open, ${width}px (${theme})`, plugins[0].path, {
       theme,
       width,
       before: (page) => headerSearch(page, "segment"),
     });
   }
-  await scan(`404 (${theme})`, "plugins/no-such-plugin", { theme });
+  queue(`404 (${theme})`, "plugins/no-such-plugin", { theme });
 }
+// Each scan has its own browser context, so a few run at once; their
+// results print in the order above.
+const found = new Array(scans.length);
+let next = 0;
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    while (next < scans.length) {
+      const i = next++;
+      found[i] = await scans[i].run();
+    }
+  }),
+);
+scans.forEach(({ name }, i) => {
+  if (found[i].length) found[i].forEach(fail);
+  else console.log(`  ok  ${name}`);
+});
 
 console.log("behaviour:");
 async function behaviour(name, check) {

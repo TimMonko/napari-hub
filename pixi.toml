@@ -24,7 +24,10 @@ napari-sphinx-theme = { git = "https://github.com/napari/napari-sphinx-theme", b
 napari-resources = { git = "https://github.com/napari/napari-resources", branch = "logos/clean-auto" }
 
 [tasks]
-install = { cmd = "npm install", inputs = ["package.json"], outputs = ["node_modules/.package-lock.json"], description = "Install Astro and the other npm packages" }
+# npm ci installs exactly package-lock.json and never rewrites it; it runs
+# again when either file changes. To add or update a package: `pixi run npm
+# install <package>`, and commit both files.
+install = { cmd = "npm ci", inputs = ["package.json", "package-lock.json"], outputs = ["node_modules/.package-lock.json"], description = "Install Astro and the other npm packages, as package-lock.json has them" }
 brand = { cmd = "python scripts/brand.py", description = "Copy napari's brand files and logos from the installed packages into src/brand/" }
 dev = { cmd = "npm run dev", depends-on = ["install", "brand", "_thumbnails-if-missing"], description = "Serve the site with live reload" }
 build = { cmd = "npm run build", depends-on = ["install", "brand"], description = "Build dist/" }

@@ -18,7 +18,7 @@ const image = thumbnail(plugin.name);
 <li class="card" {...cardAttributes(plugin)}>
   <div>
     <h3><a href={href(`plugins/${plugin.name}`)}>{plugin.display_name}</a></h3>
-    <p class="summary">{plugin.summary}</p>
+    {plugin.summary && <p class="summary">{plugin.summary}</p>}
   </div>
   <div class="details">
     <p class="meta">

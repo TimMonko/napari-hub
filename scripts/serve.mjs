@@ -23,7 +23,7 @@ export function resolve(dist, base, pathname) {
   if (!pathname.startsWith(base) && `${pathname}/` !== base) return null;
   const root = path.resolve(dist);
   const file = path.join(root, decodeURIComponent(pathname.slice(base.length)));
-  if (!file.startsWith(root)) return null;
+  if (file !== root && !file.startsWith(root + path.sep)) return null; // outside dist/
   for (const candidate of [file, `${file}.html`, path.join(file, "index.html")]) {
     if (fs.statSync(candidate, { throwIfNoEntry: false })?.isFile()) return candidate;
   }

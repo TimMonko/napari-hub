@@ -32,6 +32,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPException
 from pathlib import Path
+from typing import cast
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
@@ -76,11 +77,20 @@ def candidates(readme_html: str) -> list[str]:
     return [src for src in addresses if not NOT_A_PICTURE.search(src)]
 
 
-def record(file: str) -> dict | list:
+def read(file: str):
+    """A file of plugin-api's v1 records, from PLUGIN_API_RECORDS or the API."""
     if RECORDS:
         return json.loads((Path(RECORDS) / file).read_bytes())
     with urlopen(Request(f"{API}/v1/{file}", headers=HEADERS), timeout=30) as r:
         return json.load(r)
+
+
+def plugin_names() -> list[str]:
+    return sorted(card["name"] for card in read("plugins.json"))
+
+
+def readme_html(name: str) -> str:
+    return read(f"plugins/{name}.json")["readme_html"]
 
 
 def download(src: str) -> bytes | None:
@@ -114,6 +124,13 @@ def is_empty(middle: Image.Image) -> bool:
     return sum(histogram[95:]) < 0.005 * sum(histogram)
 
 
+def lowest_alpha(image: Image.Image) -> int:
+    """The most transparent pixel's opacity: 255 if none is see-through."""
+    alpha = image.convert("RGBA").getchannel("A")
+    lowest, _ = cast("tuple[int, int]", alpha.getextrema())  # one band: (low, high)
+    return lowest
+
+
 def thumbnail(data: bytes) -> Image.Image | None:
     """The thumbnail, or None if the image isn't a usable picture."""
     image = Image.open(io.BytesIO(data))
@@ -123,12 +140,16 @@ def thumbnail(data: bytes) -> Image.Image | None:
     last = getattr(image, "n_frames", 1) - 1
     for frame in dict.fromkeys(int(last * part) for part in (0.5, 0.75, 0.95, 0.25)):
         image.seek(frame)
-        if image.has_transparency_data:
-            if image.convert("RGBA").getchannel("A").getextrema()[0] < 255:
-                return None
+        if image.has_transparency_data and lowest_alpha(image) < 255:
+            return None
         picture = image.convert("RGB")
-        middle = (0.3 * width, 0.25 * height, 0.65 * width, 0.75 * height)
-        if is_empty(picture.crop([round(edge) for edge in middle])):
+        middle = (
+            round(0.3 * width),
+            round(0.25 * height),
+            round(0.65 * width),
+            round(0.75 * height),
+        )
+        if is_empty(picture.crop(middle)):
             continue
         picture.thumbnail((WIDTH, height), Image.Resampling.LANCZOS)
         return picture
@@ -155,7 +176,7 @@ def main() -> None:
 
     def make(name: str) -> dict | None:
         """The plugin's entry in the manifest, its picture written."""
-        found = candidates(record(f"plugins/{name}.json")["readme_html"])[:TRIES]
+        found = candidates(readme_html(name))[:TRIES]
         file = OUT / f"{name}.webp"
         if name in before and before[name]["src"] in found and file.exists():
             return before[name]
@@ -180,15 +201,17 @@ def main() -> None:
             return {"src": src, "width": picture.width, "height": picture.height}
         return None
 
-    names = sorted(card["name"] for card in record("plugins.json"))
+    names = plugin_names()
     with ThreadPoolExecutor(8) as pool:
-        made = {name: entry for name, entry in zip(names, pool.map(make, names)) if entry}
+        entries = zip(names, pool.map(make, names), strict=True)
+        made = {name: entry for name, entry in entries if entry}
     save(MANIFEST, made)
     save(REJECTED, sorted(rejected))
     reused = sum(before.get(name) is entry for name, entry in made.items())
+    seconds = time.perf_counter() - start
     print(
         f"{len(made)} of {len(names)} plugins have a thumbnail ({reused} reused), "
-        f"{len(unanswered)} images without an answer, {time.perf_counter() - start:.0f} s"
+        f"{len(unanswered)} images without an answer, {seconds:.0f} s"
     )
 
 

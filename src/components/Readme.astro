@@ -57,6 +57,33 @@ const html = Astro.props.html
     padding: 0.3rem 0.6rem;
     border: 1px solid var(--napari-color-border);
   }
+  /* A quote, as on GitHub: a rule down its left side. */
+  .readme :global(blockquote) {
+    margin: 1rem 0;
+    padding: 0 1rem;
+    border-left: 0.25rem solid var(--napari-color-border);
+    color: var(--napari-color-text-muted);
+  }
+  /* GitHub's alerts ("> [!NOTE]", plugin-api renders them as GitHub does)
+     drawn as napari.org draws its admonitions: every kind in the navbar
+     colour, its name in a bar across the top. */
+  .readme :global(.markdown-alert) {
+    margin: 1rem 0;
+    border: 1px solid var(--napari-navbar);
+  }
+  .readme :global(.markdown-alert > *) {
+    margin: 0.6rem 0.9rem;
+  }
+  .readme :global(.markdown-alert > .markdown-alert-title) {
+    margin: 0;
+    padding: 0.3rem 0.9rem;
+    background: var(--napari-navbar);
+    color: var(--napari-navbar-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
   .missing {
     color: var(--napari-color-text-muted);
   }

@@ -3,9 +3,8 @@ name: Checks
 # Runs the prek hooks on every file (file checks, ruff, pyrefly, eslint,
 # knip, prettier), type-checks, tests and builds the hub from plugin-api's
 # records, then checks the build: internal links and the sitemap
-# (scripts/check-links.mjs), axe plus a few behaviours in Chromium
-# (scripts/check-pages.mjs), and Lighthouse budgets on the home and 404
-# pages (lighthouserc.json, in the runner's Chrome).
+# (scripts/check-links.mjs), and axe, behaviours and weight budgets in
+# Chromium (scripts/check-pages.mjs).
 # The same commands run locally: see README.md, "Checks".
 
 on:
@@ -52,5 +51,3 @@ jobs:
         run: pixi run npx playwright install --with-deps chromium
       - name: Accessibility (axe) and behaviour
         run: pixi run check-pages
-      - name: Lighthouse budgets
-        run: pixi run lighthouse

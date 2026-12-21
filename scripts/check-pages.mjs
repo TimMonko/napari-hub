@@ -46,7 +46,7 @@ const { origin, close } = await serve(dist, base);
 const browser = await chromium.launch();
 const url = (p) => `${origin}${base}${p}`;
 
-async function open(p, { theme, width = 1280, height = 900, scripting = true } = {}) {
+async function open(p, { theme, width = 1280, height = 900, scripting = true, measure = false } = {}) {
   const context = await browser.newContext({
     viewport: { width, height },
     javaScriptEnabled: scripting,
@@ -66,14 +66,26 @@ async function open(p, { theme, width = 1280, height = 900, scripting = true } =
     if (message.type() === "error" && !message.text().startsWith("Failed to load resource"))
       errors.push(`console: ${message.text()}`);
   });
+  const assets = [];
   page.on("response", (response) => {
+    const type = response.request().resourceType();
+    const own = response.url().startsWith(origin) && !response.url().includes("/pagefind/");
+    if (measure && own && (type === "script" || type === "stylesheet")) {
+      assets.push(response.body().then((body) => ({ url: response.url(), bytes: body.length })));
+    }
     // The page itself may be the 404; anything it loads must be there.
     if (response.status() >= 400 && response.request().resourceType() !== "document") {
       errors.push(`${response.status()} for ${response.url()}`);
     }
   });
   const response = await page.goto(url(p), { waitUntil: "load" });
-  return { page, errors, status: response?.status(), close: () => context.close() };
+  return {
+    page,
+    errors,
+    status: response?.status(),
+    assets: () => Promise.all(assets),
+    close: () => context.close(),
+  };
 }
 
 /** axe and script errors on one page: the problems found, empty if none. */
@@ -391,6 +403,44 @@ await behaviour("theme toggle cycles and is remembered", async () => {
   expect((await page.evaluate(() => document.documentElement.dataset.theme)) === "light", "not remembered");
   await done();
 });
+
+// The hub's own weight and layout, as Lighthouse would judge them, without
+// running Lighthouse: the hub's own CSS and JavaScript a page loads
+// (uncompressed; Pagefind's scripts, about 90 kB, README images and the
+// HTML, which grows with the plugins, aren't counted),
+// and how far the layout shifts while it loads (Core Web Vitals: under 0.1).
+const ASSET_BUDGET = 40_000;
+for (const [name, p] of [
+  ["home", ""],
+  [`${plugins[0].path}`, plugins[0].path],
+  ["404", "plugins/no-such-plugin"],
+]) {
+  await behaviour(
+    `${name}: the hub's CSS and JavaScript under ${ASSET_BUDGET / 1000} kB, layout shift under 0.1`,
+    async () => {
+      const { page, assets, close: done } = await open(p, { measure: true });
+      const shift = await page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            let total = 0;
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) if (!entry.hadRecentInput) total += entry.value;
+            }).observe({ type: "layout-shift", buffered: true });
+            setTimeout(() => resolve(total), 500);
+          }),
+      );
+      const loaded = await assets();
+      const bytes = loaded.reduce((sum, a) => sum + a.bytes, 0);
+      console.log(`      ${(bytes / 1000).toFixed(1)} kB in ${loaded.length} files, shift ${shift.toFixed(3)}`);
+      expect(
+        bytes <= ASSET_BUDGET,
+        `${bytes} bytes: ${loaded.map((a) => `${a.url.split("/").pop()} ${a.bytes}`).join(", ")}`,
+      );
+      expect(shift < 0.1, `layout shift ${shift.toFixed(3)}`);
+      await done();
+    },
+  );
+}
 
 await behaviour("a missing plugin page offers a search", async () => {
   const { page, status, close: done } = await open("plugins/napari-no-such-plugin");

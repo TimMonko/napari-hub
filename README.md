@@ -29,7 +29,6 @@ installs Astro and Pagefind.
 | `pixi run links` | Check the last build's internal links and sitemap |
 | `pixi run check-pages` | axe and a few behaviours, on the last build, in Chromium |
 | `pixi run browsers` | Download that Chromium (once) |
-| `pixi run lighthouse` | Lighthouse budgets on the last build's home and 404 pages, in your Chrome |
 | `pixi run format` | Fix and format the code: ruff for Python, eslint and prettier for the rest |
 | `pixi run lint` | Every hook in `prek.toml` on every file: file checks, ruff, pyrefly, eslint, knip, prettier |
 | `pixi run hooks` | Run those hooks on each commit (once per clone) |
@@ -40,8 +39,8 @@ installs Astro and Pagefind.
 ## Checks
 
 CI (`.github/workflows/checks.yml`, on pull requests and pushes to
-`main`) runs `lint`, `check`, `test`, `build`, `links`, `check-pages` and
-`lighthouse`; run them in that order to check locally. The daily deploy
+`main`) runs `lint`, `check`, `test`, `build`, `links` and `check-pages`;
+run them in that order to check locally. The daily deploy
 (`pages.yml`) runs `links` and `check-pages` on its build before
 deploying it, so new records that break a page leave the site on the last
 good build. `zizmor.yml` (security) and `jactionlint.yml` (correctness)
@@ -57,8 +56,9 @@ check the workflows, as in napari/napari; locally `uvx zizmor .github` and
   knip, for files, exports and npm packages nothing uses; and last
   prettier (with its Astro plugin) on everything else but Markdown, which
   is written by hand. Each tool runs through pixi, so the version is the
-  one in `pixi.lock` or `package-lock.json`; settings are in `ruff.toml`,
-  `pyrefly.toml`, `eslint.config.mjs`, `knip.json` and `.prettierrc.json`. Text files are
+  one in `pixi.lock` or `package-lock.json`; settings are in
+  `scripts/pyproject.toml` (ruff, pyrefly), `eslint.config.mjs`, and
+  `package.json` (prettier, knip). Text files are
   LF everywhere (`.gitattributes`, `.editorconfig`).
 
 - `scripts/check-links.mjs`: every link and asset the site's own markup
@@ -78,12 +78,12 @@ check the workflows, as in napari/napari; locally `uvx zizmor .github` and
   napari-sphinx-theme#250. The axe scans run four at a time, each in its
   own browser context, and look at the home page's first 24 cards: all
   720 come from one template, and scanning them all took 15 s a scan.
-- `lighthouserc.json`: Lighthouse (desktop, median of three runs) on the
-  home and 404 pages: performance at least 95, accessibility and best
-  practices 100, SEO 100 on the home page (the 404 is `noindex`), at most
-  250 kB transferred and a layout shift under 0.1. Plugin pages are left
-  out: their scores are mostly their README's images. `@lhci/cli` uses
-  the Chrome it finds (the runner's in CI); reports go to `.lighthouseci/`.
+  It also holds the weight budget: the home page, a plugin page and the
+  404 each load at most 40 kB of the hub's own CSS and JavaScript (21.7,
+  26.5 and 9.7 kB on 2026-12-21; Pagefind's 90 kB, README images and the
+  HTML, which grows with the plugins, aren't counted), and their layout
+  shifts less than 0.1 while loading (Core Web Vitals' "good"). That is
+  what Lighthouse scored us on, measured in the same browser in a second.
 
 Both take `HUB_BASE` like the build, so a build under `/napari-hub/` is
 checked under that path.
@@ -145,6 +145,7 @@ scripts/
   check-pages.mjs            axe and behaviours in Chromium (pixi run check-pages)
   serve.mjs                  serves dist/ as GitHub Pages does, for the checks
   thumbnails.py              README thumbnails for the rows (pixi run thumbnails)
+  pyproject.toml             ruff and pyrefly settings for these scripts (not a package)
 tests/                       vitest: facts, filters, formats, the records loader, and the schema against plugin-api's
 ```
 

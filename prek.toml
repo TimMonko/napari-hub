@@ -67,7 +67,7 @@ types = ["python"]
 [[repos.hooks]]
 id = "pyrefly"
 name = "pyrefly"
-entry = "pixi run --frozen pyrefly check"
+entry = "pixi run --frozen pyrefly check -c scripts/pyproject.toml"
 language = "system"
 types = ["python"]
 pass_filenames = false

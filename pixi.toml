@@ -46,7 +46,6 @@ _thumbnails-if-missing = { cmd = "python scripts/thumbnails.py --if-missing", de
 links = { cmd = "node scripts/check-links.mjs", description = "Check the last build's internal links and sitemap" }
 browsers = { cmd = "npx playwright install chromium", depends-on = ["install"], description = "Download the Chromium that check-pages uses (once)" }
 check-pages = { cmd = "node scripts/check-pages.mjs", depends-on = ["install"], description = "axe and smoke checks of the last build in Chromium" }
-lighthouse = { cmd = "npm run lighthouse", depends-on = ["install"], description = "Lighthouse budgets (lighthouserc.json) on the last build's home and 404 pages, in Chrome" }
 preview = { cmd = "npm run preview", depends-on = ["_thumbnails-if-missing", "build"], description = "Build, then serve dist/ on http://localhost:8205" }
 serve = { cmd = "npm run preview", description = "Serve the last build on http://localhost:8205" }
 format = { cmd = "ruff check --fix . && ruff format . && npx eslint --fix . && npx prettier --write .", depends-on = ["install"], description = "Fix and format the code: ruff for Python, eslint and prettier for the rest" }

@@ -7,13 +7,14 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import { z } from "astro/zod";
 import { pluginSchema } from "../src/content.config";
+import { DEFAULT_API_URL } from "../src/loaders/plugin-api";
 
 type JsonSchema = { type?: string | string[]; anyOf?: JsonSchema[]; $ref?: string; enum?: unknown[]; items?: JsonSchema; properties?: Record<string, JsonSchema> };
 
 async function apiSchema(): Promise<JsonSchema> {
   const dir = process.env.PLUGIN_API_RECORDS;
   if (dir) return JSON.parse(await fs.readFile(path.join(dir, "schema.json"), "utf-8"));
-  const url = process.env.PLUGIN_API_URL ?? "https://plugin-api-preview.npe2api-worker.workers.dev/api";
+  const url = process.env.PLUGIN_API_URL || DEFAULT_API_URL;
   const response = await fetch(`${url}/v1/schema.json`);
   if (!response.ok) throw new Error(`${response.status} for ${response.url}`);
   return response.json();

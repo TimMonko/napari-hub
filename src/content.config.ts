@@ -5,9 +5,10 @@
 // tests/schema.test.ts checks it against plugin-api's own schema.json.
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
-import { pluginApiLoader } from "./loaders/plugin-api";
+import { DEFAULT_API_URL, pluginApiLoader } from "./loaders/plugin-api";
 
-const PLUGIN_API_URL = process.env.PLUGIN_API_URL ?? "https://plugin-api-preview.npe2api-worker.workers.dev/api";
+// `||`, not `??`: a workflow passes an unset repository variable as "".
+const PLUGIN_API_URL = process.env.PLUGIN_API_URL || DEFAULT_API_URL;
 
 const date = z.iso.date().nullable();
 
@@ -43,7 +44,7 @@ export type Plugin = z.infer<typeof pluginSchema>;
 
 export const collections = {
   plugins: defineCollection({
-    loader: pluginApiLoader({ url: PLUGIN_API_URL, dir: process.env.PLUGIN_API_RECORDS }),
+    loader: pluginApiLoader({ url: PLUGIN_API_URL, dir: process.env.PLUGIN_API_RECORDS || undefined }),
     schema: pluginSchema,
   }),
 };

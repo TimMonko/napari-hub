@@ -12,6 +12,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { Loader } from "astro/loaders";
 
+/** plugin-api's preview on Cloudflare, until the hub reads the real one.
+ * scripts/thumbnails.py has the same default. */
+export const DEFAULT_API_URL = "https://plugin-api-preview.npe2api-worker.workers.dev/api";
+
 interface Options {
   /** The API's base address, ending in /api. */
   url: string;
@@ -19,24 +23,29 @@ interface Options {
   dir?: string;
   /** How many records to fetch at once. */
   concurrency?: number;
+  /** How long one request may take, in ms, before it's tried again. */
+  timeout?: number;
 }
 
 type Card = { name: string } & Record<string, unknown>;
 
-export function pluginApiLoader({ url, dir, concurrency = 16 }: Options): Loader {
-  // A network error or a 5xx is tried again (three tries, 1 s then 2 s
-  // apart), so one hiccup among 700 requests doesn't fail the build.
+export function pluginApiLoader({ url, dir, concurrency = 16, timeout = 30_000 }: Options): Loader {
+  // A network error, a request that hangs or a 5xx is tried again (three
+  // tries, 1 s then 2 s apart), so one hiccup among 700 requests doesn't
+  // fail the build, and a stuck connection can't stall it.
   const read = async (file: string): Promise<unknown> => {
     if (dir) return JSON.parse(await fs.readFile(path.join(dir, file), "utf-8"));
     const address = `${url.replace(/\/$/, "")}/v1/${file}`;
     for (let attempt = 1; ; attempt++) {
       let response: Response | undefined;
       try {
-        response = await fetch(address);
+        // The timeout covers the body too, so a stalled download is retried.
+        response = await fetch(address, { signal: AbortSignal.timeout(timeout) });
+        if (response.ok) return await response.json();
       } catch (error) {
-        if (attempt === 3) throw error;
+        if (attempt === 3) throw new Error(`${address}: ${error}`, { cause: error });
+        response = undefined;
       }
-      if (response?.ok) return response.json();
       if (response && (response.status < 500 || attempt === 3)) {
         throw new Error(`${response.status} ${response.statusText} for ${address}`);
       }

@@ -43,8 +43,11 @@ OUT = ROOT / "public" / "thumbnails"
 MANIFEST = ROOT / "src" / "generated" / "thumbnails.json"
 REJECTED = ROOT / "src" / "generated" / "thumbnails-rejected.json"
 RECORDS = os.environ.get("PLUGIN_API_RECORDS")
-API = os.environ.get(
-    "PLUGIN_API_URL", "https://plugin-api-preview.npe2api-worker.workers.dev/api"
+# The same default as DEFAULT_API_URL in src/loaders/plugin-api.ts; `or`, as
+# a workflow passes an unset repository variable as "".
+API = (
+    os.environ.get("PLUGIN_API_URL")
+    or "https://plugin-api-preview.npe2api-worker.workers.dev/api"
 ).rstrip("/")
 HEADERS = {"User-Agent": "napari-hub"}
 

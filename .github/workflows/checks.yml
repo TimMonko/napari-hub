@@ -23,7 +23,9 @@ jobs:
     permissions:
       contents: read
     env:
-      PLUGIN_API_URL: ${{ vars.PLUGIN_API_URL || 'https://plugin-api-preview.npe2api-worker.workers.dev/api' }}
+      # Empty unless the repository variable is set: then the code's default
+      # (DEFAULT_API_URL in src/loaders/plugin-api.ts).
+      PLUGIN_API_URL: ${{ vars.PLUGIN_API_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

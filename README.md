@@ -102,6 +102,7 @@ src/
     finder.ts                the home page's script: wires lib/finder.ts to the page
     header-search.ts         the header search's suggestions and keys
     pagefind.ts              loads Pagefind; both searches use it
+    slash.ts                 the "/" key that focuses a search box
   styles/global.css          the one global stylesheet: tokens, reset, base type
   brand/                     made by scripts/brand.py; git-ignored
   generated/                 made by scripts/thumbnails.py (which thumbnails exist); git-ignored
@@ -205,8 +206,16 @@ and makes them all again each month.
 
 ## Versions
 
-Astro 7.5.2 (latest on 2026-12-16), TypeScript 6 (`@astrojs/check`
+Astro 7.5.2 (latest on 2026-12-21), TypeScript 6 (`@astrojs/check`
 supports up to 6, so not 7 yet), Node 26 from pixi. `package.json` has an
 `overrides` entry for svgo's `css-select` and `css-what`: Astro 7.5.2
-pulls in a `css-what` with advisories; drop it once Astro moves to svgo
-with `css-select` 7.
+pulls in svgo 4.1.0, whose `css-what` 7 has advisories; drop the entry once
+svgo moves to `css-select` 7 (still not on 2026-12-21).
+
+Two lockfiles pin everything. `package-lock.json` (npm): `pixi run install`
+runs `npm ci`, which installs exactly it and never changes it; to add or
+update a package, `pixi run npm install <package>@<version>` and commit both
+files. Dependabot (`.github/dependabot.yml`) opens a weekly pull request for
+npm packages and the actions the workflows pin by commit. `pixi.lock`
+(Node, Python, Pillow and the brand packages): `pixi update` moves all of
+them, `pixi update <name>` one.

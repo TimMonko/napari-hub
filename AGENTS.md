@@ -10,26 +10,24 @@ scoped `<style>`; `src/styles/global.css` is the only global stylesheet.
   A step that needs code goes in a script in `scripts/` that the task runs.
 - There is one `.gitignore`. Add a made file there, under the command that
   makes it.
+- Add or update an npm package with `pixi run npm install <package>` and
+  commit `package.json` and `package-lock.json` together; `pixi run install`
+  is `npm ci`, which only installs what the lockfile has.
+- Before calling a change done, run the checks in README.md, "Checks", in
+  that order (`check`, `test`, `build`, `links`, `check-pages`).
 
 ## Development
 
-When starting the dev server, use background mode:
-
-```
-astro dev --background
-```
-
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Start the dev server with `pixi run dev` (http://localhost:4321) as a
+background process, and stop it when done. Search works on the dev server
+only after one `pixi run build`.
 
 ## Documentation
 
-Full documentation: https://docs.astro.build
+Astro: https://docs.astro.build. The guides that apply here:
 
-Consult these guides before working on related tasks:
-
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+- [Routing](https://docs.astro.build/en/guides/routing/) (`src/pages/`)
+- [Astro components](https://docs.astro.build/en/basics/astro-components/)
+- [Content collections and loaders](https://docs.astro.build/en/guides/content-collections/) (`src/content.config.ts`, `src/loaders/`)
+- [Styling](https://docs.astro.build/en/guides/styling/) (scoped `<style>`)
+- [Integrations](https://docs.astro.build/en/reference/integrations-reference/) (`integrations/pagefind.ts`)

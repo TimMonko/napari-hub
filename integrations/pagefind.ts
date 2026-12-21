@@ -85,19 +85,24 @@ export default function pagefindIntegration(): AstroIntegration {
           }
         }
 
-        const { index, errors } = await pagefind.createIndex({});
-        if (!index) throw new Error(`Pagefind: ${errors.join("; ")}`);
+        // Pagefind runs as a child process: close it even when indexing
+        // fails, or the build never exits.
         let indexed = 0;
-        for (const { name, html } of records) {
-          const result = await index.addHTMLFile({ url: `${base}plugins/${encodeURIComponent(name)}`, content: html });
-          if (result.errors.length) problems.push(`${name}: ${result.errors.join("; ")}`);
-          else indexed++;
+        let ids: Record<string, string>;
+        try {
+          const { index, errors } = await pagefind.createIndex({});
+          if (!index) throw new Error(`Pagefind: ${errors.join("; ")}`);
+          for (const { name, html } of records) {
+            const result = await index.addHTMLFile({ url: `${base}plugins/${encodeURIComponent(name)}`, content: html });
+            if (result.errors.length) problems.push(`${name}: ${result.errors.join("; ")}`);
+            else indexed++;
+          }
+          await index.writeFiles({ outputPath: path.join(out, "pagefind") });
+          ids = resultIds((await index.getFiles()).files, base);
+          await fs.writeFile(path.join(out, "pagefind", "ids.json"), JSON.stringify(ids));
+        } finally {
+          await pagefind.close();
         }
-        await index.writeFiles({ outputPath: path.join(out, "pagefind") });
-        const { files } = await index.getFiles();
-        const ids = resultIds(files, base);
-        await fs.writeFile(path.join(out, "pagefind", "ids.json"), JSON.stringify(ids));
-        await pagefind.close();
 
         const mapped = new Set(Object.values(ids));
         for (const { name } of records) if (!mapped.has(name)) problems.push(`no result id for ${name}`);

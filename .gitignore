@@ -1,4 +1,49 @@
+# The repo's only ignore file. Everything listed is made by a command (named
+# above it) and can be deleted; the command makes it again.
+
+# In every folder: pixi and npm environments, Python's caches
 .pixi/
+node_modules/
 __pycache__/
-_pages/
-.data/
+
+# pixi run pages (pixi.toml here): the records and the assembled site
+/.data/
+/_pages/
+
+# astro-v2/
+#   pixi run build
+/astro-v2/dist/
+/astro-v2/.astro/
+#   pixi run brand (napari's brand files, from the installed packages)
+/astro-v2/src/brand/
+#   pixi run thumbnails
+/astro-v2/public/thumbnails/
+/astro-v2/src/generated/
+
+# astro/
+#   pixi run build (charts: pixi run charts)
+/astro/dist/
+/astro/.astro/
+/astro/charts/*.json
+
+# eleventy/
+#   pixi run build (charts: pixi run charts)
+/eleventy/_site/
+/eleventy/charts/*.json
+
+# jinja/
+#   pixi run build
+/jinja/_site/
+
+# quarto/
+#   pixi run build
+/quarto/_site/
+/quarto/.quarto/
+/quarto/plugins/
+/quarto/plugins.json
+/quarto/readme.css
+/quarto/**/*_files/
+/quarto/**/*.quarto_ipynb
+
+# plugin-manager/: its environment follows a branch, so no lock file
+/plugin-manager/pixi.lock

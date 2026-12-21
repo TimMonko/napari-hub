@@ -1,1 +1,0 @@
-copied from TimMonko/napari-quarto-theme 403e1e7

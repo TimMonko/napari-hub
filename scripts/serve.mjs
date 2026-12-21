@@ -13,6 +13,8 @@ const TYPES = {
   ".css": "text/css",
   ".json": "application/json",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+  ".png": "image/png",
   ".xml": "application/xml",
   ".txt": "text/plain",
   ".wasm": "application/wasm",

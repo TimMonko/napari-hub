@@ -62,8 +62,8 @@ checked under that path.
 
 `src/loaders/plugin-api.ts` reads `plugins.json` from `PLUGIN_API_URL`
 (default: the plugin-api preview on Cloudflare) and fetches each plugin's
-record. Astro keeps them in `.astro/`, so a rebuild only fetches records
-whose card changed. Set `PLUGIN_API_RECORDS` to a folder with
+record, every build (2-3 s), so a build always has what plugin-api
+serves. Set `PLUGIN_API_RECORDS` to a folder with
 `plugins.json` and `plugins/<name>.json` to build without the network.
 
 `src/content.config.ts` describes the fields the site uses (zod).

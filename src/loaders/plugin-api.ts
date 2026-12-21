@@ -5,9 +5,9 @@
 // From the API by default, or from a local folder (the same layout:
 // plugins.json, plugins/<name>.json) to work offline.
 //
-// A card holds every fact that changes from day to day (version, dates,
-// conda status), so a record whose card hasn't changed since the last build
-// isn't fetched again: Astro keeps the store between builds (in .astro/).
+// Every build reads every record (2-3 s from the API, 2026-12-21), so a build always
+// shows what plugin-api serves, including fields that change without a new
+// release, such as the README when plugin-api renders it better.
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Loader } from "astro/loaders";
@@ -58,23 +58,22 @@ export function pluginApiLoader({ url, dir, concurrency = 16, timeout = 30_000 }
     load: async ({ store, logger, parseData, generateDigest }) => {
       const started = performance.now();
       const cards = (await read("plugins.json")) as Card[];
-      const names = new Set(cards.map((card) => card.name));
-      for (const id of store.keys()) if (!names.has(id)) store.delete(id);
-
-      const stale = cards.filter((card) => store.get(card.name)?.digest !== generateDigest(card));
+      const entries: { id: string; data: Record<string, unknown>; digest: string }[] = [];
       let next = 0;
       const worker = async () => {
-        while (next < stale.length) {
-          const card = stale[next++];
-          const record = (await read(`plugins/${encodeURIComponent(card.name)}.json`)) as Record<string, unknown>;
-          const data = await parseData({ id: card.name, data: record });
-          store.set({ id: card.name, data, digest: generateDigest(card) });
+        while (next < cards.length) {
+          const { name } = cards[next++];
+          const record = (await read(`plugins/${encodeURIComponent(name)}.json`)) as Record<string, unknown>;
+          entries.push({ id: name, data: await parseData({ id: name, data: record }), digest: generateDigest(record) });
         }
       };
       await Promise.all(Array.from({ length: concurrency }, worker));
+      // Replaced only once every record is in, so a failed build changes nothing.
+      store.clear();
+      for (const entry of entries) store.set(entry);
 
       const seconds = ((performance.now() - started) / 1000).toFixed(1);
-      logger.info(`${cards.length} plugins from ${dir ?? url} (${stale.length} fetched) in ${seconds} s`);
+      logger.info(`${cards.length} plugins from ${dir ?? url} in ${seconds} s`);
     },
   };
 }

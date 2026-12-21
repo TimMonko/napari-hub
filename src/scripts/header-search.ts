@@ -3,6 +3,7 @@
 // the titles and summaries (search-plugins.json).
 import { href } from "../lib/paths";
 import { preload, searchPlugins } from "./pagefind";
+import { focusOnSlash } from "./slash";
 
 const SHOWN = 6;
 
@@ -122,14 +123,7 @@ root.addEventListener("focusout", (event) => {
   if (!root.contains(event.relatedTarget as Node | null)) show(false);
 });
 
-document.addEventListener("keydown", (event) => {
-  const typing = (event.target as Element).closest?.("input, select, textarea");
-  if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    event.preventDefault();
-    input.focus();
-    input.select();
-  }
-});
+focusOnSlash(input);
 
 input.setAttribute("role", "combobox");
 input.setAttribute("aria-autocomplete", "list");

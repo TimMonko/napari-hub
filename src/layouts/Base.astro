@@ -5,7 +5,7 @@ import "../styles/global.css";
 import favicon from "../brand/logo.svg?url";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import { pagePath } from "../lib/paths";
+import { href, pagePath } from "../lib/paths";
 
 interface Props {
   title?: string;
@@ -33,7 +33,7 @@ const canonical = new URL(pagePath(Astro.url.pathname), Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
-    <link rel="sitemap" href={new URL("sitemap-index.xml", new URL(import.meta.env.BASE_URL.replace(/\/?$/, "/"), Astro.site))} />
+    <link rel="sitemap" href={new URL(href("sitemap-index.xml"), Astro.site)} />
     <link rel="icon" href={favicon} type="image/svg+xml" />
     <meta name="theme-color" content="#80d1ff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#4d485c" media="(prefers-color-scheme: dark)" />

@@ -18,6 +18,7 @@ import {
   writeState,
 } from "../lib/finder";
 import { preload, searchPlugins } from "./pagefind";
+import { focusOnSlash } from "./slash";
 
 const $ = <T extends Element>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector)!;
 const finder = $<HTMLElement>(".finder");
@@ -239,13 +240,7 @@ filtersButton.addEventListener("click", () => {
   if (open) toResults(); // the filters are at the top, the button stays in view
 });
 
-document.addEventListener("keydown", (event) => {
-  const typing = (event.target as Element).closest?.("input, select, textarea");
-  if (event.key === "/" && !typing) {
-    event.preventDefault();
-    input.focus();
-  }
-});
+focusOnSlash(input);
 
 state = readState(new URLSearchParams(location.search));
 showControls();

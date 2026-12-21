@@ -81,7 +81,9 @@ async function scan(name, p, options = {}) {
   const { page, errors, close: done } = await open(p, options);
   try {
     if (options.before) await options.before(page);
-    const builder = new AxeBuilder({ page }).withTags(TAGS).exclude(".readme");
+    // The home page's cards all come from one template: the first 24 are
+    // enough, and all 720 made each home scan take 15 s instead of 2.
+    const builder = new AxeBuilder({ page }).withTags(TAGS).exclude(".readme").exclude("#plugins > li:nth-child(n+25)");
     const { violations } = await builder.analyze();
     return [
       ...violations.map(

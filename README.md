@@ -41,7 +41,12 @@ installs Astro and Pagefind.
 
 CI (`.github/workflows/checks.yml`, on pull requests and pushes to
 `main`) runs `lint`, `check`, `test`, `build`, `links`, `check-pages` and
-`lighthouse`; run them in that order to check locally.
+`lighthouse`; run them in that order to check locally. The daily deploy
+(`pages.yml`) runs `links` and `check-pages` on its build before
+deploying it, so new records that break a page leave the site on the last
+good build. `zizmor.yml` (security) and `jactionlint.yml` (correctness)
+check the workflows, as in napari/napari; locally `uvx zizmor .github` and
+`uvx jactionlint`. Every job has a time limit.
 
 - `lint` runs the hooks in `prek.toml` on every file with
   [prek](https://prek.j178.dev) (a faster pre-commit): prek's built-in
@@ -71,7 +76,8 @@ CI (`.github/workflows/checks.yml`, on pull requests and pushes to
   Code colours inside READMEs come from napari-sphinx-theme's
   `pygments.css`; their dark-mode comment contrast is fixed upstream in
   napari-sphinx-theme#250. The axe scans run four at a time, each in its
-  own browser context.
+  own browser context, and look at the home page's first 24 cards: all
+  720 come from one template, and scanning them all took 15 s a scan.
 - `lighthouserc.json`: Lighthouse (desktop, median of three runs) on the
   home and 404 pages: performance at least 95, accessibility and best
   practices 100, SEO 100 on the home page (the 404 is `noindex`), at most
@@ -246,11 +252,14 @@ Two lockfiles pin everything. `package-lock.json` (npm): `pixi run install`
 runs `npm ci`, which installs exactly it and never changes it; to add or
 update a package, `pixi run npm install <package>@<version>` and commit both
 files. Dependabot (`.github/dependabot.yml`) opens a weekly pull request for
-npm packages and the actions the workflows pin by commit. Astro's anonymous
+npm packages and the actions the workflows pin by commit, for releases at
+least a week old. Astro's anonymous
 usage reporting is off in every pixi task (`ASTRO_TELEMETRY_DISABLED` in
 `pixi.toml`). `pixi.lock`
-(Node, Python, Pillow and the brand packages): `pixi update` moves all of
-them, `pixi update <name>` one.
+(Node, Python, Pillow, the tools and the brand packages): `pixi update`
+moves all of them, `pixi update <name>` one, and
+`.github/workflows/update-pixi.yml` opens a pull request doing it on the
+1st of each month, with a table of the changes, and runs Checks on it.
 
 ## License
 

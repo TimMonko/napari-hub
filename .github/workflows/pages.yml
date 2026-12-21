@@ -23,6 +23,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     env:
@@ -57,9 +58,17 @@ jobs:
         run: pixi run build
         env:
           HUB_BASE: /napari-hub/
-      # A build whose own links are broken isn't deployed.
+      # A build that fails its own checks isn't deployed: the site stays on
+      # the last good one. The daily run is the first to see new records, so
+      # this is where they are checked.
       - name: Internal links and sitemap
         run: pixi run links
+        env:
+          HUB_BASE: /napari-hub/
+      - name: Install Chromium
+        run: pixi run npx playwright install --with-deps chromium
+      - name: Accessibility (axe) and behaviour
+        run: pixi run check-pages
         env:
           HUB_BASE: /napari-hub/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
@@ -69,6 +78,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write

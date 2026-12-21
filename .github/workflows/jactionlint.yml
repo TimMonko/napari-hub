@@ -1,0 +1,24 @@
+name: jactionlint
+
+# Correctness of the workflow files (actionlint's checks, with shellcheck),
+# as napari/napari runs it; security is zizmor's (zizmor.yml). Settings are
+# in .github/jactionlint.yaml, so `uvx jactionlint` locally checks the same.
+
+on:
+  pull_request:
+    paths:
+      - ".github/**"
+
+permissions: {}
+
+jobs:
+  jactionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/jactionlint@e96132ce6c8d7f0053b56b652f86d8b5ae3e8ef5 # v3.1.0

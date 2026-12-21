@@ -1,0 +1,56 @@
+name: Update pixi.lock
+
+# Monthly pull request moving pixi's packages (Node, Python, Pillow, ruff,
+# pyrefly, prek, the brand packages) to their newest allowed versions, with
+# a table of what changed (pixi-diff-to-markdown). Dependabot doesn't do
+# pixi; this is pixi's documented workflow:
+# https://pixi.prefix.dev/latest/integration/ci/updates_github_actions/
+#
+# Needs "Allow GitHub Actions to create and approve pull requests"
+# (Settings > Actions > General). A pull request opened with GITHUB_TOKEN
+# starts no workflows, so this starts Checks on the branch itself
+# (workflow_dispatch is the exception to that rule); its result shows on
+# the pull request's commit.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: 0 5 1 * *
+
+permissions: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          run-install: false
+          cache: false
+      - name: Update pixi.lock
+        run: |
+          set -o pipefail
+          pixi update --json | pixi exec pixi-diff-to-markdown >> diff.md
+      - id: pr
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          commit-message: update pixi.lock
+          title: Update pixi.lock
+          body-path: diff.md
+          branch: update-pixi
+          base: main
+          delete-branch: true
+          add-paths: pixi.lock
+      - name: Run Checks on the pull request's branch
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run checks.yml --repo "$GITHUB_REPOSITORY" --ref update-pixi

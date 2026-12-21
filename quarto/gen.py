@@ -7,7 +7,7 @@ Markdown; the README is the record's ready-made HTML.
     python gen.py [RECORDS]
 
 RECORDS is a folder with plugins.json and plugins/<name>.json. By default it
-is the local plugin-api build, or $PLUGIN_API_RECORDS.
+is $PLUGIN_API_RECORDS, else ../.data/records (`pixi run records` at the top).
 """
 
 import json
@@ -17,9 +17,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-DEFAULT_RECORDS = (
-    HERE.parent.parent / "plugin-api.worktrees" / "record" / "site" / "api" / "v1"
-)
+DEFAULT_RECORDS = HERE.parent / ".data" / "records"  # `pixi run records` in the top folder
 OUT = HERE / "plugins"
 
 TYPE_NAMES = {

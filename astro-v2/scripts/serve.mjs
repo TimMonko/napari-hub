@@ -1,6 +1,7 @@
 // Serve dist/ the way GitHub Pages and Cloudflare do, for the checks:
 // plugins/ndevio serves plugins/ndevio.html, a folder its index.html, and
-// a missing page 404.html with status 404. Used by scripts/axe.mjs.
+// a missing page 404.html with status 404. Used by check-links.mjs and
+// check-pages.mjs.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";

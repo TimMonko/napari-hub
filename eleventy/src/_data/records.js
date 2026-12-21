@@ -1,11 +1,12 @@
 // plugin-api's records: the cards (plugins.json) and each full record
-// (plugins/<name>.json). Set PLUGIN_API_RECORDS to use other records.
+// (plugins/<name>.json), from ../.data/records (`pixi run records` in the
+// top folder). Set PLUGIN_API_RECORDS to use other records.
 import fs from "node:fs";
 import path from "node:path";
 import { readFormats, writtenFormats } from "../../eleventy.config.js";
 
 const dir =
-  process.env.PLUGIN_API_RECORDS ?? path.resolve("../../plugin-api.worktrees/record/site/api/v1");
+  process.env.PLUGIN_API_RECORDS ?? path.resolve("../.data/records");
 const read = (file) => JSON.parse(fs.readFileSync(path.join(dir, file), "utf-8"));
 
 export default function () {

@@ -17,7 +17,7 @@ import altair as alt
 import pandas as pd
 
 HERE = Path(__file__).parent
-DEFAULT_RECORDS = HERE.parent.parent / "plugin-api.worktrees" / "record" / "site" / "api" / "v1"
+DEFAULT_RECORDS = HERE.parent / ".data" / "records"  # `pixi run records` in the top folder
 
 
 def new_plugins_by_year(cards: list[dict]) -> alt.Chart:

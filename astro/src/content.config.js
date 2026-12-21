@@ -9,7 +9,7 @@ import { defineCollection, z } from "astro:content";
 
 const RECORDS =
   process.env.PLUGIN_API_RECORDS ??
-  path.resolve("../../plugin-api.worktrees/record/site/api/v1");
+  path.resolve("../.data/records"); // `pixi run records` in the top folder
 
 const link = z.object({ label: z.string(), url: z.string(), kind: z.string() });
 

@@ -3,7 +3,8 @@
     python build.py [RECORDS]
 
 RECORDS is a folder with plugins.json and plugins/<name>.json; by default
-the local plugin-api build, or $PLUGIN_API_RECORDS.
+$PLUGIN_API_RECORDS, else ../.data/records (`pixi run records` in the top
+folder downloads them).
 
 What the site says lives in site.toml (navigation, plugin types, the facts
 on a plugin page) and pages/*.md (prose, with charts from charts.py). The
@@ -30,9 +31,7 @@ import charts
 
 HERE = Path(__file__).parent
 OUT = HERE / "_site"
-DEFAULT_RECORDS = (
-    HERE.parent.parent / "plugin-api.worktrees" / "record" / "site" / "api" / "v1"
-)
+DEFAULT_RECORDS = HERE.parent / ".data" / "records"  # `pixi run records` in the top folder
 
 
 def read_formats(patterns: list[str]) -> list[str]:

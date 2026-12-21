@@ -286,6 +286,20 @@ await behaviour("header search: Escape, no match, a suggestion clicked", async (
   await done();
 });
 
+await behaviour('"/" focuses the search box on both pages; Ctrl+/ and typing elsewhere don\'t', async () => {
+  const plugin = pluginPages()[0].path;
+  for (const [p, box] of [["", "#q"], [plugin, "#header-q"]]) {
+    const { page, close: done } = await open(p);
+    const focused = () => page.evaluate(() => document.activeElement?.id ?? "");
+    await page.keyboard.press("Control+/");
+    expect((await focused()) !== box.slice(1), `${p || "home"}: Ctrl+/ focused the search`);
+    await page.keyboard.press("/");
+    expect((await focused()) === box.slice(1), `${p || "home"}: "/" didn't focus the search`);
+    expect((await page.locator(box).inputValue()) === "", `${p || "home"}: "/" was typed into the box`);
+    await done();
+  }
+});
+
 await behaviour("theme toggle cycles and is remembered", async () => {
   const { page, close: done } = await open("");
   const toggle = page.locator(".theme-toggle");

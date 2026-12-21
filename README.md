@@ -119,7 +119,6 @@ src/
   styles/global.css          the one global stylesheet: tokens, reset, base type
   brand/                     made by scripts/brand.py; git-ignored
   generated/                 made by scripts/thumbnails.py (which thumbnails exist); git-ignored
-  icons/                     the hub's own icons (GitLab), beside the brand ones
 public/thumbnails/           made by scripts/thumbnails.py; git-ignored
 integrations/pagefind.ts     builds the search index after the pages
 astro.config.mjs             base path, the /plugins redirect, the sitemap, the CSP
@@ -170,12 +169,15 @@ up new plugins. The rule is automatic: the first image that isn't a badge, a log
 empty napari window. The daily deploy makes them too, and keeps them between
 runs (`.github/workflows/pages.yml`).
 
-**Styles.** `src/styles/global.css` holds napari's tokens (imported from
-`src/brand/napari-tokens.css`), the hub's colour roles, a reset and base
-typography; `Base.astro` imports it once. Everything else is scoped to its
-component. Colours are written once with `light-dark()`: the theme
-switch sets `data-theme`, which sets `color-scheme`, and every colour
-follows. Browsers without `light-dark()` get light mode and no switch.
+**Styles.** `src/styles/global.css` imports napari's tokens
+(`src/brand/napari-tokens.css`) and holds the page measures, a reset and
+base typography; `Base.astro` imports it once. Everything else is scoped to
+its component. Every colour is one of napari's roles
+(`--napari-color-background`, `-surface`, `-text-base`, `-text-muted`,
+`-border`, `-accent`), the same ones napari.org uses, written once with
+`light-dark()`: the theme switch sets `data-theme`, which sets
+`color-scheme`, and every colour follows. Browsers without `light-dark()`
+get light mode and no switch.
 
 **Brand files.** `scripts/brand.py` copies napari's tokens, code colours,
 icons and footer links from napari-sphinx-theme, and the logo from
@@ -196,8 +198,11 @@ which commit a build used.
   `readState`/`writeState` and the card's attributes in `src/lib/finder.ts`
   (with a test in `tests/finder.test.ts`), its control to `Finder.astro`,
   and its wiring to `src/scripts/finder.ts`.
-- **A colour:** napari's palette comes from napari-sphinx-theme; the hub's
-  own roles are at the top of `src/styles/global.css`.
+- **A colour:** use one of napari's roles. If none fits, add the role to
+  `brand/napari-tokens.css` in napari-sphinx-theme, so every napari site
+  shares it, then `pixi update napari-sphinx-theme` and `pixi run brand`.
+- **An icon:** the hub uses napari-sphinx-theme's `brand/icons/` only; a new
+  one goes there first.
 
 ## Deploying
 

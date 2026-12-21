@@ -52,7 +52,7 @@ const image = thumbnail(plugin.name);
     display: grid;
     gap: 0.35rem 2rem;
     padding: 1.1rem 0;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--napari-color-border);
     content-visibility: auto; /* skip offscreen work */
     contain-intrinsic-size: auto 7rem;
   }
@@ -65,9 +65,9 @@ const image = thumbnail(plugin.name);
     width: 100%;
     height: auto;
     max-height: 13.5rem;
-    border: 1px solid var(--rule); /* many are white to the edge */
+    border: 1px solid var(--napari-color-border); /* many are white to the edge */
     border-radius: 8px;
-    background: var(--panel);
+    background: var(--napari-color-surface);
     object-fit: cover;
   }
   @media (min-width: 40rem) {
@@ -105,7 +105,7 @@ const image = thumbnail(plugin.name);
     flex-wrap: wrap;
     gap: 0 1rem;
     margin: 0;
-    color: var(--muted);
+    color: var(--napari-color-text-muted);
     font-size: 0.875rem;
   }
   .tags {
@@ -119,7 +119,7 @@ const image = thumbnail(plugin.name);
   }
   .tags li {
     padding: 0.05rem 0.5rem;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--napari-color-border);
     border-radius: 999px;
   }
 </style>

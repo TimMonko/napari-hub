@@ -1,22 +1,21 @@
 ---
 // An icon, inline, in currentColor: napari's brand icons (src/brand/icons,
-// from napari-sphinx-theme) and the hub's own (src/icons, e.g. GitLab).
-const icons = import.meta.glob<string>(["../brand/icons/*.svg", "../icons/*.svg"], {
+// from napari-sphinx-theme).
+const icons = import.meta.glob<string>("../brand/icons/*.svg", {
   query: "?raw",
   import: "default",
   eager: true,
 });
 
-export type IconName =
-  "napari" | "napari-hub" | "github" | "gitlab" | "pypi" | "bluesky" | "linkedin" | "image-sc" | "zulip";
+export type IconName = "napari" | "napari-hub" | "github" | "pypi" | "bluesky" | "linkedin" | "image-sc" | "zulip";
 
 interface Props {
   name: IconName;
 }
 
 const { name } = Astro.props;
-const svg = icons[`../brand/icons/${name}.svg`] ?? icons[`../icons/${name}.svg`];
-if (!svg) throw new Error(`No icon "${name}" in src/brand/icons (run pixi run brand) or src/icons`);
+const svg = icons[`../brand/icons/${name}.svg`];
+if (!svg) throw new Error(`No icon "${name}" in src/brand/icons (run pixi run brand)`);
 ---
 
 <Fragment set:html={svg} />

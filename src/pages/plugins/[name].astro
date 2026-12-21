@@ -47,7 +47,7 @@ const { plugin } = Astro.props as { plugin: Plugin };
 <style>
   header {
     padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--napari-color-border);
   }
   h1 {
     margin: 0 0 0.25rem;
@@ -59,7 +59,7 @@ const { plugin } = Astro.props as { plugin: Plugin };
   }
   .byline {
     margin: 0.25rem 0 0.9rem;
-    color: var(--muted);
+    color: var(--napari-color-text-muted);
   }
   .body {
     display: grid;
@@ -70,7 +70,7 @@ const { plugin } = Astro.props as { plugin: Plugin };
   .facts {
     align-self: start;
     border-radius: var(--radius);
-    background: var(--panel);
+    background: var(--napari-color-surface);
   }
   .facts summary {
     padding: 0.75rem 1rem;

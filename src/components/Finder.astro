@@ -165,7 +165,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     align-items: center;
     margin-top: -0.75rem;
     padding: 0.75rem 0;
-    background: var(--paper);
+    background: var(--napari-color-background);
   }
   /* What gets focus, or is scrolled to, stops below it. */
   :global(html:has(.finder)) {
@@ -179,16 +179,16 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     box-sizing: border-box;
     width: 100%;
     padding: 0.7rem 2.5rem 0.7rem 0.9rem;
-    border: 2px solid var(--rule);
+    border: 2px solid var(--napari-color-border);
     border-radius: 8px;
-    background: var(--paper);
+    background: var(--napari-color-background);
     color: inherit;
     font: inherit;
     font-size: 1.05rem;
   }
   .search-form input:focus {
     outline: none;
-    border-color: var(--accent);
+    border-color: var(--napari-color-accent);
   }
   .hint {
     position: absolute;
@@ -196,9 +196,9 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     right: 0.75rem;
     transform: translateY(-50%);
     padding: 0 0.4rem;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--napari-color-border);
     border-radius: 4px;
-    color: var(--muted);
+    color: var(--napari-color-text-muted);
   }
   .search-form input:focus + .hint {
     display: none;
@@ -221,7 +221,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     padding: 0;
     border: 0;
     background: none;
-    color: var(--accent);
+    color: var(--napari-color-accent);
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
@@ -250,14 +250,14 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     min-width: 0;
     height: 2.25rem;
     padding: 0 0.6rem;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--napari-color-border);
     border-radius: var(--radius);
-    background: var(--paper);
+    background: var(--napari-color-background);
     color: inherit;
     font: inherit;
   }
   .finder :is(select, .filters input, button):focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--napari-color-accent);
     outline-offset: 1px;
   }
   .check {
@@ -270,7 +270,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   /* How many plugins an option would show; the script fills it in. */
   .n {
     margin-left: auto;
-    color: var(--muted);
+    color: var(--napari-color-text-muted);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
@@ -283,8 +283,8 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     height: 1.3em;
     padding: 0 0.3em;
     border-radius: 999px;
-    background: var(--accent);
-    color: var(--paper);
+    background: var(--napari-color-accent);
+    color: var(--napari-color-background);
     font-size: 0.75rem;
     font-weight: 700;
   }
@@ -295,9 +295,9 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     width: fit-content;
     height: 2.25rem;
     padding: 0 0.8rem;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--napari-color-border);
     border-radius: var(--radius);
-    background: var(--paper);
+    background: var(--napari-color-background);
     color: inherit;
     font: inherit;
     cursor: pointer;
@@ -313,7 +313,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   }
   .count {
     margin: 0;
-    color: var(--muted);
+    color: var(--napari-color-text-muted);
   }
   .sort {
     display: flex;
@@ -321,7 +321,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     align-items: center;
   }
   .sort label {
-    color: var(--muted);
+    color: var(--napari-color-text-muted);
   }
   .active,
   .chips {
@@ -346,19 +346,19 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     align-items: center;
     min-height: 1.75rem;
     padding: 0 0.7rem;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--napari-color-border);
     border-radius: 999px;
-    background: var(--panel);
+    background: var(--napari-color-surface);
     color: inherit;
     font: inherit;
     font-size: 0.875rem;
     cursor: pointer;
   }
   .chips :global(button:hover) {
-    border-color: var(--accent);
+    border-color: var(--napari-color-accent);
   }
   .chips :global(button:focus-visible) {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--napari-color-accent);
     outline-offset: 1px;
   }
   .cards {

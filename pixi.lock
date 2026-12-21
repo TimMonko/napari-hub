@@ -76,7 +76,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.13-9_cp313.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - pypi: git+https://github.com/napari/napari-resources?branch=logos%2Fclean-auto#28268fffdb078133b5106fdfe593994018b03486
-      - pypi: git+https://github.com/napari/napari-sphinx-theme?branch=brand%2F02-brand-folder#30fa356e15bf0e19f7e8e6df539bdcb0ae87d933
+      - pypi: git+https://github.com/napari/napari-sphinx-theme?branch=brand%2F02-brand-folder#788a0ba2af01114d6e5005651c1029346021067c
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/04/54/6f679c435d28e0a568d8e8a7c0a93a09010818634c3c3907fc98d8983770/roman_numerals-4.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0a/7b/18a8c0bcec9182c05a0b3ec2a776bba4ead82750a55ff798e8d406dae604/sphinxcontrib_htmlhelp-2.1.0-py3-none-any.whl
@@ -154,7 +154,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
       - pypi: git+https://github.com/napari/napari-resources?branch=logos%2Fclean-auto#28268fffdb078133b5106fdfe593994018b03486
-      - pypi: git+https://github.com/napari/napari-sphinx-theme?branch=brand%2F02-brand-folder#30fa356e15bf0e19f7e8e6df539bdcb0ae87d933
+      - pypi: git+https://github.com/napari/napari-sphinx-theme?branch=brand%2F02-brand-folder#788a0ba2af01114d6e5005651c1029346021067c
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/04/54/6f679c435d28e0a568d8e8a7c0a93a09010818634c3c3907fc98d8983770/roman_numerals-4.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0a/7b/18a8c0bcec9182c05a0b3ec2a776bba4ead82750a55ff798e8d406dae604/sphinxcontrib_htmlhelp-2.1.0-py3-none-any.whl
@@ -222,7 +222,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
       - pypi: git+https://github.com/napari/napari-resources?branch=logos%2Fclean-auto#28268fffdb078133b5106fdfe593994018b03486
-      - pypi: git+https://github.com/napari/napari-sphinx-theme?branch=brand%2F02-brand-folder#30fa356e15bf0e19f7e8e6df539bdcb0ae87d933
+      - pypi: git+https://github.com/napari/napari-sphinx-theme?branch=brand%2F02-brand-folder#788a0ba2af01114d6e5005651c1029346021067c
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/04/54/6f679c435d28e0a568d8e8a7c0a93a09010818634c3c3907fc98d8983770/roman_numerals-4.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0a/7b/18a8c0bcec9182c05a0b3ec2a776bba4ead82750a55ff798e8d406dae604/sphinxcontrib_htmlhelp-2.1.0-py3-none-any.whl
@@ -2234,9 +2234,9 @@ packages:
   - click ; extra == 'cli'
   - fonttools ; extra == 'font'
   requires_python: '>=3.11'
-- pypi: git+https://github.com/napari/napari-sphinx-theme?branch=brand%2F02-brand-folder#30fa356e15bf0e19f7e8e6df539bdcb0ae87d933
+- pypi: git+https://github.com/napari/napari-sphinx-theme?branch=brand%2F02-brand-folder#788a0ba2af01114d6e5005651c1029346021067c
   name: napari-sphinx-theme
-  version: 1.1.5.dev4+g30fa356e1
+  version: 1.1.5.dev6+g788a0ba2a
   requires_dist:
   - pydata-sphinx-theme>=0.18.0
   requires_python: '>=3.10'

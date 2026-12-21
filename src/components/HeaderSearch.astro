@@ -55,16 +55,16 @@ import { href } from "../lib/paths";
     padding: 0 2.25rem 0 0.75rem;
     border: 1px solid transparent;
     border-radius: var(--radius);
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--napari-color-background);
+    color: var(--napari-color-text-base);
     font: inherit;
   }
   input::placeholder {
-    color: var(--muted);
+    color: var(--napari-color-text-muted);
     opacity: 1;
   }
   input:focus {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--napari-color-text-base);
     outline-offset: 1px;
   }
   kbd {
@@ -73,9 +73,9 @@ import { href } from "../lib/paths";
     right: 0.6rem;
     transform: translateY(-50%);
     padding: 0 0.4rem;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--napari-color-border);
     border-radius: 4px;
-    color: var(--muted);
+    color: var(--napari-color-text-muted);
     pointer-events: none;
   }
   input:focus + kbd {
@@ -94,10 +94,10 @@ import { href } from "../lib/paths";
     left: 0;
     width: max(100%, min(28rem, 100vw - 2 * var(--gutter)));
     padding: 0.35rem;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--napari-color-border);
     border-radius: 8px;
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--napari-color-background);
+    color: var(--napari-color-text-base);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
   }
   .suggestions[hidden] {
@@ -112,12 +112,12 @@ import { href } from "../lib/paths";
     text-decoration: none;
   }
   .suggestions :global(a[aria-selected="true"]) {
-    background: var(--panel);
-    outline: 2px solid var(--accent);
+    background: var(--napari-color-surface);
+    outline: 2px solid var(--napari-color-accent);
     outline-offset: -2px;
   }
   .suggestions :global(a:hover) {
-    background: var(--panel);
+    background: var(--napari-color-surface);
   }
   .suggestions :global(a > *) {
     display: block;
@@ -126,12 +126,12 @@ import { href } from "../lib/paths";
     white-space: nowrap;
   }
   .suggestions :global(.summary) {
-    color: var(--muted);
+    color: var(--napari-color-text-muted);
     font-size: 0.85rem;
   }
   .suggestions :global(.all) {
     margin-top: 0.25rem;
-    color: var(--accent);
+    color: var(--napari-color-accent);
     font-weight: 600;
   }
 

@@ -8,7 +8,7 @@ const base = process.env.HUB_BASE ?? "/";
 
 export default defineConfig({
   // Where the site is served from: "/" locally, "/napari-hub/astro-v2/" on
-  // GitHub Pages (set by scripts/build-pages.sh).
+  // GitHub Pages (set by `pixi run pages`).
   base,
   // The canonical address, for <link rel="canonical">.
   site: process.env.HUB_SITE ?? "https://timmonko.github.io",

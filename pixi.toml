@@ -1,0 +1,47 @@
+# Builds every prototype into one folder for GitHub Pages, as
+# .github/workflows/pages.yml does each day. Each prototype has its own
+# pixi.toml for working on it; this one only puts them together.
+#
+#   pixi run pages              # build all of them into _pages/
+#   pixi run serve-pages        # serve it on http://localhost:8200/napari-hub/
+#
+# `pixi run pages <base>` builds for another address than /napari-hub (no
+# trailing slash; serve-pages only knows /napari-hub).
+#
+# The records are downloaded once (.data/records) and every build reads
+# that copy. PLUGIN_API_URL picks the API (default: plugin-api's preview).
+[workspace]
+name = "napari-hub-prototypes"
+description = "The napari hub prototypes, built together for GitHub Pages"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+
+[dependencies]
+python = "3.13.*"
+
+[tasks]
+records = { cmd = "python scripts/fetch-records.py .data/records", description = "Download plugin-api's records into .data/records" }
+
+# One task a prototype. Astro needs the path it's served at; the others use
+# relative links. astro-v2's thumbnails are optional: the site is fine
+# without them.
+_astro = { cmd = "PLUGIN_API_RECORDS=$PIXI_PROJECT_ROOT/.data/records HUB_BASE={{ base }}/astro/ pixi run --manifest-path astro/pixi.toml build", args = [{ arg = "base", default = "" }] }
+_astro-v2 = { cmd = "export PLUGIN_API_RECORDS=$PIXI_PROJECT_ROOT/.data/records && (pixi run --manifest-path astro-v2/pixi.toml thumbnails || echo 'No new thumbnails') && HUB_BASE={{ base }}/astro-v2/ pixi run --manifest-path astro-v2/pixi.toml build", args = [{ arg = "base", default = "" }] }
+_jinja = "PLUGIN_API_RECORDS=$PIXI_PROJECT_ROOT/.data/records pixi run --manifest-path jinja/pixi.toml build"
+_eleventy = "PLUGIN_API_RECORDS=$PIXI_PROJECT_ROOT/.data/records pixi run --manifest-path eleventy/pixi.toml build"
+
+[tasks.pages]
+description = "Build every prototype into _pages/ (base: the path it's served at, default /napari-hub)"
+args = [{ arg = "base", default = "/napari-hub" }]
+depends-on = [
+  "records",
+  { task = "_astro", args = ["{{ base }}"] },
+  { task = "_astro-v2", args = ["{{ base }}"] },
+  "_jinja",
+  "_eleventy",
+]
+cmd = "python scripts/pages.py"
+
+[tasks.serve-pages]
+description = "Serve _pages/ on http://localhost:8200/napari-hub/, as online"
+cmd = "python scripts/pages.py serve"

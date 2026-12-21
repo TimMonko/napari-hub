@@ -28,7 +28,7 @@ installs Astro and Pagefind.
 | `pixi run brand` | Copy napari's brand files into `src/brand/` (the other tasks run it) |
 | `pixi run links` | Check the last build's internal links and sitemap |
 | `pixi run check-pages` | axe and a few behaviours, on the last build, in Chromium |
-| `pixi run browsers` | Download that Chromium (once) |
+| `pixi run browsers` | Download that Chromium (once; CI uses the runner's Chrome, `CHECK_PAGES_CHANNEL=chrome`) |
 | `pixi run format` | Fix and format the code: ruff for Python, eslint and prettier for the rest |
 | `pixi run lint` | Every hook in `prek.toml` on every file: file checks, ruff, pyrefly, eslint, knip, prettier |
 | `pixi run hooks` | Run those hooks on each commit (once per clone) |

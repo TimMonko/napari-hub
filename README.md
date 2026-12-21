@@ -61,8 +61,8 @@ run them in that order to check locally.
   404 page, and plugin pages picked from the build for their cases (long
   README with extras, no README, a reader with no listed format, a
   category), in light and dark mode; no script errors or failed requests;
-  and search, filters from the address, the header search, the theme
-  toggle and the 404's plugin search work. READMEs are left out of axe (the authors' HTML), and
+  and search, filters from the address, the header search, the `/` key,
+  the theme toggle and the 404's plugin search work. READMEs are left out of axe (the authors' HTML), and
   requests to other sites are blocked, so the checks don't depend on them.
   Code colours inside READMEs come from napari-sphinx-theme's
   `pygments.css`; their dark-mode comment contrast is fixed upstream in
@@ -232,3 +232,7 @@ files. Dependabot (`.github/dependabot.yml`) opens a weekly pull request for
 npm packages and the actions the workflows pin by commit. `pixi.lock`
 (Node, Python, Pillow and the brand packages): `pixi update` moves all of
 them, `pixi update <name>` one.
+
+## License
+
+BSD 3-Clause, as napari: see [LICENSE](LICENSE).

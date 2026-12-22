@@ -169,7 +169,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     align-items: center;
     margin-bottom: 0.75rem;
     padding: 0.9rem;
-    /* A tinted panel behind the search, as wide as the list. */
+    /* A tinted panel behind the search, across the filters and the list. */
     background: var(--napari-color-surface);
     /* When it's stuck at the top, a strip of page colour below it hides the
        cards scrolling under; at rest the strip is the gap below it. */
@@ -410,7 +410,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   @media (min-width: 60.01rem) {
     .finder {
       display: grid;
-      grid-template: "filters search" auto "filters bar" auto "filters active" auto "filters cards" 1fr / 15rem minmax(
+      grid-template: "search search" auto "filters bar" auto "filters active" auto "filters cards" 1fr / 15rem minmax(
           0,
           1fr
         );
@@ -434,11 +434,11 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     .filters {
       grid-area: filters;
       position: sticky;
-      top: 1rem;
+      top: 6.75rem; /* below the stuck search */
       align-self: start;
       /* Never taller than the window, so its end can always be reached. At
          either end the wheel goes on to scroll the page. */
-      max-height: calc(100dvh - 2rem);
+      max-height: calc(100dvh - 7.75rem);
       overflow-y: auto;
       scrollbar-width: thin;
       box-sizing: border-box;

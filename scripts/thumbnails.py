@@ -47,8 +47,7 @@ RECORDS = os.environ.get("PLUGIN_API_RECORDS")
 # The same default as DEFAULT_API_URL in src/loaders/plugin-api.ts; `or`, as
 # a workflow passes an unset repository variable as "".
 API = (
-    os.environ.get("PLUGIN_API_URL")
-    or "https://plugin-api-preview.npe2api-worker.workers.dev/api"
+    os.environ.get("PLUGIN_API_URL") or "https://npe2api.npe2api-worker.workers.dev/api"
 ).rstrip("/")
 HEADERS = {"User-Agent": "napari-hub"}
 

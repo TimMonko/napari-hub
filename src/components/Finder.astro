@@ -13,14 +13,13 @@
 import type { Plugin } from "../content.config";
 import { TYPE_LABELS } from "../lib/facts";
 import { PERIODS } from "../lib/finder";
-import { readFormats, writtenFormats } from "../lib/formats";
 import PluginCard from "./PluginCard.astro";
 
 interface Props {
   plugins: Plugin[];
 }
 const plugins = [...Astro.props.plugins].sort((a, b) => (b.last_updated ?? "").localeCompare(a.last_updated ?? ""));
-const formats = [...new Set(plugins.flatMap((p) => [...readFormats(p.reads), ...writtenFormats(p.writes)]))].sort();
+const formats = [...new Set(plugins.flatMap((p) => [...p.read_formats, ...p.write_formats]))].sort();
 const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].sort(
   (a, b) => Number(a.split(".")[1]) - Number(b.split(".")[1]),
 );

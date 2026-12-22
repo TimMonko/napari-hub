@@ -15,7 +15,7 @@ import type { Loader } from "astro/loaders";
 /** plugin-api's daily deploy on Cloudflare (TimMonko's fork, its own fetch),
  * until api.napari.org serves it.
  * scripts/thumbnails.py has the same default. */
-export const DEFAULT_API_URL = "https://npe2api.npe2api-worker.workers.dev/api";
+export const DEFAULT_API_URL = "https://plugin-api.npe2api-worker.workers.dev/api";
 
 interface Options {
   /** The API's base address, ending in /api. */

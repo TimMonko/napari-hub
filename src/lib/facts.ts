@@ -2,7 +2,6 @@
 // (The home page's filters are in lib/finder.ts: they need more than a
 // list of values, such as "updated since" and formats matched by prefix.)
 import type { Plugin } from "../content.config";
-import { readFormats, writtenFormats } from "./formats";
 
 export const TYPE_LABELS: Record<Plugin["plugin_types"][number], string> = {
   widget: "Widget",
@@ -29,9 +28,6 @@ export interface Fact {
 
 const one = (value: string | null | undefined): string[] => (value ? [value] : []);
 
-/** Requirements that come with every install; those under an extra are listed with it. */
-const baseRequirements = (p: Plugin) => p.requirements.filter((r) => !/\bextra\s*==/.test(r));
-
 const FACTS: Fact[] = [
   { label: "PyPI version", values: (p) => [p.version], fallback: "Unknown" },
   {
@@ -50,7 +46,7 @@ const FACTS: Fact[] = [
   { label: "Category", values: (p) => p.categories },
   {
     label: "Python versions",
-    values: (p) => (p.python_versions.length ? p.python_versions : one(p.requires_python)),
+    values: (p) => p.python_versions,
     fallback: "Not declared",
   },
   { label: "Operating systems", values: (p) => p.operating_systems, fallback: "Not declared" },
@@ -64,18 +60,18 @@ const FACTS: Fact[] = [
   {
     label: "Reads",
     applies: (p) => p.plugin_types.includes("reader"),
-    values: (p) => readFormats(p.reads),
+    values: (p) => p.read_formats,
     fallback: "No file extension declared",
     limit: 12,
   },
   {
     label: "Writes",
     applies: (p) => p.plugin_types.includes("writer"),
-    values: (p) => writtenFormats(p.writes),
+    values: (p) => p.write_formats,
     fallback: "No file extension declared",
     limit: 12,
   },
-  { label: "Requirements", values: baseRequirements, fallback: "None", limit: 12 },
+  { label: "Requirements", values: (p) => p.requirements, fallback: "None", limit: 12 },
   {
     label: "Extras",
     values: (p) => p.extras.map((extra) => extra.name),

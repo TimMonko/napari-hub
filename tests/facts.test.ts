@@ -15,10 +15,9 @@ const plugin = (overrides: Partial<Plugin> = {}): Plugin => ({
   plugin_types: [],
   categories: [],
   python_versions: [],
-  requires_python: null,
   operating_systems: [],
-  reads: [],
-  writes: [],
+  read_formats: [],
+  write_formats: [],
   widgets: [],
   sample_data: [],
   requirements: [],
@@ -46,11 +45,11 @@ describe("factsFor", () => {
   test("Reads and Writes show only for readers and writers", () => {
     expect(shown(plugin({ plugin_types: ["widget"] }))).not.toHaveProperty("Reads");
     expect(shown(plugin({ plugin_types: ["widget"] }))).not.toHaveProperty("Writes");
-    const io = shown(plugin({ plugin_types: ["reader", "writer"], reads: ["*.TIF"], writes: ["zarr"] }));
+    const io = shown(plugin({ plugin_types: ["reader", "writer"], read_formats: [".tif"], write_formats: [".zarr"] }));
     expect(io).toMatchObject({ Reads: [".tif"], Writes: [".zarr"] });
   });
   test("a reader of any path reads, but declares no extension", () => {
-    expect(shown(plugin({ plugin_types: ["reader"], reads: ["*"] }))).toHaveProperty(
+    expect(shown(plugin({ plugin_types: ["reader"], read_formats: [] }))).toHaveProperty(
       "Reads",
       "No file extension declared",
     );

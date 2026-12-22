@@ -6,7 +6,6 @@
 // it.
 import type { Plugin } from "../content.config";
 import { TYPE_LABELS } from "./facts";
-import { readFormats, writtenFormats } from "./formats";
 
 const SORTS = ["best", "updated", "released", "name"] as const;
 export type Sort = (typeof SORTS)[number];
@@ -68,8 +67,8 @@ export function cardAttributes(plugin: Plugin): Record<string, string> {
     "data-released": plugin.first_released ?? "",
     "data-types": plugin.plugin_types.join(" "),
     "data-python": plugin.python_versions.join(" "),
-    "data-reads": readFormats(plugin.reads).join(" "),
-    "data-writes": writtenFormats(plugin.writes).join(" "),
+    "data-reads": plugin.read_formats.join(" "),
+    "data-writes": plugin.write_formats.join(" "),
     "data-conda": plugin.latest_conda ? "yes" : "",
   };
 }

@@ -124,7 +124,6 @@ src/
   lib/
     facts.ts                 the facts a plugin page lists, in order
     finder.ts                the home page's filters, sorts and address state
-    formats.ts               file formats from reader patterns and writer extensions
     search.ts                what Pagefind indexes for a plugin
     paths.ts                 links that respect the base path
     thumbnails.ts            a plugin's thumbnail, if scripts/thumbnails.py made one
@@ -146,7 +145,7 @@ scripts/
   serve.mjs                  serves dist/ as GitHub Pages does, for the checks
   thumbnails.py              README thumbnails for the rows (pixi run thumbnails)
   pyproject.toml             ruff and pyrefly settings for these scripts (not a package)
-tests/                       vitest: facts, filters, formats, the records loader, and the schema against plugin-api's
+tests/                       vitest: facts, filters, the records loader, and the schema against plugin-api's
 ```
 
 Everything git ignores is listed, with the command that makes it, in the

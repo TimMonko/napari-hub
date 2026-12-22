@@ -194,9 +194,14 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     font-size: 1.125rem;
     box-shadow: 0 0 0 5px var(--napari-navbar);
   }
+  /* Focus adds an accent ring right outside the navbar one, drawn the same
+     way so the corners match. The transparent outline shows in forced
+     colours (Windows high contrast), where shadows are not drawn. */
   .search-form input:focus {
-    outline: 3px solid var(--napari-color-accent);
-    outline-offset: 6px;
+    outline: 3px solid transparent;
+    box-shadow:
+      0 0 0 5px var(--napari-navbar),
+      0 0 0 8px var(--napari-color-accent);
     border-color: var(--napari-color-accent);
   }
   .search-icon {

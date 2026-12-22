@@ -119,29 +119,27 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
     </label>
   </section>
 
-  <div class="list-head">
-    <div class="bar">
-      <p class="count" role="status" aria-live="polite" tabindex="-1">
-        {plugins.length} plugins
-      </p>
-      <div class="sort">
-        <label for="sort">Sort</label>
-        <select id="sort" name="sort">
-          <option value="best">Best match</option>
-          <option value="updated" selected>
-            Recently updated
-          </option>
-          <option value="released">Newest</option>
-          <option value="name">Name</option>
-        </select>
-      </div>
+  <div class="bar">
+    <p class="count" role="status" aria-live="polite" tabindex="-1">
+      {plugins.length} plugins
+    </p>
+    <div class="sort">
+      <label for="sort">Sort</label>
+      <select id="sort" name="sort">
+        <option value="best">Best match</option>
+        <option value="updated" selected>
+          Recently updated
+        </option>
+        <option value="released">Newest</option>
+        <option value="name">Name</option>
+      </select>
     </div>
-    <div class="active" role="group" aria-label="Filters in use" hidden>
-      <ul class="chips"></ul>
-      <button type="button" class="clear">
-        Clear filters
-      </button>
-    </div>
+  </div>
+  <div class="active" role="group" aria-label="Filters in use" hidden>
+    <ul class="chips"></ul>
+    <button type="button" class="clear">
+      Clear filters
+    </button>
   </div>
   <ol class="cards" id="plugins">
     {plugins.map((plugin) => (
@@ -414,25 +412,20 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
   @media (min-width: 60.01rem) {
     .finder {
       display: grid;
-      grid-template: "search search" auto "filters head" auto "filters cards" 1fr / 15rem minmax(0, 1fr);
+      grid-template: "search search" auto "filters bar" auto "filters active" auto "filters cards" 1fr / 15rem minmax(
+          0,
+          1fr
+        );
       column-gap: 2.5rem;
     }
     .search {
       grid-area: search;
     }
-    /* The count, sort and chips stay below the search too, beside the
-       filters; on a phone only the search does, to leave room for cards. */
-    .list-head {
-      grid-area: head;
-      position: sticky;
-      z-index: 1;
-      top: 6.25rem;
-      background: var(--napari-color-background);
-      /* Fill the gap up to the search, so cards don't show between. */
-      box-shadow: 0 -1.5rem 0 var(--napari-color-background);
+    .bar {
+      grid-area: bar;
     }
-    :global(html:has(.finder)) {
-      scroll-padding-top: 11rem;
+    .active {
+      grid-area: active;
     }
     .cards {
       grid-area: cards;

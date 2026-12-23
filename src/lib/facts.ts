@@ -1,4 +1,5 @@
 // What the hub says about a plugin, in order, as the plugin page's facts.
+// (The home page's filters are in lib/finder.ts.)
 import type { Plugin } from "../content.config";
 
 export const TYPE_LABELS: Record<Plugin["plugin_types"][number], string> = {

@@ -1,7 +1,9 @@
 ---
 // One plugin in a list: what you need to decide whether to open it.
+// The data-* attributes are what the filters read (lib/finder.ts).
 import type { Plugin } from "../content.config";
 import { TYPE_LABELS } from "../lib/facts";
+import { cardAttributes } from "../lib/finder";
 import { href } from "../lib/paths";
 
 interface Props {
@@ -10,7 +12,7 @@ interface Props {
 const { plugin } = Astro.props;
 ---
 
-<li class="card">
+<li class="card" {...cardAttributes(plugin)}>
   <div>
     <h3>
       <a href={href(`plugins/${plugin.name}`)}>{plugin.display_name}</a>

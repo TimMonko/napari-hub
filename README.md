@@ -32,6 +32,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | [docs/deploying.md](docs/deploying.md) | Where the site goes, and pull request previews |
 | [docs/look.md](docs/look.md) | Colours, icons and the logo, and where they come from |
 | [docs/data.md](docs/data.md) | What we read from plugin-api, and how it's shown |
+| [docs/search.md](docs/search.md) | How search and the filters work |
 
 ## Where things are
 
@@ -47,6 +48,7 @@ src/
   lib/                  plain functions
     paths.ts            links that work under any base path
     facts.ts            what we say about a plugin
+    finder.ts           the filter and sort rules
   styles/global.css     the one global stylesheet
   brand/                made by scripts/brand.py
 scripts/                build steps and checks

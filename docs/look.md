@@ -19,3 +19,9 @@ measures, and plain elements. Every component styles itself in a scoped `<style>
 **Need a colour?** Use one of napari's roles, such as `--napari-color-text-muted`.
 If none fits, add the role to napari-sphinx-theme's `brand/napari-tokens.css`, so
 every napari site has it. Icons work the same way.
+
+## Light and dark
+
+Each colour is written once with `light-dark()`, and `color-scheme` picks the side.
+It follows the reader's system unless they use the switch in the header, which sets
+`data-theme`. Browsers without `light-dark()` get light mode.

@@ -8,6 +8,7 @@
 | `pixi run lint` | Files, formatting and unused code, with every hook in `prek.toml` |
 | `pixi run check` | Types (`astro check`) |
 | `pixi run build` | The site builds |
+| `pixi run check-pages` | The last build in Chromium: accessibility, behaviour, weight |
 
 ## Lint
 
@@ -30,3 +31,19 @@ of your commits.
 Two more workflows check the workflows themselves, as in napari/napari:
 `zizmor.yml` (security) and `jactionlint.yml` (correctness). Locally:
 `uvx zizmor .github` and `uvx jactionlint`.
+
+## Pages
+
+`scripts/check-pages.mjs` opens the built site in Chromium. Download that once
+with `pixi run browsers`; CI uses the runner's Chrome.
+
+- **Accessibility:** axe (WCAG 2.2 A and AA, and axe's best practices), in light
+  and dark mode, wide and on a phone.
+- **Behaviour:** what people click and type works, and no page has a script error.
+- **Weight:** a page loads at most 40 kB of our own CSS and JavaScript, and its
+  layout shifts less than 0.1 while loading. Lighthouse judges the same things.
+
+Requests to other sites are blocked, so the checks don't depend on them.
+
+The checks of the build read `HUB_BASE` like the build does, so a build for
+`/napari-hub/` is checked under that path.

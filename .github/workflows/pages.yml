@@ -34,6 +34,14 @@ jobs:
         run: pixi run build
         env:
           HUB_BASE: /napari-hub/
+      # A build that fails its own checks isn't deployed: the site stays on
+      # the last good one. The scheduled run is the first to see new records, so
+      # this is where they are checked.
+      - name: Accessibility (axe) and behaviour
+        run: pixi run check-pages
+        env:
+          HUB_BASE: /napari-hub/
+          CHECK_PAGES_CHANNEL: chrome # the runner's
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site

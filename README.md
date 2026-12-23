@@ -19,6 +19,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | `pixi run format` | Fix and format the code |
 | `pixi run lint` | File checks, formatting, unused code |
 | `pixi run check` | Check the types |
+| `pixi run check-pages` | Check the last build in Chromium (`pixi run browsers` downloads that, once) |
 | `pixi run hooks` | Run the lint hooks on each of your commits (once per clone) |
 | `pixi run brand` | Copy napari's colours, icons and logo into `src/brand/` (the other tasks run it) |
 
@@ -37,6 +38,7 @@ src/
   pages/                a file per address
     index.astro         home
   layouts/Base.astro    every page's frame
+  components/           the pieces pages are made of; each styles itself
   lib/                  plain functions
     paths.ts            links that work under any base path
   styles/global.css     the one global stylesheet

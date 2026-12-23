@@ -3,6 +3,8 @@
 import "../styles/global.css";
 // The logo; a standalone SVG has no color-scheme, so it shows its light colours.
 import favicon from "../brand/logo.svg?url";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import { pagePath } from "../lib/paths";
 
 interface Props {
@@ -36,10 +38,21 @@ const canonical = new URL(pagePath(Astro.url.pathname), Astro.site);
     <link rel="icon" href={favicon} type="image/svg+xml" />
     <meta name="theme-color" content="#80d1ff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#4d485c" media="(prefers-color-scheme: dark)" />
+    {/* The saved theme, before the first paint, so the page doesn't flash. */}
+    <script is:inline>
+      try {
+        const t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch {
+        // Storage blocked: follow the OS.
+      }
+    </script>
   </head>
   <body>
+    <SiteHeader />
     <main>
       <slot />
     </main>
+    <SiteFooter>Plugin data from the napari plugin API.</SiteFooter>
   </body>
 </html>

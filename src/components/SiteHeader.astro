@@ -1,0 +1,60 @@
+---
+// napari.org's navbar: the logo, the site's pages, the theme toggle.
+import { href, pagePath } from "../lib/paths";
+import Logo from "./Logo.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+const nav = [
+  { label: "Browse plugins", url: href() },
+  { label: "Plugin docs", url: "https://napari.org/stable/plugins/" },
+];
+const here = pagePath(Astro.url.pathname);
+---
+
+<header class="site-header">
+  <a class="site-title" href={href()}>
+    <Logo />
+    napari hub
+  </a>
+  <nav aria-label="Site">
+    {nav.map((item) => (
+      <a href={item.url} aria-current={item.url === here ? "page" : undefined}>
+        {item.label}
+      </a>
+    ))}
+  </nav>
+  <ThemeToggle />
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    flex-wrap: wrap;
+    padding: 0.5rem var(--gutter);
+    background: var(--napari-navbar);
+    color: var(--napari-navbar-text);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .site-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  nav {
+    display: flex;
+    gap: 1.5rem;
+    margin-inline-start: auto;
+  }
+  nav a:hover,
+  nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+</style>

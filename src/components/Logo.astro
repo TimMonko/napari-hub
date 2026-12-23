@@ -1,0 +1,28 @@
+---
+// The napari logo, inline: napari-resources' "auto" logo writes its
+// light/dark colours as light-dark(), so it follows the page's
+// color-scheme (OS or toggle) like every other colour.
+import svg from "../brand/logo.svg?raw";
+
+interface Props {
+  size?: string;
+}
+const { size = "2rem" } = Astro.props;
+// Drop the XML declaration; the page labels the logo, so hide it from
+// screen readers.
+const inline = svg.replace(/^<\?xml[^>]*>\s*/, "").replace("<svg ", '<svg aria-hidden="true" focusable="false" ');
+---
+
+<span class="logo" style={`--size: ${size}`}>
+  <Fragment set:html={inline} />
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+  }
+  .logo :global(svg) {
+    width: var(--size);
+    height: var(--size);
+  }
+</style>

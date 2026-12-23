@@ -1,6 +1,7 @@
 // @ts-check
 // The napari hub, built with Astro: a static site from plugin-api's records.
 import { defineConfig } from "astro/config";
+import pagefind from "./integrations/pagefind";
 
 const base = process.env.HUB_BASE ?? "/";
 
@@ -18,6 +19,7 @@ export default defineConfig({
   // plugin authors' HTML (sanitized by plugin-api), so even if something
   // slipped through, a script in the page doesn't run unless it's the site's
   // own (hashed by Astro).
+  // Pagefind needs 'wasm-unsafe-eval'.
   // Images and videos may come from anywhere, and style attributes (README image sizes,
   // the logo's --size) are allowed.
   // (The build warns that 'self' doesn't apply to style attributes: right,
@@ -32,11 +34,12 @@ export default defineConfig({
         "base-uri 'self'",
         "form-action 'self'",
       ],
-      scriptDirective: { resources: ["'self'"] },
+      scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"] },
       styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: "attribute" }] },
     },
   },
   // No Markdown pages, so no Shiki (its inline styles don't fit the CSP).
   // READMEs come highlighted by plugin-api (Pygments classes).
   markdown: { syntaxHighlight: false },
+  integrations: [pagefind()],
 });

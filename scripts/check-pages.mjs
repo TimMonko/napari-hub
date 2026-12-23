@@ -155,6 +155,71 @@ const expect = (condition, message) => {
   if (!condition) throw new Error(message);
 };
 
+await behaviour("search ranks and narrows the cards", async () => {
+  const { page, close: done } = await open("");
+  const current = await page.locator('.site-header [aria-current="page"]').textContent();
+  expect(current === "Browse plugins", `header marks ${current} as this page`);
+  const total = await page.locator("#plugins > li").count();
+  await page.locator("#q").fill("segmentation");
+  await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
+  const shown = await page.locator("#plugins > li:not([hidden])").count();
+  expect(shown > 0 && shown < total, `${shown} of ${total} cards shown`);
+  expect(new URL(page.url()).searchParams.get("q") === "segmentation", "search not in the address");
+  await done();
+});
+
+await behaviour("a search that can't load says so, and the next one works", async () => {
+  const { page, close: done } = await open("");
+  const says = (text) => page.locator(".count", { hasText: text }).waitFor({ timeout: 15_000 });
+  await page.locator("#q").fill("segmentation");
+  await says("match “segmentation”");
+  await page.context().route("**/pagefind/**", (route) => route.abort());
+  await page.locator("#q").fill("zebrafish");
+  await says("Search isn't available");
+  await page.context().unroute("**/pagefind/**");
+  await page.locator("#q").fill("tracking");
+  await says("match “tracking”");
+  expect((await page.locator("#plugins > li:not([hidden])").count()) > 0, "no plugin found");
+  await done();
+});
+
+await behaviour("further down, the search is in view and a new one starts at the top", async () => {
+  for (const width of [1280, 390]) {
+    const { page, close: done } = await open("", { width });
+    await page.evaluate(() => scrollTo(0, 5000));
+    await page.locator("#q").click({ timeout: 2_000 });
+    expect((await page.evaluate(() => scrollY)) > 4000, `${width}px: the search scrolled away`);
+    await page.locator("#q").pressSequentially("tracking");
+    await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
+    const { top } = await page
+      .locator("#plugins > li:not([hidden])")
+      .first()
+      .evaluate((li) => li.getBoundingClientRect());
+    expect(top > 0 && top < 900, `${width}px: the first result is at ${top}px`);
+    await done();
+  }
+});
+
+await behaviour("with scripting off, the list without the controls", async () => {
+  const { page, close: done } = await open("", { scripting: false });
+  expect(await page.locator("#plugins > li").first().isVisible(), "no plugins");
+  expect(await page.locator("#q").isHidden(), "the search is shown");
+  await done();
+});
+
+await behaviour('"/" focuses the search box; Ctrl+/ and typing elsewhere don\'t', async () => {
+  for (const [p, box] of [["", "#q"]]) {
+    const { page, close: done } = await open(p);
+    const focused = () => page.evaluate(() => document.activeElement?.id ?? "");
+    await page.keyboard.press("Control+/");
+    expect((await focused()) !== box.slice(1), `${p || "home"}: Ctrl+/ focused the search`);
+    await page.keyboard.press("/");
+    expect((await focused()) === box.slice(1), `${p || "home"}: "/" didn't focus the search`);
+    expect((await page.locator(box).inputValue()) === "", `${p || "home"}: "/" was typed into the box`);
+    await done();
+  }
+});
+
 await behaviour("theme toggle cycles and is remembered", async () => {
   const { page, close: done } = await open("");
   const toggle = page.locator(".theme-toggle");

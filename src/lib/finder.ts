@@ -1,12 +1,14 @@
 // The home page's filters and sorting, as plain functions: the cards carry
 // their data as data-* attributes (cardAttributes, at build time), the
 // browser reads them back (readCard) and keeps the ones that match.
+// Pagefind only ranks: a search gives result ids, pagefind/ids.json maps
+// them to plugin names.
 // Kept apart from the page script so vitest can test it.
 import type { Plugin } from "../content.config";
 import { TYPE_LABELS } from "./facts";
 
 const SORTS = ["best", "updated", "released", "name"] as const;
-type Sort = (typeof SORTS)[number];
+export type Sort = (typeof SORTS)[number];
 const FORMAT_MODES = ["any", "reads", "writes"] as const;
 type FormatMode = (typeof FORMAT_MODES)[number];
 

@@ -41,6 +41,7 @@ src/
   pages/                a file per address
     index.astro         home
     plugins/[name].astro  one page per plugin
+    pagefind-records.json.ts  what the search index reads (deleted after the build)
   layouts/Base.astro    every page's frame
   components/           the pieces pages are made of; each styles itself
   content.config.ts     the fields we use from plugin-api's records
@@ -49,8 +50,11 @@ src/
     paths.ts            links that work under any base path
     facts.ts            what we say about a plugin
     finder.ts           the filter and sort rules
+    search.ts           what Pagefind indexes for a plugin
+  scripts/              what runs in the browser: search and filters
   styles/global.css     the one global stylesheet
   brand/                made by scripts/brand.py
+integrations/pagefind.ts  builds the search index after the pages
 scripts/                build steps and checks
 tests/                  unit tests
 astro.config.mjs        Astro's settings

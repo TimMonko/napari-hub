@@ -50,6 +50,7 @@ with `pixi run browsers`; CI uses the runner's Chrome.
 - **Behaviour:** what people click and type works, and no page has a script error.
 - **Weight:** a page loads at most 40 kB of our own CSS and JavaScript, and its
   layout shifts less than 0.1 while loading. Lighthouse judges the same things.
+  Pagefind's 90 kB, README images and the HTML aren't counted.
 
 Requests to other sites are blocked, so the checks don't depend on them.
 

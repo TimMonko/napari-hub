@@ -21,6 +21,7 @@ Use the pixi tasks rather than npm or astro directly: they install the packages 
 
 Start the dev server with `pixi run dev` (http://localhost:4321) as a background
 process, and stop it when done.
+Search works on it only after one `pixi run build`.
 
 ## Documentation
 
@@ -30,3 +31,4 @@ Astro: https://docs.astro.build. The guides that apply here:
 - [Astro components](https://docs.astro.build/en/basics/astro-components/)
 - [Content collections and loaders](https://docs.astro.build/en/guides/content-collections/) (`src/content.config.ts`, `src/loaders/`)
 - [Styling](https://docs.astro.build/en/guides/styling/) (scoped `<style>`)
+- [Integrations](https://docs.astro.build/en/reference/integrations-reference/) (`integrations/pagefind.ts`)

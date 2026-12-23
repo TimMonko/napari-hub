@@ -9,6 +9,19 @@ Each row carries what the filters need as `data-*` attributes. The rules are pla
 functions in `src/lib/finder.ts`, so they can be tested without a browser. The
 choices can be written as an address (`?pluginType=reader&python=3.12`) and read
 back, so a link shows the same list.
+`src/scripts/finder.ts` connects the rules to the page.
 
 To add a filter: add it to the state, `matches`, `readState`, `writeState` and
 `cardAttributes` in `src/lib/finder.ts`, with a test.
+
+## Search
+
+[Pagefind](https://pagefind.app) makes a search index when the site is built, so
+there is no search server. `integrations/pagefind.ts` indexes one small document per
+plugin: its name and summary count most, then its authors and README.
+
+Pagefind only decides which plugins match, and in what order. `pagefind/ids.json`
+says which plugin each result is, so a search fetches nothing per result. The build
+fails unless every plugin has a page, a row and a search entry.
+
+`pixi run dev` uses the last build's index, so run `pixi run build` once first.

@@ -13,6 +13,7 @@ back, so a link shows the same list.
 
 To add a filter: add it to the state, `matches`, `readState`, `writeState` and
 `cardAttributes` in `src/lib/finder.ts`, with a test.
+Then add its control to `src/components/Finder.astro` and `src/scripts/finder.ts`.
 
 ## Search
 

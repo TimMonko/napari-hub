@@ -13,7 +13,7 @@ const FORMAT_MODES = ["any", "reads", "writes"] as const;
 type FormatMode = (typeof FORMAT_MODES)[number];
 
 /** The quick choices for "updated": their days and labels. */
-const PERIODS = {
+export const PERIODS = {
   month: { days: 30, label: "Past month" },
   "6months": { days: 182, label: "Past 6 months" },
   year: { days: 365, label: "Past year" },

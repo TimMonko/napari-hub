@@ -96,6 +96,7 @@ async function open(p, { theme, width = 1280, height = 900, scripting = true, me
 async function scan(name, p, options = {}) {
   const { page, errors, close: done } = await open(p, options);
   try {
+    if (options.before) await options.before(page);
     const builder = new AxeBuilder({ page }).withTags(TAGS);
     // The home page's rows all come from one template: the first 24 are
     // enough, and all 720 made each home scan take 15 s instead of 2.
@@ -122,7 +123,15 @@ const scans = [];
 const queue = (name, p, options) => scans.push({ name, run: () => scan(name, p, options) });
 for (const theme of ["light", "dark"]) {
   queue(`home (${theme})`, "", { theme });
+  queue(`home, filters in use (${theme})`, "?pluginType=reader&python=3.12&updatedSince=year&conda=yes", {
+    theme,
+  });
   queue(`home, phone (${theme})`, "", { theme, width: 390 });
+  queue(`home, phone, filters open (${theme})`, "", {
+    theme,
+    width: 390,
+    before: (page) => page.locator(".filters-button").click(),
+  });
   for (const plugin of plugins) queue(`${plugin.path}, ${plugin.why} (${theme})`, plugin.path, { theme });
 }
 // Each scan has its own browser context, so a few run at once; their
@@ -183,6 +192,59 @@ await behaviour("a search that can't load says so, and the next one works", asyn
   await done();
 });
 
+await behaviour("a click on a plugin works right after typing a file format", async () => {
+  const { page, close: done } = await open("");
+  await page.locator("#format").fill("tif");
+  await page.evaluate(() => scrollTo(0, 1500));
+  const plugins = page.locator("#plugins > li:not([hidden]) h3 a");
+  const inView = await plugins.evaluateAll((links) =>
+    links.findIndex((link) => link.getBoundingClientRect().top > innerHeight / 2),
+  );
+  const { x, y } = await plugins.nth(inView).boundingBox();
+  const address = await plugins.nth(inView).getAttribute("href");
+  await page.mouse.click(x + 5, y + 5);
+  await page.waitForURL((u) => u.pathname === address, { timeout: 5_000 });
+  await done();
+});
+
+await behaviour("filters and search from the address", async () => {
+  const { page, close: done } = await open("?q=tiff&pluginType=reader&sort=name");
+  await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
+  const types = await page
+    .locator("#plugins > li:not([hidden])")
+    .evaluateAll((cards) => cards.map((c) => c.dataset.types));
+  expect(types.length > 0 && types.every((t) => t.split(" ").includes("reader")), "a non-reader is shown");
+  const titles = await page
+    .locator("#plugins > li:not([hidden])")
+    .evaluateAll((cards) => cards.map((c) => c.dataset.title));
+  expect(titles.join("\n") === [...titles].sort((a, b) => a.localeCompare(b)).join("\n"), "not sorted by name");
+  expect((await page.locator("#sort").inputValue()) === "name", "sort control doesn't show name");
+  await done();
+});
+
+await behaviour("a short window can scroll to the last filter, at the top of the page and further down", async () => {
+  const { page, close: done } = await open("", { height: 420 });
+  const last = page.locator(".filters input[name=conda]");
+  const inView = () =>
+    last.evaluate((box) => {
+      const { top, bottom, left } = box.getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight && document.elementFromPoint(left + 2, (top + bottom) / 2) === box;
+    });
+  for (const start of [0, 3000]) {
+    await page.evaluate((y) => scrollTo(0, y), start);
+    await page.locator(".filters").evaluate((filters) => (filters.scrollTop = 0));
+    expect(!(await inView()), "the window isn't short enough to test");
+    const { x, y } = await page.locator(".filters").boundingBox();
+    await page.mouse.move(x + 100, Math.max(y, 0) + 60);
+    for (let i = 0; i < 20 && !(await inView()); i++) {
+      await page.mouse.wheel(0, 100);
+      await page.evaluate(() => new Promise((frame) => requestAnimationFrame(() => requestAnimationFrame(frame))));
+    }
+    expect(await inView(), `the wheel doesn't reach the last filter from ${start}px`);
+  }
+  await done();
+});
+
 await behaviour("further down, the search is in view and a new one starts at the top", async () => {
   for (const width of [1280, 390]) {
     const { page, close: done } = await open("", { width });
@@ -196,14 +258,76 @@ await behaviour("further down, the search is in view and a new one starts at the
       .first()
       .evaluate((li) => li.getBoundingClientRect());
     expect(top > 0 && top < 900, `${width}px: the first result is at ${top}px`);
+    if (width === 390) {
+      await page.evaluate(() => scrollTo(0, 3000));
+      await page.locator(".filters-button").click({ timeout: 2_000 });
+      const box = await page.locator(".filters").boundingBox();
+      expect(box.y >= 0 && box.y < 400, `the filters open at ${box.y}px`);
+    }
     await done();
   }
+});
+
+await behaviour("filters in use: each can be removed, by keyboard too", async () => {
+  const { page, close: done } = await open("?pluginType=reader&python=3.12&conda=yes");
+  const chips = page.locator(".chips button");
+  expect((await chips.count()) === 3, `${await chips.count()} chips for 3 filters`);
+  await page.getByRole("button", { name: "Remove Reader" }).click();
+  expect(!(await page.locator("input[value=reader]").isChecked()), "Reader is still ticked");
+  expect(
+    (await page.evaluate(() => document.activeElement.textContent)).includes("Python 3.12"),
+    "focus isn't on the next chip",
+  );
+  await page.keyboard.press("Enter");
+  expect((await page.locator("#python").inputValue()) === "", "Python is still set");
+  await page.keyboard.press("Enter");
+  expect(await page.locator(".active").isHidden(), "an empty row is left");
+  expect(await page.locator(".count").evaluate((count) => count === document.activeElement), "focus is lost");
+  expect(new URL(page.url()).search === "", "filters left in the address");
+  await done();
+});
+
+await behaviour("an option's count is what choosing it shows", async () => {
+  const { page, close: done } = await open("?q=tracking&updatedSince=year");
+  await page.locator('#plugins[data-state="results"]').waitFor({ timeout: 15_000 });
+  for (const option of ["input[value=reader]", "input[name=conda]"]) {
+    const n = await page
+      .locator("label", { has: page.locator(option) })
+      .locator(".n")
+      .textContent();
+    await page.locator(option).check();
+    const shown = await page.locator("#plugins > li:not([hidden])").count();
+    expect(String(shown) === n, `${option} says ${n}, shows ${shown}`);
+  }
+  await done();
+});
+
+await behaviour("updated: a period, then a date", async () => {
+  const { page, close: done } = await open("");
+  const oldest = () =>
+    page.locator("#plugins > li:not([hidden])").evaluateAll((cards) => cards.map((c) => c.dataset.updated).sort()[0]);
+  await page.locator("#period").selectOption("year");
+  expect(
+    (await oldest()) >= new Date(Date.now() - 366 * 86_400_000).toISOString().slice(0, 10),
+    `${await oldest()} in the past year`,
+  );
+  expect(new URL(page.url()).searchParams.get("updatedSince") === "year", "period not in the address");
+  await page.locator("#period").selectOption("date");
+  await page.locator("#updatedSince").fill("2024-01-01");
+  await page.locator("#updatedSince").dispatchEvent("change");
+  expect((await oldest()) >= "2024-01-01", "an older plugin is shown");
+  await page.reload();
+  expect((await page.locator("#updatedSince").inputValue()) === "2024-01-01", "date not read from the address");
+  await page.locator(".clear").click();
+  expect((await page.locator("#period").inputValue()) === "", "clearing keeps the date");
+  await done();
 });
 
 await behaviour("with scripting off, the list without the controls", async () => {
   const { page, close: done } = await open("", { scripting: false });
   expect(await page.locator("#plugins > li").first().isVisible(), "no plugins");
-  expect(await page.locator("#q").isHidden(), "the search is shown");
+  for (const control of ["#q", "#filters", "#sort"])
+    expect(await page.locator(control).isHidden(), `${control} is shown`);
   await done();
 });
 

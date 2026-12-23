@@ -10,15 +10,43 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview --port 8205",
+    "check": "astro check",
     "astro": "astro"
   },
   "dependencies": {
     "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
+    "knip": "^6.56.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   },
   "overrides": {
     "svgo": {
       "css-select": "^7.0.0",
       "css-what": "^8.1.0"
     }
+  },
+  "prettier": {
+    "printWidth": 120,
+    "plugins": [
+      "prettier-plugin-astro"
+    ],
+    "overrides": [
+      {
+        "files": "*.astro",
+        "options": {
+          "parser": "astro"
+        }
+      }
+    ]
   }
 }

@@ -11,6 +11,8 @@ platforms = ["win-64", "linux-64", "osx-arm64"]
 
 [dependencies]
 nodejs = ">=22.23.4"
+# Formatting and checks: `pixi run format`, `pixi run lint`, `pixi run hooks`.
+prek = ">=0.6.1,<0.7"
 
 [activation.env]
 # Astro sends anonymous usage data from every build unless this is set.
@@ -23,5 +25,9 @@ ASTRO_TELEMETRY_DISABLED = "1"
 install = { cmd = "npm ci", inputs = ["package.json", "package-lock.json"], outputs = ["node_modules/.package-lock.json"], description = "Install Astro and the other npm packages, as package-lock.json has them" }
 dev = { cmd = "npm run dev", depends-on = ["install"], description = "Serve the site with live reload" }
 build = { cmd = "npm run build", depends-on = ["install"], description = "Build dist/" }
+check = { cmd = "npm run check", depends-on = ["install"], description = "Type-check with astro check" }
 preview = { cmd = "npm run preview", depends-on = ["build"], description = "Build, then serve dist/ on http://localhost:8205" }
 serve = { cmd = "npm run preview", description = "Serve the last build on http://localhost:8205" }
+format = { cmd = "npx eslint --fix . && npx prettier --write .", depends-on = ["install"], description = "Fix and format the code: eslint and prettier" }
+lint = { cmd = "prek run --all-files", depends-on = ["install"], description = "Every hook in prek.toml on every file (file checks, eslint, knip, prettier), as CI runs it" }
+hooks = { cmd = "prek install --scope repo", depends-on = ["install"], description = "Run the prek hooks on each commit, in this clone and its worktrees (once per clone)" }

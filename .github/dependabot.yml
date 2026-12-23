@@ -1,0 +1,31 @@
+# Weekly pull requests for the npm packages (package.json and its lockfile)
+# and the actions the workflows pin by commit. One grouped pull request each
+# for minor and patch updates; a major update comes on its own. pixi's
+# packages (Node and the other tools) aren't covered:
+# `pixi update`, see README.md, "Versions". A release is proposed after a
+# week (cooldown), so a bad or compromised one has time to be pulled.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        update-types: [minor, patch]
+    ignore:
+      # @astrojs/check (astro check) supports TypeScript up to 6; remove this
+      # once it supports 7 (checked 2026-12-21).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        update-types: [minor, patch]

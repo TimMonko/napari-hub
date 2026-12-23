@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jdx/jactionlint/main/schema/jactionlint-config.json
+# Settings for jactionlint (https://jactionlint.jdx.dev/config), run by
+# .github/workflows/jactionlint.yml. Security rules are zizmor's.
+profile: correctness

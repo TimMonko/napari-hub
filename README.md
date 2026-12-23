@@ -14,6 +14,16 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | `pixi run build` | Build the site into `dist/` |
 | `pixi run preview` | Build, then serve it on http://localhost:8205 |
 | `pixi run serve` | Serve the last build on http://localhost:8205 |
+| `pixi run format` | Fix and format the code |
+| `pixi run lint` | File checks, formatting, unused code |
+| `pixi run check` | Check the types |
+| `pixi run hooks` | Run the lint hooks on each of your commits (once per clone) |
+
+## Read more
+
+| Page | Says |
+|---|---|
+| [docs/checks.md](docs/checks.md) | What CI checks, and how to run it here |
 
 ## Where things are
 
@@ -35,13 +45,17 @@ Two lockfiles pin everything:
 
 - **npm** (`package-lock.json`): Astro and the other npm packages. To add or update one,
   `pixi run npm install <package>` and commit `package.json` with the lockfile.
+  Dependabot opens a pull request each week, for releases at least a week old.
 - **pixi** (`pixi.lock`): Node and the other tools. `pixi update` moves them all,
   `pixi update <name>` one.
+  A pull request does it each month (`update-pixi.yml`); GitHub holds its checks until
+  a maintainer approves them.
 
 To know when updating:
 
 - `overrides` in `package.json` moves svgo's `css-select` and `css-what`, because the
   versions svgo asks for have advisories. Drop it once svgo has `css-select` 7.
+- TypeScript stays at 6 until `@astrojs/check` supports 7.
 
 ## License
 

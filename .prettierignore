@@ -1,0 +1,6 @@
+# Prettier also skips what .gitignore lists (made files).
+# Lockfiles are written by npm and pixi.
+package-lock.json
+pixi.lock
+# Markdown is written by hand: tables and line breaks stay as they are.
+*.md

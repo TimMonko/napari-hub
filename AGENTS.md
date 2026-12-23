@@ -1,6 +1,7 @@
 ## This project
 
 Read `README.md` first: what the site is, how to run it, and where each piece lives.
+`docs/` has a page on each part; a change to one updates its page.
 Use the pixi tasks rather than npm or astro directly: they install the packages first.
 
 - Add commands as pixi tasks, with a description, not as shell scripts. A step that
@@ -9,6 +10,8 @@ Use the pixi tasks rather than npm or astro directly: they install the packages 
 - Add or update an npm package with `pixi run npm install <package>` and commit
   `package.json` and `package-lock.json` together. `pixi run install` is `npm ci`, which
   only installs what the lockfile has.
+- Run `pixi run format` after editing. Before calling a change done, run the checks in
+  `docs/checks.md`, in that order.
 
 ## Development
 

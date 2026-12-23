@@ -1,0 +1,37 @@
+name: Checks
+
+# Lints, type-checks, tests and builds the hub, then checks the build.
+# docs/checks.md says what each does and how to run it locally.
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          manifest-path: pixi.toml
+          cache: false
+      - name: prek hooks (files, formatting, unused code)
+        run: pixi run lint
+      - name: Type-check
+        run: pixi run check
+      - name: Build
+        run: pixi run build

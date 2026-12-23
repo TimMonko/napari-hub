@@ -1,0 +1,75 @@
+# Git hooks, run by prek (https://prek.j178.dev): `pixi run hooks` once per
+# clone, then they run on each commit's files; `pixi run lint` runs them on
+# every file, as CI does.
+#
+# The file checks are built into prek, so nothing is downloaded. The other tools
+# run through pixi, so each has one version: the one in pixi.lock or
+# package-lock.json.
+#:schema https://www.schemastore.org/prek.json
+
+[[repos]]
+repo = "builtin"
+
+[[repos.hooks]]
+id = "check-merge-conflict"
+
+[[repos.hooks]]
+id = "check-added-large-files"
+
+[[repos.hooks]]
+id = "check-case-conflict"
+
+[[repos.hooks]]
+id = "check-illegal-windows-names"
+
+[[repos.hooks]]
+id = "detect-private-key"
+
+[[repos.hooks]]
+id = "check-json"
+
+[[repos.hooks]]
+id = "check-toml"
+
+[[repos.hooks]]
+id = "check-yaml"
+
+[[repos.hooks]]
+id = "fix-byte-order-marker"
+
+[[repos.hooks]]
+id = "mixed-line-ending"
+args = ["--fix=lf"]
+
+[[repos.hooks]]
+id = "end-of-file-fixer"
+
+[[repos.hooks]]
+id = "trailing-whitespace"
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "eslint"
+name = "eslint"
+entry = "pixi run --frozen npx --no-install eslint --fix"
+language = "system"
+files = '\.(astro|ts|mjs|js)$'
+
+# Unused files, exports and npm packages; it reads the whole project.
+[[repos.hooks]]
+id = "knip"
+name = "knip"
+entry = "pixi run --frozen npx --no-install knip"
+language = "system"
+files = '\.(astro|ts|mjs|js|json)$'
+pass_filenames = false
+
+# Last, so it formats what the fixers above wrote.
+[[repos.hooks]]
+id = "prettier"
+name = "prettier"
+entry = "pixi run --frozen npx --no-install prettier --write --ignore-unknown"
+language = "system"
+files = '\.(astro|ts|mjs|js|json|css|ya?ml)$'

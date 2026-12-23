@@ -120,7 +120,14 @@ function render() {
     .sort((a, b) => order(cards.get(a)!, cards.get(b)!));
   const visible = new Set(shown);
   for (const li of items) li.hidden = !visible.has(li);
-  list.append(...shown); // moves them, in order, to the top
+  // Move only the cards out of order: a filter hides and shows them in
+  // place, and moving a card makes the browser lay it out again.
+  let next = list.firstElementChild as HTMLLIElement | null;
+  for (const li of shown) {
+    while (next?.hidden) next = next.nextElementSibling as HTMLLIElement | null;
+    if (li === next) next = next.nextElementSibling as HTMLLIElement | null;
+    else list.insertBefore(li, next);
+  }
   list.dataset.state = rank ? "results" : "browse"; // for tests and measuring
 
   const narrowed = rank || activeFilters(state).length;

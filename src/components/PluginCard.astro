@@ -48,13 +48,13 @@ const image = thumbnail(plugin.name);
 </li>
 
 <style>
+  /* No content-visibility: auto here: with it, Firefox (162) takes seconds
+     to show a filter's results on the deployed site. */
   .card {
     display: grid;
     gap: 0.35rem 2rem;
     padding: 1.1rem 0;
     border-top: 1px solid var(--napari-color-border);
-    content-visibility: auto; /* skip offscreen work */
-    contain-intrinsic-size: auto 7rem;
   }
   .thumbnail {
     margin-top: 0.5rem;

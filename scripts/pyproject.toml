@@ -13,6 +13,6 @@ target-version = "py313"
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.pyrefly]
-# Type-checks against pixi's environment, which has Pillow and the brand
-# packages.
+# Type-checks against pixi's environment, which has the packages
+# they import.
 project-includes = ["**/*.py"]

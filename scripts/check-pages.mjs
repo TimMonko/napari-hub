@@ -1,11 +1,11 @@
 // Check the built site in a browser (Chromium, through Playwright):
 //
-// - axe (WCAG 2.2 A and AA, and axe's best practices) on the home page,
-//   the 404 page and a few plugin pages, in light and dark mode. A plugin's
-//   README is its author's content, so it is left out of the scan;
-// - no script errors on those pages;
-// - search, filters from the address, the header search, the theme toggle
-//   and the 404 page's plugin search work.
+// - axe (WCAG 2.2 A and AA, and axe's best practices) in light and dark
+//   mode, with no script errors;
+// - what people click and type works;
+// - each page's own CSS and JavaScript stay small, and its layout still.
+//
+// docs/checks.md says more.
 //
 //   node scripts/check-pages.mjs        (pixi run check-pages, after a build)
 //
@@ -97,9 +97,11 @@ async function scan(name, p, options = {}) {
   const { page, errors, close: done } = await open(p, options);
   try {
     if (options.before) await options.before(page);
-    // The home page's cards all come from one template: the first 24 are
+    const builder = new AxeBuilder({ page }).withTags(TAGS);
+    // The home page's rows all come from one template: the first 24 are
     // enough, and all 720 made each home scan take 15 s instead of 2.
-    const builder = new AxeBuilder({ page }).withTags(TAGS).exclude(".readme").exclude("#plugins > li:nth-child(n+25)");
+    builder.exclude("#plugins > li:nth-child(n+25)");
+    builder.exclude(".readme"); // the plugin authors' HTML
     const { violations } = await builder.analyze();
     return [
       ...violations.map(
@@ -187,6 +189,36 @@ await behaviour("search ranks and narrows the cards", async () => {
   const shown = await page.locator("#plugins > li:not([hidden])").count();
   expect(shown > 0 && shown < total, `${shown} of ${total} cards shown`);
   expect(new URL(page.url()).searchParams.get("q") === "segmentation", "search not in the address");
+  await done();
+});
+
+await behaviour("a search that can't load says so, and the next one works", async () => {
+  const { page, close: done } = await open("");
+  const says = (text) => page.locator(".count", { hasText: text }).waitFor({ timeout: 15_000 });
+  await page.locator("#q").fill("segmentation");
+  await says("match “segmentation”");
+  await page.context().route("**/pagefind/**", (route) => route.abort());
+  await page.locator("#q").fill("zebrafish");
+  await says("Search isn't available");
+  await page.context().unroute("**/pagefind/**");
+  await page.locator("#q").fill("tracking");
+  await says("match “tracking”");
+  expect((await page.locator("#plugins > li:not([hidden])").count()) > 0, "no plugin found");
+  await done();
+});
+
+await behaviour("a click on a plugin works right after typing a file format", async () => {
+  const { page, close: done } = await open("");
+  await page.locator("#format").fill("tif");
+  await page.evaluate(() => scrollTo(0, 1500));
+  const plugins = page.locator("#plugins > li:not([hidden]) h3 a");
+  const inView = await plugins.evaluateAll((links) =>
+    links.findIndex((link) => link.getBoundingClientRect().top > innerHeight / 2),
+  );
+  const { x, y } = await plugins.nth(inView).boundingBox();
+  const address = await plugins.nth(inView).getAttribute("href");
+  await page.mouse.click(x + 5, y + 5);
+  await page.waitForURL((u) => u.pathname === address, { timeout: 5_000 });
   await done();
 });
 
@@ -376,7 +408,7 @@ await behaviour("header search: Escape, no match, a suggestion clicked", async (
   await done();
 });
 
-await behaviour('"/" focuses the search box on both pages; Ctrl+/ and typing elsewhere don\'t', async () => {
+await behaviour('"/" focuses the search box; Ctrl+/ and typing elsewhere don\'t', async () => {
   const plugin = pluginPages()[0].path;
   for (const [p, box] of [
     ["", "#q"],
@@ -410,9 +442,8 @@ await behaviour("theme toggle cycles and is remembered", async () => {
 
 // The hub's own weight and layout, as Lighthouse would judge them, without
 // running Lighthouse: the hub's own CSS and JavaScript a page loads
-// (uncompressed; Pagefind's scripts, about 90 kB, README images and the
-// HTML, which grows with the plugins, aren't counted),
-// and how far the layout shifts while it loads (Core Web Vitals: under 0.1).
+// (uncompressed), and how far the layout shifts while it loads (Core Web
+// Vitals: under 0.1).
 const ASSET_BUDGET = 40_000;
 for (const [name, p] of [
   ["home", ""],
@@ -451,6 +482,12 @@ await behaviour("a missing plugin page offers a search", async () => {
   expect(status === 404, `status ${status}`);
   const link = await page.locator(".search-link").getAttribute("href");
   expect(link?.endsWith("?q=napari%20no%20such%20plugin"), `link ${link}`);
+  await done();
+});
+
+await behaviour("/plugins goes to the home page with its search", async () => {
+  const { page, close: done } = await open("plugins?search=tiff");
+  await page.waitForURL((u) => u.pathname === base && u.searchParams.get("q") === "tiff", { timeout: 15_000 });
   await done();
 });
 

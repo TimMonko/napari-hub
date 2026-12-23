@@ -1,8 +1,8 @@
 ---
-// One plugin in a list: what you need to decide whether to open it, and its
-// README's thumbnail (lib/thumbnails.ts) at the right, so that names line up
-// whether or not there is one. The data-* attributes are what the home page's
-// filters read (lib/finder.ts).
+// One plugin in a list: what you need to decide whether to open it.
+// The data-* attributes are what the filters read (lib/finder.ts).
+// Its README's thumbnail (lib/thumbnails.ts) is at the right, so that names
+// line up whether or not there is one.
 import type { Plugin } from "../content.config";
 import { TYPE_LABELS } from "../lib/facts";
 import { cardAttributes } from "../lib/finder";
@@ -49,7 +49,7 @@ const image = thumbnail(plugin.name);
 
 <style>
   /* No content-visibility: auto here. Whenever the address changes, as it
-     does with each filter, Firefox measures every paragraph to decide on its
+     will with each filter, Firefox measures every paragraph to decide on its
      Reader View button (not on a site's root, "/"). Each skipped card then
      needs its own layout, which froze the page for seconds. */
   .card {

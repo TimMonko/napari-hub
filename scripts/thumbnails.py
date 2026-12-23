@@ -34,8 +34,13 @@ from http.client import HTTPException
 from pathlib import Path
 from typing import cast
 from urllib.error import HTTPError
-from urllib.parse import quote, urlsplit
-from urllib.request import Request, urlopen
+from urllib.parse import quote
+from urllib.request import (
+    HTTPRedirectHandler,
+    Request,
+    build_opener,
+    urlopen,
+)
 
 from PIL import Image, ImageChops
 
@@ -54,6 +59,11 @@ HEADERS = {"User-Agent": "napari-hub"}
 
 MAX_BYTES = 15_000_000
 TIMEOUT = 15  # seconds, for a whole image
+# Anyone can put an image in a README, also a small file that unpacks to
+# gigabytes. So: only these formats, and only so many pixels to decode.
+FORMATS = ("PNG", "JPEG", "GIF", "WEBP")
+MAX_PIXELS = 40_000_000  # in one frame
+MAX_DECODED = 1_000_000_000  # in all of a GIF's frames up to the one we want
 TRIES = 4  # candidates looked at per plugin
 WIDTH = 640  # over twice the size shown, for sharp screens
 
@@ -81,8 +91,15 @@ def read(file: str):
     """A file of plugin-api's v1 records, from PLUGIN_API_RECORDS or the API."""
     if RECORDS:
         return json.loads((Path(RECORDS) / file).read_bytes())
-    with urlopen(Request(f"{API}/v1/{file}", headers=HEADERS), timeout=30) as r:
-        return json.load(r)
+    request = Request(f"{API}/v1/{file}", headers=HEADERS)
+    for wait in (1, 4):
+        try:
+            with urlopen(request, timeout=30) as response:
+                return json.load(response)
+        except (OSError, HTTPException):
+            time.sleep(wait)
+    with urlopen(request, timeout=30) as response:
+        return json.load(response)
 
 
 def plugin_names() -> list[str]:
@@ -93,14 +110,27 @@ def readme_html(name: str) -> str:
     return read(f"plugins/{name}.json")["readme_html"]
 
 
+class HttpsOnly(HTTPRedirectHandler):
+    """Follows a redirect only to another https address, as the READMEs' are."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.startswith("https://"):
+            raise HTTPError(newurl, 404, "a redirect to no https address", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+open_image = build_opener(HttpsOnly).open
+
+
 def download(src: str) -> bytes | None:
     """The image, or None if it's gone or too big; raises if it may work later."""
     end = time.monotonic() + TIMEOUT
     request = Request(quote(src, safe="%/:=&?~#+!$,;'@()*[]"), headers=HEADERS)
     try:
-        with urlopen(request, timeout=TIMEOUT) as response:
+        with open_image(request, timeout=TIMEOUT) as response:
             data = bytearray()
-            while chunk := response.read(1 << 16):
+            # read1 gives what has arrived; read would wait for all 64 kB.
+            while chunk := response.read1(1 << 16):
                 data += chunk
                 if len(data) > MAX_BYTES:
                     return None
@@ -133,11 +163,13 @@ def lowest_alpha(image: Image.Image) -> int:
 
 def thumbnail(data: bytes) -> Image.Image | None:
     """The thumbnail, or None if the image isn't a usable picture."""
-    image = Image.open(io.BytesIO(data))
+    image = Image.open(io.BytesIO(data), formats=FORMATS)
     width, height = image.size
     if width < 320 or height < 180 or not 0.6 <= width / height <= 3:
         return None
-    last = getattr(image, "n_frames", 1) - 1
+    if width * height > MAX_PIXELS:
+        return None
+    last = min(getattr(image, "n_frames", 1) - 1, MAX_DECODED // (width * height))
     for frame in dict.fromkeys(int(last * part) for part in (0.5, 0.75, 0.95, 0.25)):
         image.seek(frame)
         if image.has_transparency_data and lowest_alpha(image) < 255:
@@ -176,20 +208,27 @@ def main() -> None:
 
     def make(name: str) -> dict | None:
         """The plugin's entry in the manifest, its picture written."""
-        found = candidates(readme_html(name))[:TRIES]
         file = OUT / f"{name}.webp"
+        try:
+            found = candidates(readme_html(name))[:TRIES]
+        except (OSError, HTTPException) as error:
+            print(f"{name}: {error}")
+            return before.get(name) if file.exists() else None
         if name in before and before[name]["src"] in found and file.exists():
             return before[name]
         silent = None  # a server that didn't answer isn't asked again for this plugin
         for src in found:
-            if src in rejected or urlsplit(src).netloc == silent:
+            server = src.split("/")[2]
+            if src in rejected or server == silent:
                 continue
             try:
                 data = download(src)
             except (OSError, HTTPException):
                 unanswered.append(src)  # asked again next time
-                silent = urlsplit(src).netloc
+                silent = server
                 continue
+            except ValueError:  # not a possible address, such as https://a..b/
+                data = None
             try:
                 picture = thumbnail(data) if data else None
             except Exception:  # Pillow raises many kinds for files it can't read
@@ -205,6 +244,9 @@ def main() -> None:
     with ThreadPoolExecutor(8) as pool:
         entries = zip(names, pool.map(make, names), strict=True)
         made = {name: entry for name, entry in entries if entry}
+    for file in OUT.glob("*.webp"):
+        if file.stem not in made:
+            file.unlink()
     save(MANIFEST, made)
     save(REJECTED, sorted(rejected))
     reused = sum(before.get(name) is entry for name, entry in made.items())

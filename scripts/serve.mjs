@@ -1,7 +1,6 @@
 // Serve dist/ the way GitHub Pages and Cloudflare do, for the checks:
 // plugins/ndevio serves plugins/ndevio.html, a folder its index.html, and
-// a missing page 404.html with status 404. Used by check-links.mjs and
-// check-pages.mjs.
+// a missing page 404.html (if there is one) with status 404.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -37,9 +36,9 @@ export function serve(dist, base) {
   const server = http.createServer((req, res) => {
     const { pathname } = new URL(req.url ?? "/", "http://localhost");
     const file = resolve(dist, base, pathname);
-    const status = file ? 200 : 404;
     const body = file ?? path.join(dist, "404.html");
-    res.writeHead(status, { "Content-Type": TYPES[path.extname(body)] ?? "application/octet-stream" });
+    if (!fs.existsSync(body)) return res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
+    res.writeHead(file ? 200 : 404, { "Content-Type": TYPES[path.extname(body)] ?? "application/octet-stream" });
     fs.createReadStream(body).pipe(res);
   });
   return new Promise((done) => {

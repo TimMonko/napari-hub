@@ -1,11 +1,10 @@
 ---
-// The home page's plugin list, with search, filters and sorting.
+// The home page's plugin list. Every card is in the page, most recently
+// updated first: without JavaScript that is the page.
 //
-// Every card is in the page, most recently updated first: without
-// JavaScript that is the page. src/scripts/finder.ts adds the controls:
-// Pagefind ranks a search, and the filters and sorts run on the cards'
-// data-* attributes (src/lib/finder.ts). With scripting off the controls
-// are hidden and the list takes the whole width.
+// src/scripts/finder.ts runs the search: Pagefind ranks the plugins, and the
+// cards are sorted and hidden by their data-* attributes (src/lib/finder.ts).
+// With scripting off the search is hidden.
 //
 // Wide windows have the filters in a sidebar that stays in view and scrolls
 // by itself when the window is shorter than it. Narrower ones fold them

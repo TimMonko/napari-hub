@@ -1,5 +1,5 @@
 ---
-// Every page's frame: head, napari.org's header and footer.
+// Every page's frame: head, header and footer.
 import "../styles/global.css";
 // The logo; a standalone SVG has no color-scheme, so it shows its light colours.
 import favicon from "../brand/logo.svg?url";
@@ -50,7 +50,6 @@ const canonical = new URL(pagePath(Astro.url.pathname), Astro.site);
         // Storage blocked: follow the OS.
       }
     </script>
-    <slot name="head" />
   </head>
   <body>
     <SiteHeader />

@@ -1,12 +1,9 @@
 name: Checks
 
-# Runs the prek hooks on every file (file checks, ruff, pyrefly, eslint,
-# knip, prettier), type-checks, tests and builds the hub from plugin-api's
-# records, then checks the build: internal links and the sitemap
-# (scripts/check-links.mjs), and axe, behaviours and weight budgets in
-# Chromium (scripts/check-pages.mjs). A pull request's build is made for its
-# preview address and kept as an artifact, which preview.yml publishes.
-# The same commands run locally: see README.md, "Checks".
+# Lints, type-checks, tests and builds the hub, then checks the build.
+# docs/checks.md says what each does and how to run it locally.
+# A pull request's build is made for its preview address and kept as an
+# artifact, which preview.yml publishes.
 
 on:
   workflow_dispatch:
@@ -42,7 +39,7 @@ jobs:
         with:
           manifest-path: pixi.toml
           cache: false
-      - name: prek hooks (file checks, ruff, pyrefly, eslint, knip, prettier)
+      - name: prek hooks (files, formatting, unused code)
         run: pixi run lint
       - name: Type-check
         run: pixi run check

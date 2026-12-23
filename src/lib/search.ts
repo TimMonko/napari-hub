@@ -13,9 +13,9 @@ const tag = (kind: "filter" | "meta", key: string, value: string) =>
   `<span data-pagefind-${kind}="${key}[data-value]" data-value="${escape(value)}"></span>`;
 
 // Every record says what it is (filter kind: plugin, later page) and where
-// it is from (meta site), so a search that merges this index, such as
-// napari.org's, can leave plugins out (Pagefind's mergeIndex takes
-// mergeFilter: { kind: "page" }) or weigh the whole index down (indexWeight).
+// it is from (meta site). napari.org search links here (?q=) instead of merging
+// this index: Pagefind's mergeFilter adds a value to every record, it can't
+// leave plugins out.
 export function searchDocument(plugin: Plugin): string {
   return `<!doctype html><html lang="en"><body><main data-pagefind-body>
 <h1 data-pagefind-weight="10">${escape(plugin.display_name)}</h1>

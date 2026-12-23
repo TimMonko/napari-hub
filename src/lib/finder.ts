@@ -2,8 +2,8 @@
 // their data as data-* attributes (cardAttributes, at build time), the
 // browser reads them back (readCard) and keeps the ones that match.
 // Pagefind only ranks: a search gives result ids, pagefind/ids.json maps
-// them to plugin names. Kept apart from the page script so vitest can test
-// it.
+// them to plugin names.
+// Kept apart from the page script so vitest can test it.
 import type { Plugin } from "../content.config";
 import { TYPE_LABELS } from "./facts";
 
@@ -184,7 +184,8 @@ const isFormatMode = (value: string | null): value is FormatMode => FORMAT_MODES
 export function readState(params: URLSearchParams): FinderState {
   const state = emptyState();
   state.q = (params.get("q") ?? params.get("search") ?? "").trim(); // "search": the old hub's name
-  state.types = new Set(params.getAll("pluginType"));
+  // Something that isn't an option is ignored, as nothing could match it.
+  state.types = new Set(params.getAll("pluginType").filter((type) => Object.hasOwn(TYPE_LABELS, type)));
   state.format = normalizeFormat(params.get("format") ?? "");
   const mode = params.get("formatMode");
   if (isFormatMode(mode)) state.formatMode = mode;
@@ -195,7 +196,7 @@ export function readState(params: URLSearchParams): FinderState {
   else if (writer) [state.format, state.formatMode] = [normalizeFormat(writer), "writes"];
   state.python = params.get("python") ?? "";
   const since = params.get("updatedSince") ?? "";
-  if (isPeriod(since) || /^\d{4}-\d{2}-\d{2}$/.test(since)) state.since = since;
+  if (isPeriod(since) || (/^\d{4}-\d{2}-\d{2}$/.test(since) && !Number.isNaN(Date.parse(since)))) state.since = since;
   state.conda = params.get("conda") === "yes";
   const sort = params.get("sort");
   if (isSort(sort)) state.sort = sort;

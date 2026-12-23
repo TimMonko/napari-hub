@@ -1,0 +1,18 @@
+---
+// The old hub linked to /plugins. It goes to the home page, with any search.
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/paths";
+---
+
+<Base title="Plugins | napari hub" description="Every napari plugin is on the home page." noindex>
+  <h1>Plugins</h1>
+  <p>
+    <a class="home" href={href()}>
+      Browse all plugins
+    </a>
+  </p>
+</Base>
+
+<script>
+  location.replace(document.querySelector<HTMLAnchorElement>("main .home")!.href + location.search);
+</script>

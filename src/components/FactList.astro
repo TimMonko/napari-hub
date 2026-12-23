@@ -36,6 +36,7 @@ const { plugin } = Astro.props;
           ) : (
             <span class="none">{fact.fallback}</span>
           )}
+          {fact.note?.(plugin) && <span class="none">({fact.note(plugin)})</span>}
         </dd>
       </div>
     );

@@ -1,29 +1,27 @@
 ## This project
 
-Read `README.md` first: what the site is, how to run it, and where each
-piece lives. Use the pixi tasks (`pixi run check`, `pixi run test`,
-`pixi run build`) rather than npm or astro directly; they install the
-packages and copy the brand files first. Every component styles itself in a
-scoped `<style>`; `src/styles/global.css` is the only global stylesheet.
+Read `README.md` first: what the site is, how to run it, and where each piece lives.
+`docs/` has a page on each part; a change to one updates its page.
+Use the pixi tasks rather than npm or astro directly: they install the packages first.
 
-- Add commands as pixi tasks, with a description, not as shell scripts.
-  A step that needs code goes in a script in `scripts/` that the task runs.
-- There is one `.gitignore`. Add a made file there, under the command that
-  makes it.
-- Add or update an npm package with `pixi run npm install <package>` and
-  commit `package.json` and `package-lock.json` together; `pixi run install`
-  is `npm ci`, which only installs what the lockfile has.
-- Run `pixi run format` after editing, and before calling a change done,
-  the checks in README.md, "Checks", in that order (`lint`, `check`,
-  `test`, `build`, `links`, `check-pages`).
-- A colour or an icon comes from napari-sphinx-theme's `brand/`; one the hub
-  needs and napari lacks is added there first (README.md, "Common changes").
+- Add commands as pixi tasks, with a description, not as shell scripts. A step that
+  needs code goes in a script in `scripts/` that the task runs.
+- There is one `.gitignore`. Add a made file there, under the command that makes it.
+- Add or update an npm package with `pixi run npm install <package>` and commit
+  `package.json` and `package-lock.json` together. `pixi run install` is `npm ci`, which
+  only installs what the lockfile has.
+- Run `pixi run format` after editing. Before calling a change done, run the checks in
+  `docs/checks.md`, in that order.
+- Every component styles itself in a scoped `<style>`; `src/styles/global.css` is the
+  only global stylesheet.
+- A colour or an icon comes from napari-sphinx-theme's `brand/`. One the hub needs and
+  napari lacks is added there first (`docs/look.md`).
 
 ## Development
 
-Start the dev server with `pixi run dev` (http://localhost:4321) as a
-background process, and stop it when done. Search works on the dev server
-only after one `pixi run build`.
+Start the dev server with `pixi run dev` (http://localhost:4321) as a background
+process, and stop it when done.
+Search works on it only after one `pixi run build`.
 
 ## Documentation
 

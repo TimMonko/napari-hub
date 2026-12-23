@@ -1,7 +1,7 @@
 # Weekly pull requests for the npm packages (package.json and its lockfile)
 # and the actions the workflows pin by commit. One grouped pull request each
 # for minor and patch updates; a major update comes on its own. pixi's
-# packages (Node, Python, Pillow, the brand packages) aren't covered:
+# packages (Node and the other tools) aren't covered:
 # `pixi update`, see README.md, "Versions". A release is proposed after a
 # week (cooldown), so a bad or compromised one has time to be pulled.
 version: 2

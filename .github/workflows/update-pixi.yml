@@ -1,7 +1,6 @@
 name: Update pixi.lock
 
-# Monthly pull request moving pixi's packages (Node, Python, Pillow, ruff,
-# pyrefly, prek, the brand packages) to their newest allowed versions, with
+# Monthly pull request moving pixi's packages (Node and the other tools) to their newest allowed versions, with
 # a table of what changed (pixi-diff-to-markdown). Dependabot doesn't do
 # pixi; this is pixi's documented workflow:
 # https://pixi.prefix.dev/latest/integration/ci/updates_github_actions/

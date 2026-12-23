@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   activeFilters,
   type Card,
+  compare,
   effectiveSort,
   emptyState,
   formatMatches,
@@ -82,6 +83,28 @@ describe("optionCounts", () => {
   });
 });
 
+describe("sorting", () => {
+  const cards = [
+    card({ name: "a", title: "beta", updated: "2026-01-01", released: "2020-01-01" }),
+    card({ name: "b", title: "alpha", updated: "2026-02-01", released: "2019-01-01" }),
+    card({ name: "c", title: "gamma", updated: "", released: "2021-01-01" }),
+  ];
+  const sorted = (...args: Parameters<typeof compare>) => [...cards].sort(compare(...args)).map(({ name }) => name);
+  it("puts the newest first, and plugins without a date last", () => {
+    expect(sorted("updated", null)).toEqual(["b", "a", "c"]);
+    expect(sorted("released", null)).toEqual(["c", "a", "b"]);
+  });
+  it("sorts by name, or by the search's ranking", () => {
+    expect(sorted("name", null)).toEqual(["b", "a", "c"]);
+    const rank = new Map([
+      ["c", 0],
+      ["a", 1],
+      ["b", 2],
+    ]);
+    expect(sorted("best", rank)).toEqual(["c", "a", "b"]);
+  });
+});
+
 describe("state", () => {
   it("round-trips through the address", () => {
     const params = new URLSearchParams(
@@ -122,8 +145,10 @@ describe("state", () => {
     expect([state.format, state.formatMode]).toEqual([".tif", "reads"]);
   });
   it("ignores values it doesn't know", () => {
-    const state = readState(new URLSearchParams("sort=stars&formatMode=both&updatedSince=last-week"));
-    expect([state.sort, state.formatMode, state.since]).toEqual(["", "any", ""]);
+    const state = readState(
+      new URLSearchParams("sort=stars&formatMode=both&updatedSince=2026-13-45&pluginType=toString"),
+    );
+    expect([state.sort, state.formatMode, state.since, state.types.size]).toEqual(["", "any", "", 0]);
   });
   it("uses best match only while searching", () => {
     expect(effectiveSort(emptyState(), false)).toBe("updated");

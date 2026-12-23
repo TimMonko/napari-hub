@@ -1,7 +1,7 @@
 name: Preview
 
 # Publishes the site a pull request's Checks run built (checks.yml) at
-# https://timmonko.github.io/napari-hub/pr-preview/pr-<number>/, on the
+# https://napari.org/napari-hub/pr-preview/pr-<number>/, on the
 # gh-pages branch, and links it in a comment on the pull request.
 # pages.yml removes the previews of closed pull requests.
 #
@@ -10,8 +10,9 @@ name: Preview
 # only copies the static files Checks built, after making sure the build
 # belongs to the pull request it names. A preview is served from the same
 # address as the hub, so a pull request from someone without write access
-# is previewed only once a maintainer adds the `preview` label and runs its
-# Checks again.
+# is previewed only once someone with it has looked at its newest commit:
+# they review it with the one word "preview" and run its Checks again. A
+# review belongs to a commit, so the next push needs another look.
 #
 # (workflow_run starts from the default branch's copy of this file, so a
 # change here takes effect once it's on main.)
@@ -58,20 +59,25 @@ jobs:
         run: |
           number=$(cat "$RUNNER_TEMP/preview/pr-number")
           [[ "$number" =~ ^[0-9]+$ ]] || { echo "::error::not a pull request number: $number"; exit 1; }
-          read -r head state association labels < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" \
-            --jq '[.head.sha, .state, .author_association, ([.labels[].name] | join(","))] | @tsv')
+          read -r head state author < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" \
+            --jq '[.head.sha, .state, .user.login] | @tsv')
           if [ "$head" != "$HEAD_SHA" ] || [ "$state" != open ]; then
             echo "::notice::pull request $number is now at $head ($state); this build is of $HEAD_SHA"
             exit 0
           fi
-          case "$association" in
-            OWNER | MEMBER | COLLABORATOR) ;;
-            *) [[ ",$labels," == *,preview,* ]] || {
-              echo "::notice::no preview: $association without the preview label"
+          can_write() {
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$1/permission" --jq .permission)" =~ ^(admin|write)$ ]]
+          }
+          # The author, then whoever reviewed this commit with "preview".
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number/reviews" --paginate --jq ".[]
+            | select(.commit_id == \"$HEAD_SHA\" and (.body | test(\"^\\\\s*preview\\\\s*$\"; \"i\"))) | .user.login")
+          for person in "$author" $reviewers; do
+            if can_write "$person"; then
+              echo "number=$number" >> "$GITHUB_OUTPUT"
               exit 0
-            } ;;
-          esac
-          echo "number=$number" >> "$GITHUB_OUTPUT"
+            fi
+          done
+          echo "::notice::no preview: $author can't write here, and nobody who can reviewed $HEAD_SHA with \"preview\""
       - id: publish
         if: steps.pr.outputs.number
         name: Copy the site to gh-pages/pr-preview/pr-N/
@@ -79,6 +85,10 @@ jobs:
           NUMBER: ${{ steps.pr.outputs.number }}
           TOKEN: ${{ github.token }}
         run: |
+          # git runs commands a .git folder's settings name, so a build with one
+          # could run its own code here, next to the token.
+          bad=$(find "$RUNNER_TEMP/preview/dist" \( -iname '.git*' -o -type l \) -print -quit)
+          [ -z "$bad" ] || { echo "::error::a site has no .git files or links: $bad"; exit 1; }
           dir="pr-preview/pr-$NUMBER"
           pages="$RUNNER_TEMP/gh-pages"
           git init -q "$pages" && cd "$pages"

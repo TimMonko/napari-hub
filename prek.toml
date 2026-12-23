@@ -2,9 +2,9 @@
 # clone, then they run on each commit's files; `pixi run lint` runs them on
 # every file, as CI does.
 #
-# The file checks are built into prek, so nothing is downloaded. ruff,
-# pyrefly, eslint, knip and prettier run through pixi, so each has one version: the one in
-# pixi.lock or package-lock.json.
+# The file checks are built into prek, so nothing is downloaded. The other tools
+# run through pixi, so each has one version: the one in pixi.lock or
+# package-lock.json.
 #:schema https://www.schemastore.org/prek.json
 
 [[repos]]

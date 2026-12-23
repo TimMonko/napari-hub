@@ -1,17 +1,16 @@
 name: GitHub Pages
 
-# Builds the hub, with its README thumbnails, and serves it at
-# https://timmonko.github.io/napari-hub/. The records come from the API, as
-# the real hub will read them: by default the Cloudflare preview
-# (TimMonko/plugin-api, refreshed daily at 05:30 UTC); set the
-# PLUGIN_API_URL repository variable to read another deployment.
+# Builds the hub and serves it at https://napari.org/napari-hub/, where
+# napari.github.io/napari-hub/ goes. In a fork, at <owner>.github.io/napari-hub/.
+# The plugins come from plugin-api: by default its preview on Cloudflare. Set
+# the PLUGIN_API_URL repository variable to read another deployment.
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
   schedule:
-    # Daily, after npe2api's daily index (04:00 UTC).
+    # Daily, for new plugins and releases.
     - cron: 0 6 * * *
 
 permissions: {}
@@ -27,6 +26,7 @@ jobs:
     permissions:
       contents: read
     env:
+      HUB_SITE: https://${{ github.repository_owner == 'napari' && 'napari.org' || format('{0}.github.io', github.repository_owner) }}
       # Empty unless the repository variable is set: then the code's default
       # (DEFAULT_API_URL in src/loaders/plugin-api.ts).
       PLUGIN_API_URL: ${{ vars.PLUGIN_API_URL }}
@@ -54,6 +54,8 @@ jobs:
       # The site is fine without new thumbnails, so a failure here only warns.
       - name: README thumbnails
         run: pixi run thumbnails || echo "::warning::No new README thumbnails"
+        timeout-minutes: 5
+        continue-on-error: true
       - name: Build
         run: pixi run build
         env:

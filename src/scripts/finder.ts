@@ -43,10 +43,13 @@ const cards = new Map<HTMLLIElement, Card>(items.map((li) => [li, readCard(li.da
 const allCards = [...cards.values()];
 
 let state = emptyState();
-let rank: Map<string, number> | null = null; // the current search: plugin name -> position
+let rank: Map<string, number> | null = null; // the last search's results: plugin name -> position
+let ranked = ""; // what that search was for
+let failed = false;
 
 async function search() {
   const term = state.q;
+  failed = false;
   let names: string[] | null;
   try {
     names = await searchPlugins(term);
@@ -54,13 +57,16 @@ async function search() {
     // Offline, or the index failed to load: say so, and try again on the
     // next keystroke.
     console.error(error);
-    if (state.q === term) count.textContent = "Search isn't available right now. The filters still work.";
+    if (state.q !== term) return;
+    [rank, ranked, failed] = [null, "", true];
+    render();
     return;
   }
   // null: a newer keystroke replaced this search; a changed term: the box
   // changed while it ran.
   if (names === null || state.q !== term) return;
   rank = new Map(names.map((name, i) => [name, i]));
+  ranked = term;
   render();
 }
 
@@ -132,7 +138,9 @@ function render() {
 
   const narrowed = rank || activeFilters(state).length;
   const matching = state.q ? ` match “${state.q}”` : "";
-  count.textContent = narrowed ? `${shown.length} of ${items.length} plugins${matching}` : `${items.length} plugins`;
+  if (state.q !== ranked) count.textContent = failed ? "Search isn't available right now." : "Searching…";
+  else
+    count.textContent = narrowed ? `${shown.length} of ${items.length} plugins${matching}` : `${items.length} plugins`;
 
   showCounts();
   sortSelect.value = sort;
@@ -173,7 +181,7 @@ function setQuery(text: string) {
   if (state.q)
     search(); // renders when results arrive; until then the list stays
   else {
-    rank = null;
+    [rank, ranked] = [null, ""];
     render();
   }
 }
@@ -191,8 +199,11 @@ input.addEventListener("input", () => {
   toResults();
 });
 // Beside the list only: folded out above it, the filters stay where they are.
-$<HTMLElement>(".filters", finder).addEventListener("change", () => {
-  if (!filtersButton.checkVisibility()) toResults();
+const besideList = () => !filtersButton.checkVisibility();
+$<HTMLElement>(".filters", finder).addEventListener("change", (event) => {
+  // The format box did so on each keystroke. Its change comes when it loses
+  // focus: moving the page then would make the click that took it miss.
+  if (event.target !== formatInput && besideList()) toResults();
 });
 input.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && input.value) {
@@ -212,6 +223,7 @@ for (const box of typeBoxes) {
 formatInput.addEventListener("input", () => {
   state.format = normalizeFormat(formatInput.value);
   render();
+  if (besideList()) toResults();
 });
 formatMode.addEventListener("change", () => {
   state.formatMode = formatMode.value as typeof state.formatMode;

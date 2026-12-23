@@ -1,6 +1,5 @@
 // What the hub says about a plugin, in order, as the plugin page's facts.
-// (The home page's filters are in lib/finder.ts: they need more than a
-// list of values, such as "updated since" and formats matched by prefix.)
+// (The home page's filters are in lib/finder.ts.)
 import type { Plugin } from "../content.config";
 
 export const TYPE_LABELS: Record<Plugin["plugin_types"][number], string> = {
@@ -18,6 +17,8 @@ export interface Fact {
   values: (plugin: Plugin) => string[];
   /** Whether the fact is about this plugin at all (Reads, for a reader); if not, it's left out. */
   applies?: (plugin: Plugin) => boolean;
+  /** A few words after the values, such as why one may surprise. */
+  note?: (plugin: Plugin) => string | undefined;
   /** Shown when there are no values; with none, the fact is left out. */
   fallback?: string;
   /** Long lists show this many, with the rest behind "show all". */
@@ -53,6 +54,7 @@ const FACTS: Fact[] = [
   {
     label: "conda-forge version",
     values: (p) => one(p.latest_conda),
+    note: (p) => (p.conda_current === false ? "behind PyPI" : undefined),
     fallback: "Unavailable",
   },
   // Only for readers and writers. Some match no extension ("*", a folder

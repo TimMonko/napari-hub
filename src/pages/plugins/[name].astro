@@ -28,18 +28,19 @@ const { plugin } = Astro.props as { plugin: Plugin };
     </header>
 
     <div class="body">
+      {/* On phones the facts collapse above the README; on wide screens
+           the panel is at its right, always open (::details-content), with no
+           summary. */}
+      <details class="facts">
+        <summary>Plugin details</summary>
+        <FactList plugin={plugin} />
+      </details>
       <section aria-labelledby="about">
         <h2 id="about" class="visually-hidden">
           About
         </h2>
         <Readme html={plugin.readme_html} />
       </section>
-      {/* On phones the facts collapse above the README; on wide screens
-           the panel is always open (::details-content), with no summary. */}
-      <details class="facts">
-        <summary>Plugin details</summary>
-        <FactList plugin={plugin} />
-      </details>
     </div>
   </article>
 </Base>
@@ -68,9 +69,13 @@ const { plugin } = Astro.props as { plugin: Plugin };
     margin-top: 1.5rem;
   }
   .facts {
+    grid-area: 1 / 2;
     align-self: start;
     border-radius: var(--radius);
     background: var(--napari-color-surface);
+  }
+  section {
+    grid-area: 1 / 1;
   }
   .facts summary {
     padding: 0.75rem 1rem;
@@ -85,7 +90,10 @@ const { plugin } = Astro.props as { plugin: Plugin };
       grid-template-columns: minmax(0, 1fr);
     }
     .facts {
-      order: -1;
+      grid-area: auto;
+    }
+    section {
+      grid-area: auto;
     }
   }
   @media (min-width: 52.01rem) {

@@ -8,14 +8,14 @@
 // are the plugin authors', not the site's: they are counted, not checked.
 // (plugin-api points a README's relative links into the plugin's
 // repository, or drops them when it knows none, so none should point
-// into the hub: see plugin-api's README, "A plugin's repository".)
+// into the hub.)
 import fs from "node:fs";
 import path from "node:path";
 import { resolve } from "./serve.mjs";
 
 const dist = path.resolve(import.meta.dirname, "..", "dist");
 const base = (process.env.HUB_BASE ?? "/").replace(/\/?$/, "/");
-const site = process.env.HUB_SITE ?? "https://timmonko.github.io";
+const site = process.env.HUB_SITE ?? "https://napari.org";
 
 const pages = fs.readdirSync(dist, { recursive: true, encoding: "utf-8" }).filter((file) => file.endsWith(".html"));
 const broken = new Map(); // target -> first page linking to it
@@ -28,8 +28,8 @@ const unescape = (text) =>
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'");
 const links = (html) => [...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => unescape(m[1]));
-// A plugin page's README runs from its <div class="readme"> to the facts panel.
-const README = /<div class="readme"[\s\S]*?(?=<details class="facts")/;
+// A plugin page's README runs from its <div class="readme"> to the end of the article.
+const README = /<div class="readme"[\s\S]*(?=<\/article>)/;
 
 for (const page of pages) {
   const html = fs.readFileSync(path.join(dist, page), "utf-8");

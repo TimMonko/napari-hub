@@ -1,6 +1,6 @@
 // ESLint for the hub's TypeScript, scripts and .astro files: the recommended
 // rules of ESLint, typescript-eslint and eslint-plugin-astro. Formatting is
-// Prettier's job, accessibility is checked in the built pages (check-pages).
+// Prettier's job.
 import js from "@eslint/js";
 import astro from "eslint-plugin-astro";
 import globals from "globals";

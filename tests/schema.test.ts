@@ -1,7 +1,7 @@
 // The site's schema (src/content.config.ts) against plugin-api's own
 // (v1/schema.json): every field the site reads must exist, and accept every
 // type plugin-api may send. Fails when plugin-api renames, drops or retypes
-// a field the hub uses.
+// a field the hub uses. What's inside links and extras is only checked by the build.
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";

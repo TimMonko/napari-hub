@@ -1,0 +1,24 @@
+## This project
+
+Read `README.md` first: what the site is, how to run it, and where each piece lives.
+Use the pixi tasks rather than npm or astro directly: they install the packages first.
+
+- Add commands as pixi tasks, with a description, not as shell scripts. A step that
+  needs code goes in a script in `scripts/` that the task runs.
+- There is one `.gitignore`. Add a made file there, under the command that makes it.
+- Add or update an npm package with `pixi run npm install <package>` and commit
+  `package.json` and `package-lock.json` together. `pixi run install` is `npm ci`, which
+  only installs what the lockfile has.
+
+## Development
+
+Start the dev server with `pixi run dev` (http://localhost:4321) as a background
+process, and stop it when done.
+
+## Documentation
+
+Astro: https://docs.astro.build. The guides that apply here:
+
+- [Routing](https://docs.astro.build/en/guides/routing/) (`src/pages/`)
+- [Astro components](https://docs.astro.build/en/basics/astro-components/)
+- [Styling](https://docs.astro.build/en/guides/styling/) (scoped `<style>`)

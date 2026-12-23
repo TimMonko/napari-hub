@@ -1,0 +1,27 @@
+# The napari hub, built with Astro.
+# How it's put together: README.md
+#
+#   pixi run dev       # http://localhost:4321, live reload
+#   pixi run preview   # build, then serve dist/ on http://localhost:8205
+[workspace]
+name = "napari-hub"
+description = "The napari hub, built with Astro"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+
+[dependencies]
+nodejs = ">=22.23.4"
+
+[activation.env]
+# Astro sends anonymous usage data from every build unless this is set.
+ASTRO_TELEMETRY_DISABLED = "1"
+
+[tasks]
+# npm ci installs exactly package-lock.json and never rewrites it; it runs
+# again when either file changes. To add or update a package: `pixi run npm
+# install <package>`, and commit both files.
+install = { cmd = "npm ci", inputs = ["package.json", "package-lock.json"], outputs = ["node_modules/.package-lock.json"], description = "Install Astro and the other npm packages, as package-lock.json has them" }
+dev = { cmd = "npm run dev", depends-on = ["install"], description = "Serve the site with live reload" }
+build = { cmd = "npm run build", depends-on = ["install"], description = "Build dist/" }
+preview = { cmd = "npm run preview", depends-on = ["build"], description = "Build, then serve dist/ on http://localhost:8205" }
+serve = { cmd = "npm run preview", description = "Serve the last build on http://localhost:8205" }

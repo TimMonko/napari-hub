@@ -1,0 +1,11 @@
+# The repo's only ignore file. Everything listed is made by a command (named
+# above it) and can be deleted; the command makes it again.
+
+# pixi and npm environments (pixi install, npm install), Python's caches
+.pixi/
+node_modules/
+__pycache__/
+
+# pixi run build
+/dist/
+/.astro/

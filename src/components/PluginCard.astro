@@ -48,13 +48,15 @@ const image = thumbnail(plugin.name);
 </li>
 
 <style>
+  /* No content-visibility: auto here. Whenever the address changes, as it
+     does with each filter, Firefox measures every paragraph to decide on its
+     Reader View button (not on a site's root, "/"). Each skipped card then
+     needs its own layout, which froze the page for seconds. */
   .card {
     display: grid;
     gap: 0.35rem 2rem;
     padding: 1.1rem 0;
     border-top: 1px solid var(--napari-color-border);
-    content-visibility: auto; /* skip offscreen work */
-    contain-intrinsic-size: auto 7rem;
   }
   .thumbnail {
     margin-top: 0.5rem;

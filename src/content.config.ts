@@ -25,7 +25,7 @@ export const pluginSchema = z.object({
   plugin_types: z.array(z.enum(["reader", "writer", "widget", "sample_data", "theme"])),
   categories: z.array(z.string()),
   python_versions: z.array(z.string()),
-  operating_systems: z.array(z.string()),
+  operating_systems: z.array(z.enum(["Windows", "macOS", "Linux"])),
   read_formats: z.array(z.string()),
   write_formats: z.array(z.string()),
   widgets: z.array(z.string()),

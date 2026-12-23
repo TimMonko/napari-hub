@@ -10,6 +10,7 @@
 //   node scripts/check-pages.mjs        (pixi run check-pages, after a build)
 //
 // HUB_BASE as for the build. First time: `npx playwright install chromium`.
+import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
@@ -18,6 +19,20 @@ import { serve } from "./serve.mjs";
 const dist = path.resolve(import.meta.dirname, "..", "dist");
 const base = (process.env.HUB_BASE ?? "/").replace(/\/?$/, "/");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
+
+/** Plugin pages that show the facts' different cases, found in the build (plugins come and go). */
+function pluginPages() {
+  const dir = path.join(dist, "plugins");
+  const files = fs.readdirSync(dir).sort();
+  const find = (test) => files.find((file) => test(fs.readFileSync(path.join(dir, file), "utf-8")));
+  const picks = {
+    "reads no listed format": find((html) => html.includes("No file extension declared")),
+    "a category": find((html) => html.includes(">Category</dt>")),
+  };
+  return Object.entries(picks)
+    .filter(([, file]) => file)
+    .map(([why, file]) => ({ why, path: `plugins/${file.replace(/\.html$/, "")}` }));
+}
 
 const problems = [];
 const fail = (message) => {
@@ -99,11 +114,13 @@ async function scan(name, p, options = {}) {
 }
 
 console.log("axe and script errors:");
+const plugins = pluginPages();
 const scans = [];
 const queue = (name, p, options) => scans.push({ name, run: () => scan(name, p, options) });
 for (const theme of ["light", "dark"]) {
   queue(`home (${theme})`, "", { theme });
   queue(`home, phone (${theme})`, "", { theme, width: 390 });
+  for (const plugin of plugins) queue(`${plugin.path}, ${plugin.why} (${theme})`, plugin.path, { theme });
 }
 // Each scan has its own browser context, so a few run at once; their
 // results print in the order above.
@@ -155,7 +172,10 @@ await behaviour("theme toggle cycles and is remembered", async () => {
 // (uncompressed), and how far the layout shifts while it loads (Core Web
 // Vitals: under 0.1).
 const ASSET_BUDGET = 40_000;
-for (const [name, p] of [["home", ""]]) {
+for (const [name, p] of [
+  ["home", ""],
+  [`${plugins[0].path}`, plugins[0].path],
+]) {
   await behaviour(
     `${name}: the hub's CSS and JavaScript under ${ASSET_BUDGET / 1000} kB, layout shift under 0.1`,
     async () => {

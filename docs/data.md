@@ -16,3 +16,11 @@ Every build asks plugin-api for its list of plugins and then each plugin's recor
 `src/content.config.ts` lists the fields we use, and Astro checks every record
 against it. `tests/schema.test.ts` checks that list against plugin-api's own
 schema, so a field renamed there fails a test that says which one.
+
+## Facts
+
+`src/lib/facts.ts` lists what a plugin's page says, in order. To add a fact, add it
+to `FACTS`. When a plugin has no value for one, the page shows the fact's
+`fallback`, such as "Not declared", or leaves the fact out if it has none.
+`applies` leaves out a fact that isn't about the plugin at all, such as Reads for a
+plugin that isn't a reader.

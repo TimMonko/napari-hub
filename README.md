@@ -39,6 +39,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 src/
   pages/                a file per address
     index.astro         home
+    plugins/[name].astro  one page per plugin
   layouts/Base.astro    every page's frame
   components/           the pieces pages are made of; each styles itself
   content.config.ts     the fields we use from plugin-api's records

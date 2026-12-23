@@ -1,0 +1,79 @@
+---
+// A plugin's facts, from the facts list (src/lib/facts.ts).
+import type { Plugin } from "../content.config";
+import { factsFor } from "../lib/facts";
+import Values from "./Values.astro";
+
+interface Props {
+  plugin: Plugin;
+}
+const { plugin } = Astro.props;
+---
+
+<dl>
+  {factsFor(plugin).map(({ fact, values }) => {
+    return (
+      <div>
+        <dt>{fact.label}</dt>
+        <dd>
+          {fact.groups && values.length ? (
+            fact.groups(plugin).map((group) =>
+              group.values.length ? (
+                <details class="group">
+                  <summary>
+                    <code>{group.name}</code> <span class="none">({group.values.length})</span>
+                  </summary>
+                  <Values values={group.values} />
+                </details>
+              ) : (
+                <p class="group">
+                  <code>{group.name}</code> <span class="none">(adds nothing)</span>
+                </p>
+              ),
+            )
+          ) : values.length ? (
+            <Values values={values} limit={fact.limit} />
+          ) : (
+            <span class="none">{fact.fallback}</span>
+          )}
+          {fact.note?.(plugin) && <span class="none">({fact.note(plugin)})</span>}
+        </dd>
+      </div>
+    );
+  })}
+</dl>
+
+<style>
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+  dt {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--napari-color-text-muted);
+  }
+  dd {
+    margin: 0.15rem 0 0;
+    overflow-wrap: anywhere;
+  }
+  .none {
+    color: var(--napari-color-text-muted);
+  }
+  .group summary {
+    cursor: pointer;
+  }
+  .group[open] summary {
+    margin-bottom: 0.25rem;
+  }
+  p.group {
+    margin: 0;
+    padding-inline-start: 1.1em; /* lines up with the summaries' names */
+  }
+  .group + .group {
+    margin-top: 0.25rem;
+  }
+</style>

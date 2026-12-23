@@ -1,0 +1,102 @@
+---
+// One plugin's page: who made it, what it does (README), the facts.
+import { getCollection } from "astro:content";
+import FactList from "../../components/FactList.astro";
+import type { Plugin } from "../../content.config";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const plugins = await getCollection("plugins");
+  return plugins.map(({ id, data }) => ({ params: { name: id }, props: { plugin: data } }));
+}
+
+const { plugin } = Astro.props as { plugin: Plugin };
+---
+
+<Base
+  title={`${plugin.display_name} | napari hub`}
+  description={plugin.summary || `${plugin.display_name}, a napari plugin`}
+>
+  <article>
+    <header>
+      <h1>{plugin.display_name}</h1>
+      {plugin.summary && <p class="summary">{plugin.summary}</p>}
+      <p class="byline">{plugin.authors.join(", ") || "Unknown authors"}</p>
+    </header>
+
+    <div class="body">
+      {/* On phones the facts collapse above the README; on wide screens
+           the panel is at its right, always open (::details-content), with no
+           summary. */}
+      <details class="facts">
+        <summary>Plugin details</summary>
+        <FactList plugin={plugin} />
+      </details>
+    </div>
+  </article>
+</Base>
+
+<style>
+  header {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--napari-color-border);
+  }
+  h1 {
+    margin: 0 0 0.25rem;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+  }
+  .summary {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .byline {
+    margin: 0.25rem 0 0.9rem;
+    color: var(--napari-color-text-muted);
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 2.5rem;
+    margin-top: 1.5rem;
+  }
+  .facts {
+    grid-area: 1 / 2;
+    align-self: start;
+    border-radius: var(--radius);
+    background: var(--napari-color-surface);
+  }
+  .facts summary {
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .facts :global(dl) {
+    padding: 0 1rem 1rem;
+  }
+  @media (max-width: 52rem) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .facts {
+      grid-area: auto;
+    }
+  }
+  @media (min-width: 52.01rem) {
+    .facts {
+      position: sticky;
+      top: 1rem;
+      padding-top: 1rem;
+    }
+    /* Always open here. Browsers without ::details-content (before 2025)
+       show the summary instead, and the panel opens on a click. */
+    @supports selector(::details-content) {
+      .facts summary {
+        display: none;
+      }
+      .facts::details-content {
+        content-visibility: visible;
+        display: contents;
+      }
+    }
+  }
+</style>

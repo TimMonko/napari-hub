@@ -14,4 +14,29 @@ export default defineConfig({
   // plugins/ndevio, which GitHub Pages and Cloudflare both serve from it.
   build: { format: "file" },
   trailingSlash: "never",
+  // A Content Security Policy in each page's <meta>: the READMEs are the
+  // plugin authors' HTML (sanitized by plugin-api), so even if something
+  // slipped through, a script in the page doesn't run unless it's the site's
+  // own (hashed by Astro).
+  // Images and videos may come from anywhere, and style attributes (README image sizes,
+  // the logo's --size) are allowed.
+  // (The build warns that 'self' doesn't apply to style attributes: right,
+  // they load nothing.)
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src * data:",
+        "media-src *",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+      scriptDirective: { resources: ["'self'"] },
+      styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: "attribute" }] },
+    },
+  },
+  // No Markdown pages, so no Shiki (its inline styles don't fit the CSP).
+  // READMEs come highlighted by plugin-api (Pygments classes).
+  markdown: { syntaxHighlight: false },
 });

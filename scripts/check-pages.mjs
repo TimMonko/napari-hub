@@ -26,6 +26,8 @@ function pluginPages() {
   const files = fs.readdirSync(dir).sort();
   const find = (test) => files.find((file) => test(fs.readFileSync(path.join(dir, file), "utf-8")));
   const picks = {
+    "long README and extras": find((html) => html.length > 150_000 && html.includes(">Extras</dt>")),
+    "no README": find((html) => html.includes('class="missing"')),
     "reads no listed format": find((html) => html.includes("No file extension declared")),
     "a category": find((html) => html.includes(">Category</dt>")),
   };
@@ -98,6 +100,7 @@ async function scan(name, p, options = {}) {
     // The home page's rows all come from one template: the first 24 are
     // enough, and all 720 made each home scan take 15 s instead of 2.
     builder.exclude("#plugins > li:nth-child(n+25)");
+    builder.exclude(".readme"); // the plugin authors' HTML
     const { violations } = await builder.analyze();
     return [
       ...violations.map(

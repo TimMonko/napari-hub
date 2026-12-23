@@ -24,3 +24,12 @@ to `FACTS`. When a plugin has no value for one, the page shows the fact's
 `fallback`, such as "Not declared", or leaves the fact out if it has none.
 `applies` leaves out a fact that isn't about the plugin at all, such as Reads for a
 plugin that isn't a reader.
+
+## READMEs
+
+plugin-api turns each README into safe HTML, and we put that in the page as it is.
+
+As a second line of defence, every page has a Content Security Policy
+(`security.csp` in `astro.config.mjs`) that only lets our own scripts run. If a
+`<script>` ever got through, the browser would refuse it. Astro lists the scripts
+in our components by itself; one added to the HTML some other way is blocked.

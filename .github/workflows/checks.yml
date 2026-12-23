@@ -26,6 +26,9 @@ jobs:
     permissions:
       contents: read
     env:
+      # Empty unless the repository variable is set: then the code's default
+      # (DEFAULT_API_URL in src/loaders/plugin-api.ts).
+      PLUGIN_API_URL: ${{ vars.PLUGIN_API_URL }}
       # A pull request is built, checked and previewed where preview.yml
       # serves it; anything else as the live site is.
       HUB_BASE: ${{ github.event_name == 'pull_request' && format('/napari-hub/pr-preview/pr-{0}/', github.event.number) || '/napari-hub/' }}
@@ -42,6 +45,8 @@ jobs:
         run: pixi run lint
       - name: Type-check
         run: pixi run check
+      - name: Unit tests
+        run: pixi run test
       - name: Build
         run: pixi run build
       - name: Accessibility (axe) and behaviour

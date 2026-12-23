@@ -7,8 +7,12 @@
 |---|---|
 | `pixi run lint` | Files, formatting and unused code, with every hook in `prek.toml` |
 | `pixi run check` | Types (`astro check`) |
+| `pixi run test` | The rules, the records loader, and our schema against plugin-api's |
 | `pixi run build` | The site builds |
 | `pixi run check-pages` | The last build in Chromium: accessibility, behaviour, weight |
+
+Every deploy checks its build too, so new records that break a page leave the
+site on the last good build.
 
 ## Lint
 

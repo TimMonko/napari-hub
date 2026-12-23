@@ -28,4 +28,5 @@ Astro: https://docs.astro.build. The guides that apply here:
 
 - [Routing](https://docs.astro.build/en/guides/routing/) (`src/pages/`)
 - [Astro components](https://docs.astro.build/en/basics/astro-components/)
+- [Content collections and loaders](https://docs.astro.build/en/guides/content-collections/) (`src/content.config.ts`, `src/loaders/`)
 - [Styling](https://docs.astro.build/en/guides/styling/) (scoped `<style>`)

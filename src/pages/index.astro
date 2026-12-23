@@ -1,13 +1,16 @@
 ---
+import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
+
+const plugins = (await getCollection("plugins")).map((entry) => entry.data);
 ---
 
 <Base>
   <section class="intro">
     <h1>Explore napari plugins</h1>
     <p>
-      Plugins add readers, writers, widgets, sample data and themes to <a href="https://napari.org">napari</a>.{" "}
-      <a href="https://napari.org/stable/plugins/">Write your own</a>.
+      {plugins.length} plugins that add readers, writers, widgets, sample data and themes to{" "}
+      <a href="https://napari.org">napari</a>. <a href="https://napari.org/stable/plugins/">Write your own</a>.
     </p>
   </section>
 </Base>

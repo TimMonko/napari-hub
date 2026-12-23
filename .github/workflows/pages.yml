@@ -2,11 +2,17 @@ name: GitHub Pages
 
 # Builds the hub and serves it at https://napari.org/napari-hub/, where
 # napari.github.io/napari-hub/ goes. In a fork, at <owner>.github.io/napari-hub/.
+# The plugins come from plugin-api: by default its preview on Cloudflare. Set
+# the PLUGIN_API_URL repository variable to read another deployment.
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+  schedule:
+    # Every four hours, for new plugins and releases: half an hour after
+    # plugin-api starts its own update (at :23).
+    - cron: 53 */4 * * *
 
 permissions: {}
 
@@ -22,6 +28,9 @@ jobs:
       contents: read
     env:
       HUB_SITE: https://${{ github.repository_owner == 'napari' && 'napari.org' || format('{0}.github.io', github.repository_owner) }}
+      # Empty unless the repository variable is set: then the code's default
+      # (DEFAULT_API_URL in src/loaders/plugin-api.ts).
+      PLUGIN_API_URL: ${{ vars.PLUGIN_API_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

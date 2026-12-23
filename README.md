@@ -19,6 +19,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | `pixi run format` | Fix and format the code |
 | `pixi run lint` | File checks, formatting, unused code |
 | `pixi run check` | Check the types |
+| `pixi run test` | Unit tests |
 | `pixi run check-pages` | Check the last build in Chromium (`pixi run browsers` downloads that, once) |
 | `pixi run hooks` | Run the lint hooks on each of your commits (once per clone) |
 | `pixi run brand` | Copy napari's colours, icons and logo into `src/brand/` (the other tasks run it) |
@@ -30,6 +31,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | [docs/checks.md](docs/checks.md) | What CI checks, and how to run it here |
 | [docs/deploying.md](docs/deploying.md) | Where the site goes, and pull request previews |
 | [docs/look.md](docs/look.md) | Colours, icons and the logo, and where they come from |
+| [docs/data.md](docs/data.md) | What we read from plugin-api, and how it's shown |
 
 ## Where things are
 
@@ -39,11 +41,14 @@ src/
     index.astro         home
   layouts/Base.astro    every page's frame
   components/           the pieces pages are made of; each styles itself
+  content.config.ts     the fields we use from plugin-api's records
+  loaders/plugin-api.ts reads those records
   lib/                  plain functions
     paths.ts            links that work under any base path
   styles/global.css     the one global stylesheet
   brand/                made by scripts/brand.py
 scripts/                build steps and checks
+tests/                  unit tests
 astro.config.mjs        Astro's settings
 pixi.toml               the commands above, and the tools they need
 ```

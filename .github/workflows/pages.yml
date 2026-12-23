@@ -39,6 +39,24 @@ jobs:
         with:
           manifest-path: pixi.toml
           cache: false
+      - id: date
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      # The README thumbnails from earlier runs. A cache is never
+      # changed once saved, so every run saves its own and starts from the
+      # latest. All are made again each month (an image can change at the same
+      # address) and when the rule for them changes.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/thumbnails
+            src/generated
+          key: thumbnails-${{ hashFiles('scripts/thumbnails.py') }}-${{ steps.date.outputs.month }}-${{ github.run_id }}
+          restore-keys: thumbnails-${{ hashFiles('scripts/thumbnails.py') }}-${{ steps.date.outputs.month }}-
+      # The site is fine without new thumbnails, so a failure here only warns.
+      - name: README thumbnails
+        run: pixi run thumbnails || echo "::warning::No new README thumbnails"
+        timeout-minutes: 5
+        continue-on-error: true
       - name: Build
         run: pixi run build
         env:

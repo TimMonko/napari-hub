@@ -12,3 +12,7 @@ __pycache__/
 
 # pixi run brand (napari's brand files, from the installed packages)
 /src/brand/
+
+# pixi run thumbnails
+/public/thumbnails/
+/src/generated/

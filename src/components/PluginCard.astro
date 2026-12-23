@@ -1,15 +1,19 @@
 ---
 // One plugin in a list: what you need to decide whether to open it.
 // The data-* attributes are what the filters read (lib/finder.ts).
+// Its README's thumbnail (lib/thumbnails.ts) is at the right, so that names
+// line up whether or not there is one.
 import type { Plugin } from "../content.config";
 import { TYPE_LABELS } from "../lib/facts";
 import { cardAttributes } from "../lib/finder";
 import { href } from "../lib/paths";
+import { thumbnail } from "../lib/thumbnails";
 
 interface Props {
   plugin: Plugin;
 }
 const { plugin } = Astro.props;
+const image = thumbnail(plugin.name);
 ---
 
 <li class="card" {...cardAttributes(plugin)}>
@@ -36,6 +40,11 @@ const { plugin } = Astro.props;
       </ul>
     )}
   </div>
+  {image && (
+    <a class="thumbnail" href={href(`plugins/${plugin.name}`)} tabindex="-1" aria-hidden="true">
+      <img {...image} alt="" loading="lazy" decoding="async" />
+    </a>
+  )}
 </li>
 
 <style>
@@ -48,6 +57,33 @@ const { plugin } = Astro.props;
     gap: 0.35rem 2rem;
     padding: 1.1rem 0;
     border-top: 1px solid var(--napari-color-border);
+  }
+  .thumbnail {
+    margin-top: 0.5rem;
+  }
+  img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    max-height: 13.5rem;
+    border: 1px solid var(--napari-color-border); /* many are white to the edge */
+    border-radius: 8px;
+    background: var(--napari-color-surface);
+    object-fit: cover;
+  }
+  @media (min-width: 40rem) {
+    .card:has(img) {
+      grid-template: auto 1fr / minmax(0, 1fr) clamp(13rem, 33%, 270px);
+      align-items: start;
+    }
+    .thumbnail {
+      grid-area: 1 / 2 / span 2;
+      margin-top: 0.25rem;
+    }
+    img {
+      max-height: 10rem; /* about 16:10; taller ones are cropped */
+    }
   }
   .card[hidden] {
     display: none;

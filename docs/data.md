@@ -33,3 +33,12 @@ As a second line of defence, every page has a Content Security Policy
 (`security.csp` in `astro.config.mjs`) that only lets our own scripts run. If a
 `<script>` ever got through, the browser would refuse it. Astro lists the scripts
 in our components by itself; one added to the HTML some other way is blocked.
+
+## Thumbnails
+
+`pixi run thumbnails` makes a small picture per plugin from its README.
+[thumbnails.md](thumbnails.md) says how it chooses, for plugin authors.
+
+`dev` and `preview` make them once if there are none. `build` doesn't, so run
+`thumbnails` first if you want them, and again to pick up new plugins. Every deploy
+makes the new ones too, and keeps them between runs.

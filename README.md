@@ -24,6 +24,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | `pixi run check-pages` | Check the last build in Chromium (`pixi run browsers` downloads that, once) |
 | `pixi run hooks` | Run the lint hooks on each of your commits (once per clone) |
 | `pixi run brand` | Copy napari's colours, icons and logo into `src/brand/` (the other tasks run it) |
+| `pixi run thumbnails` | Make the plugins' thumbnails, or add new plugins' (a minute the first time, then 20 s) |
 
 ## Read more
 
@@ -34,6 +35,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | [docs/look.md](docs/look.md) | Colours, icons and the logo, and where they come from |
 | [docs/data.md](docs/data.md) | What we read from plugin-api, and how it's shown |
 | [docs/search.md](docs/search.md) | How search and the filters work |
+| [docs/thumbnails.md](docs/thumbnails.md) | For plugin authors: which README image the home page shows |
 
 ## Where things are
 
@@ -56,9 +58,12 @@ src/
     facts.ts            what we say about a plugin
     finder.ts           the filter and sort rules
     search.ts           what Pagefind indexes for a plugin
+    thumbnails.ts       a plugin's thumbnail, if it has one
   scripts/              what runs in the browser: search and filters
   styles/global.css     the one global stylesheet
   brand/                made by scripts/brand.py
+  generated/            made by scripts/thumbnails.py
+public/thumbnails/      made by scripts/thumbnails.py
 integrations/pagefind.ts  builds the search index after the pages
 scripts/                build steps and checks
 tests/                  unit tests

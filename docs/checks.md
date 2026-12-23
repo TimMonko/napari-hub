@@ -14,6 +14,7 @@
 [prek](https://prek.j178.dev) (a faster pre-commit) runs its built-in file
 checks, then:
 
+- ruff (lint and format) and pyrefly (types) on the Python in `scripts/`;
 - eslint, with the recommended rules of ESLint, typescript-eslint and
   eslint-plugin-astro;
 - knip, for files, exports and npm packages nothing uses;
@@ -22,6 +23,7 @@ checks, then:
 Each tool runs through pixi, so its version is the one in `pixi.lock` or
 `package-lock.json`. Settings are in `prek.toml`, `eslint.config.mjs`,
 `package.json` (prettier, knip).
+The Python tools' are in `scripts/pyproject.toml`.
 `pixi run format` fixes what it can, and `pixi run hooks` runs the hooks on each
 of your commits.
 

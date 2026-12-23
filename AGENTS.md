@@ -12,6 +12,10 @@ Use the pixi tasks rather than npm or astro directly: they install the packages 
   only installs what the lockfile has.
 - Run `pixi run format` after editing. Before calling a change done, run the checks in
   `docs/checks.md`, in that order.
+- Every component styles itself in a scoped `<style>`; `src/styles/global.css` is the
+  only global stylesheet.
+- A colour or an icon comes from napari-sphinx-theme's `brand/`. One the hub needs and
+  napari lacks is added there first (`docs/look.md`).
 
 ## Development
 

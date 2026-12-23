@@ -1,5 +1,8 @@
 ---
 // Every page's frame: head, header and footer.
+import "../styles/global.css";
+// The logo; a standalone SVG has no color-scheme, so it shows its light colours.
+import favicon from "../brand/logo.svg?url";
 import { pagePath } from "../lib/paths";
 
 interface Props {
@@ -30,6 +33,9 @@ const canonical = new URL(pagePath(Astro.url.pathname), Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <meta name="theme-color" content="#80d1ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#4d485c" media="(prefers-color-scheme: dark)" />
   </head>
   <body>
     <main>

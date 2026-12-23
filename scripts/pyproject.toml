@@ -1,0 +1,18 @@
+# Settings for the Python tools, kept beside the Python they check
+# (scripts/*.py). This isn't a package: pixi.toml has the environment.
+# `pixi run format` fixes and formats, `pixi run lint` and the prek hooks
+# (prek.toml) check.
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+# pyflakes and pycodestyle, import order, newer syntax, likely bugs,
+# simpler forms, ruff's own rules.
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.pyrefly]
+# Type-checks against pixi's environment, which has the packages
+# they import.
+project-includes = ["**/*.py"]

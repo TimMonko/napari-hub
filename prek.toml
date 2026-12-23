@@ -51,6 +51,28 @@ id = "trailing-whitespace"
 repo = "local"
 
 [[repos.hooks]]
+id = "ruff-check"
+name = "ruff check"
+entry = "pixi run --frozen ruff check --fix --force-exclude"
+language = "system"
+types = ["python"]
+
+[[repos.hooks]]
+id = "ruff-format"
+name = "ruff format"
+entry = "pixi run --frozen ruff format --force-exclude"
+language = "system"
+types = ["python"]
+
+[[repos.hooks]]
+id = "pyrefly"
+name = "pyrefly"
+entry = "pixi run --frozen pyrefly check -c scripts/pyproject.toml"
+language = "system"
+types = ["python"]
+pass_filenames = false
+
+[[repos.hooks]]
 id = "eslint"
 name = "eslint"
 entry = "pixi run --frozen npx --no-install eslint --fix"

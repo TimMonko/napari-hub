@@ -9,3 +9,6 @@ __pycache__/
 # pixi run build
 /dist/
 /.astro/
+
+# pixi run brand (napari's brand files, from the installed packages)
+/src/brand/

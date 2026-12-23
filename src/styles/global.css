@@ -1,0 +1,73 @@
+/* The whole site's base: napari's tokens, the page's measures, and plain
+   element styles. Everything else is scoped in its component.
+
+   Every colour is one of napari's roles (--napari-color-background,
+   -surface, -text-base, -text-muted, -border, -accent), shared with
+   napari.org through napari-sphinx-theme's brand/napari-tokens.css. Each is
+   light-dark(<light>, <dark>): the reader's OS picks, unless the theme
+   toggle set <html data-theme>. Browsers without light-dark() get light
+   mode from the tokens' own fallback. A colour the hub needs and napari
+   lacks belongs in napari-tokens.css, not here. */
+
+@import "../brand/napari-tokens.css";
+
+:root {
+  /* Header, page and footer share one centred column, at most --page wide,
+     with a gutter on small screens. */
+  --page: 72rem;
+  --gutter: max(clamp(1rem, 4vw, 3rem), calc((100% - var(--page)) / 2));
+  --measure: 72ch;
+  --radius: 6px;
+
+  font-family: system-ui, sans-serif; /* as napari.org: no web fonts */
+  line-height: 1.5;
+  color: var(--napari-color-text-base);
+  background: var(--napari-color-background);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  padding: 1.5rem var(--gutter) 3rem;
+}
+
+a {
+  color: var(--napari-color-accent);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+code,
+pre,
+kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--napari-color-accent);
+  outline-offset: 2px;
+}

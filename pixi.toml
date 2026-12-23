@@ -11,8 +11,20 @@ platforms = ["win-64", "linux-64", "osx-arm64"]
 
 [dependencies]
 nodejs = ">=22.23.4"
+python = "3.13.*"
 # Formatting and checks: `pixi run format`, `pixi run lint`, `pixi run hooks`.
+ruff = ">=0.17.8,<0.18"
+pyrefly = ">=1.5.3,<2"
 prek = ">=0.6.1,<0.7"
+
+[pypi-dependencies]
+# napari's look: colours, code colours and icons as plain files (brand/).
+# From napari-sphinx-theme#246 until it's released; `pixi update
+# napari-sphinx-theme` moves to the branch's newest commit.
+napari-sphinx-theme = { git = "https://github.com/napari/napari-sphinx-theme", branch = "brand/02-brand-folder" }
+# The napari logos: the "auto" logo (light and dark in one, light-dark())
+# from napari-resources' logos/clean-auto branch until it's released.
+napari-resources = { git = "https://github.com/napari/napari-resources", branch = "logos/clean-auto" }
 
 [activation.env]
 # Astro sends anonymous usage data from every build unless this is set.
@@ -23,11 +35,12 @@ ASTRO_TELEMETRY_DISABLED = "1"
 # again when either file changes. To add or update a package: `pixi run npm
 # install <package>`, and commit both files.
 install = { cmd = "npm ci", inputs = ["package.json", "package-lock.json"], outputs = ["node_modules/.package-lock.json"], description = "Install Astro and the other npm packages, as package-lock.json has them" }
-dev = { cmd = "npm run dev", depends-on = ["install"], description = "Serve the site with live reload" }
-build = { cmd = "npm run build", depends-on = ["install"], description = "Build dist/" }
-check = { cmd = "npm run check", depends-on = ["install"], description = "Type-check with astro check" }
+brand = { cmd = "python scripts/brand.py", description = "Copy napari's brand files and logos from the installed packages into src/brand/" }
+dev = { cmd = "npm run dev", depends-on = ["install", "brand"], description = "Serve the site with live reload" }
+build = { cmd = "npm run build", depends-on = ["install", "brand"], description = "Build dist/" }
+check = { cmd = "npm run check", depends-on = ["install", "brand"], description = "Type-check with astro check" }
 preview = { cmd = "npm run preview", depends-on = ["build"], description = "Build, then serve dist/ on http://localhost:8205" }
 serve = { cmd = "npm run preview", description = "Serve the last build on http://localhost:8205" }
-format = { cmd = "npx eslint --fix . && npx prettier --write .", depends-on = ["install"], description = "Fix and format the code: eslint and prettier" }
-lint = { cmd = "prek run --all-files", depends-on = ["install"], description = "Every hook in prek.toml on every file (file checks, eslint, knip, prettier), as CI runs it" }
+format = { cmd = "ruff check --fix . && ruff format . && npx eslint --fix . && npx prettier --write .", depends-on = ["install"], description = "Fix and format the code: ruff for Python, eslint and prettier for the rest" }
+lint = { cmd = "prek run --all-files", depends-on = ["install"], description = "Every hook in prek.toml on every file (file checks, ruff, pyrefly, eslint, knip, prettier), as CI runs it" }
 hooks = { cmd = "prek install --scope repo", depends-on = ["install"], description = "Run the prek hooks on each commit, in this clone and its worktrees (once per clone)" }

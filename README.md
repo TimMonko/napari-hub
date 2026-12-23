@@ -20,6 +20,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | `pixi run lint` | File checks, formatting, unused code |
 | `pixi run check` | Check the types |
 | `pixi run hooks` | Run the lint hooks on each of your commits (once per clone) |
+| `pixi run brand` | Copy napari's colours, icons and logo into `src/brand/` (the other tasks run it) |
 
 ## Read more
 
@@ -27,6 +28,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 |---|---|
 | [docs/checks.md](docs/checks.md) | What CI checks, and how to run it here |
 | [docs/deploying.md](docs/deploying.md) | Where the site goes, and pull request previews |
+| [docs/look.md](docs/look.md) | Colours, icons and the logo, and where they come from |
 
 ## Where things are
 
@@ -37,6 +39,9 @@ src/
   layouts/Base.astro    every page's frame
   lib/                  plain functions
     paths.ts            links that work under any base path
+  styles/global.css     the one global stylesheet
+  brand/                made by scripts/brand.py
+scripts/                build steps and checks
 astro.config.mjs        Astro's settings
 pixi.toml               the commands above, and the tools they need
 ```

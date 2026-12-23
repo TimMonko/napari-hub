@@ -20,6 +20,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | `pixi run lint` | File checks, formatting, unused code |
 | `pixi run check` | Check the types |
 | `pixi run test` | Unit tests |
+| `pixi run links` | Check the last build's internal links and sitemap |
 | `pixi run check-pages` | Check the last build in Chromium (`pixi run browsers` downloads that, once) |
 | `pixi run hooks` | Run the lint hooks on each of your commits (once per clone) |
 | `pixi run brand` | Copy napari's colours, icons and logo into `src/brand/` (the other tasks run it) |
@@ -41,6 +42,9 @@ src/
   pages/                a file per address
     index.astro         home
     plugins/[name].astro  one page per plugin
+    plugins.astro       the old hub's /plugins: goes to the home page
+    404.astro           not found, with a search for a missing plugin's name
+    robots.txt.ts       points search engines at the sitemap
     pagefind-records.json.ts  what the search index reads (deleted after the build)
     search-plugins.json.ts    names and summaries, for the header search's suggestions
   layouts/Base.astro    every page's frame

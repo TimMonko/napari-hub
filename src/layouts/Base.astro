@@ -5,17 +5,19 @@ import "../styles/global.css";
 import favicon from "../brand/logo.svg?url";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import { pagePath } from "../lib/paths";
+import { href, pagePath } from "../lib/paths";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Keep the page out of search engines (the 404 page). */
+  noindex?: boolean;
 }
 
 const { title = "napari hub", description = "Discover napari plugins" } = Astro.props;
 // HUB_NOINDEX=1 keeps a whole build out of search engines: the pull
 // request previews (.github/workflows/checks.yml).
-const noindex = process.env.HUB_NOINDEX === "1";
+const noindex = Astro.props.noindex || process.env.HUB_NOINDEX === "1";
 // Pages link without ".html"; the canonical address is the same.
 const canonical = new URL(pagePath(Astro.url.pathname), Astro.site);
 ---
@@ -35,6 +37,7 @@ const canonical = new URL(pagePath(Astro.url.pathname), Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
+    <link rel="sitemap" href={new URL(href("sitemap-index.xml"), Astro.site)} />
     <link rel="icon" href={favicon} type="image/svg+xml" />
     <meta name="theme-color" content="#80d1ff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#4d485c" media="(prefers-color-scheme: dark)" />

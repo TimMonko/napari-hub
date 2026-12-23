@@ -46,6 +46,10 @@ jobs:
       # A build that fails its own checks isn't deployed: the site stays on
       # the last good one. The scheduled run is the first to see new records, so
       # this is where they are checked.
+      - name: Internal links and sitemap
+        run: pixi run links
+        env:
+          HUB_BASE: /napari-hub/
       - name: Accessibility (axe) and behaviour
         run: pixi run check-pages
         env:

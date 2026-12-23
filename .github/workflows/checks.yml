@@ -49,6 +49,8 @@ jobs:
         run: pixi run test
       - name: Build
         run: pixi run build
+      - name: Internal links and sitemap
+        run: pixi run links
       - name: Accessibility (axe) and behaviour
         run: pixi run check-pages
         env:

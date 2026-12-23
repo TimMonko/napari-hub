@@ -147,6 +147,7 @@ for (const theme of ["light", "dark"]) {
       before: (page) => headerSearch(page, "segment"),
     });
   }
+  queue(`404 (${theme})`, "plugins/no-such-plugin", { theme });
 }
 // Each scan has its own browser context, so a few run at once; their
 // results print in the order above.
@@ -432,6 +433,7 @@ const ASSET_BUDGET = 40_000;
 for (const [name, p] of [
   ["home", ""],
   [`${plugins[0].path}`, plugins[0].path],
+  ["404", "plugins/no-such-plugin"],
 ]) {
   await behaviour(
     `${name}: the hub's CSS and JavaScript under ${ASSET_BUDGET / 1000} kB, layout shift under 0.1`,
@@ -459,6 +461,26 @@ for (const [name, p] of [
     },
   );
 }
+
+await behaviour("a missing plugin page offers a search", async () => {
+  const { page, status, close: done } = await open("plugins/napari-no-such-plugin");
+  expect(status === 404, `status ${status}`);
+  const link = await page.locator(".search-link").getAttribute("href");
+  expect(link?.endsWith("?q=napari%20no%20such%20plugin"), `link ${link}`);
+  await done();
+});
+
+await behaviour("another spelling of a plugin goes to its page", async () => {
+  const { page, close: done } = await open("plugins/Napari_Animation");
+  await page.waitForURL((u) => u.pathname === `${base}plugins/napari-animation`, { timeout: 15_000 });
+  await done();
+});
+
+await behaviour("/plugins goes to the home page with its search", async () => {
+  const { page, close: done } = await open("plugins?search=tiff");
+  await page.waitForURL((u) => u.pathname === base && u.searchParams.get("q") === "tiff", { timeout: 15_000 });
+  await done();
+});
 
 await browser.close();
 close();

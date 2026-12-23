@@ -1,0 +1,52 @@
+---
+// Not found. Another spelling of a plugin's name goes to its page; a missing
+// plugin offers a search for its name, since plugins get renamed and removed.
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/paths";
+---
+
+<Base title="Page not found | napari hub" description="This page isn't on the napari hub." noindex>
+  <section class="not-found">
+    <h1>Page not found</h1>
+    <p>There's nothing at this address on the napari hub.</p>
+    <p class="search" hidden>
+      Looking for the plugin <strong class="name"></strong>? It may have been renamed or removed:{" "}
+      <a class="search-link" href={href()}>
+        search for it
+      </a>
+      .
+    </p>
+    <p>
+      <a href={href()}>Browse all plugins</a>
+    </p>
+  </section>
+</Base>
+
+<script>
+  const name = location.pathname.match(/\/plugins\/([^/]+?)(?:\.html)?\/?$/)?.[1];
+  if (name) {
+    const plugin = decodeURIComponent(name);
+    // Napari_Foo is napari-foo, as on PyPI.
+    const folder = location.pathname.slice(0, location.pathname.lastIndexOf("/plugins/"));
+    const page = `${folder}/plugins/${plugin.replace(/[-_.]+/g, "-").toLowerCase()}`;
+    if (page !== location.pathname) {
+      fetch(page, { method: "HEAD" }).then((response) => {
+        if (response.ok) location.replace(page + location.hash);
+      });
+    }
+    const search = document.querySelector<HTMLElement>(".search")!;
+    search.querySelector(".name")!.textContent = plugin;
+    const link = search.querySelector<HTMLAnchorElement>(".search-link")!;
+    link.href = `${link.href}?q=${encodeURIComponent(plugin.replace(/[-_]/g, " "))}`;
+    search.hidden = false;
+  }
+</script>
+
+<style>
+  .not-found {
+    max-width: var(--measure);
+  }
+  h1 {
+    margin-bottom: 0.5rem;
+  }
+</style>

@@ -9,6 +9,7 @@
 | `pixi run check` | Types (`astro check`) |
 | `pixi run test` | The rules, the records loader, and our schema against plugin-api's |
 | `pixi run build` | The site builds |
+| `pixi run links` | The last build's internal links and sitemap |
 | `pixi run check-pages` | The last build in Chromium: accessibility, behaviour, weight |
 
 Every deploy checks its build too, so new records that break a page leave the
@@ -57,6 +58,12 @@ Requests to other sites are blocked, so the checks don't depend on them.
 The checks can't see everything: they run in Chromium only. Try a change to the
 home page in Firefox too, on its preview. Firefox has frozen on that page before,
 and only when the site is served under a path (`/napari-hub/`).
+
+## Links
+
+`scripts/check-links.mjs` checks that every link and asset our own pages write,
+and every sitemap address, reaches a file in `dist/`, as the host would serve it.
+Links inside READMEs are only counted.
 
 The checks of the build read `HUB_BASE` like the build does, so a build for
 `/napari-hub/` is checked under that path.

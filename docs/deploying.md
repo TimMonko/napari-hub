@@ -38,3 +38,15 @@ deploy from the `gh-pages` branch, once the first deploy has made it.
 
 Plugin pages are files like `plugins/ndevio.html`, linked without `.html`. The
 host has to serve both; GitHub Pages and Cloudflare do.
+
+Addresses people already use keep working:
+
+- `/plugins`, which the old hub linked to, goes to the home page with any search.
+- The old hub's `?search=`, `?readerFileExtensions=` and `?writerFileExtensions=`
+  still set the search and filters.
+- Another spelling of a plugin's name goes to its page: `/plugins/Napari_Foo` to
+  `/plugins/napari-foo`. The 404 page does this, as hub-lite's did.
+- At a missing plugin's address, the 404 page offers a search for its name.
+
+`sitemap-index.xml` lists the home page and every plugin page, and `robots.txt`
+points to it. Missing pages get `404.html`.

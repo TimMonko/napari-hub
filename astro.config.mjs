@@ -1,5 +1,6 @@
 // @ts-check
 // The napari hub, built with Astro: a static site from plugin-api's records.
+import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 import pagefind from "./integrations/pagefind";
 
@@ -41,5 +42,6 @@ export default defineConfig({
   // No Markdown pages, so no Shiki (its inline styles don't fit the CSP).
   // READMEs come highlighted by plugin-api (Pygments classes).
   markdown: { syntaxHighlight: false },
-  integrations: [pagefind()],
+  // The sitemap lists every page but the 404 and /plugins, which goes to the home page.
+  integrations: [pagefind(), sitemap({ filter: (page) => !/\/(404|plugins)$/.test(page.replace(/\/$/, "")) })],
 });

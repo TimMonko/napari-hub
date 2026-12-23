@@ -1,0 +1,47 @@
+---
+// The home page's plugin list. Every card is in the page, most recently
+// updated first: without JavaScript that is the page.
+import type { Plugin } from "../content.config";
+import PluginCard from "./PluginCard.astro";
+
+interface Props {
+  plugins: Plugin[];
+}
+const plugins = [...Astro.props.plugins].sort((a, b) => (b.last_updated ?? "").localeCompare(a.last_updated ?? ""));
+---
+
+<div class="finder">
+  <div class="bar">
+    <p class="count" role="status" aria-live="polite" tabindex="-1">
+      {plugins.length} plugins
+    </p>
+  </div>
+  <ol class="cards" id="plugins">
+    {plugins.map((plugin) => (
+      <PluginCard plugin={plugin} />
+    ))}
+  </ol>
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+  .count {
+    margin: 0;
+    color: var(--napari-color-text-muted);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

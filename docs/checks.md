@@ -43,11 +43,17 @@ with `pixi run browsers`; CI uses the runner's Chrome.
 
 - **Accessibility:** axe (WCAG 2.2 A and AA, and axe's best practices), in light
   and dark mode, wide and on a phone.
+- **Home page:** axe looks at the first 24 rows. They all come from one template,
+  and scanning every row took 15 s a scan.
 - **Behaviour:** what people click and type works, and no page has a script error.
 - **Weight:** a page loads at most 40 kB of our own CSS and JavaScript, and its
   layout shifts less than 0.1 while loading. Lighthouse judges the same things.
 
 Requests to other sites are blocked, so the checks don't depend on them.
+
+The checks can't see everything: they run in Chromium only. Try a change to the
+home page in Firefox too, on its preview. Firefox has frozen on that page before,
+and only when the site is served under a path (`/napari-hub/`).
 
 The checks of the build read `HUB_BASE` like the build does, so a build for
 `/napari-hub/` is checked under that path.

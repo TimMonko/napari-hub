@@ -35,6 +35,8 @@ export const pluginSchema = z.object({
   readme_html: z.string(),
 });
 
+export type Plugin = z.infer<typeof pluginSchema>;
+
 export const collections = {
   plugins: defineCollection({
     loader: pluginApiLoader({ url: PLUGIN_API_URL, dir: process.env.PLUGIN_API_RECORDS || undefined }),

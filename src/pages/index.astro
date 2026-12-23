@@ -1,5 +1,7 @@
 ---
+// The home page: every plugin (Finder).
 import { getCollection } from "astro:content";
+import Finder from "../components/Finder.astro";
 import Base from "../layouts/Base.astro";
 
 const plugins = (await getCollection("plugins")).map((entry) => entry.data);
@@ -12,6 +14,12 @@ const plugins = (await getCollection("plugins")).map((entry) => entry.data);
       {plugins.length} plugins that add readers, writers, widgets, sample data and themes to{" "}
       <a href="https://napari.org">napari</a>. <a href="https://napari.org/stable/plugins/">Write your own</a>.
     </p>
+  </section>
+  <section aria-labelledby="plugins-heading">
+    <h2 id="plugins-heading" class="visually-hidden">
+      Plugins
+    </h2>
+    <Finder plugins={plugins} />
   </section>
 </Base>
 

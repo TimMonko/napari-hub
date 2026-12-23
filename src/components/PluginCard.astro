@@ -1,0 +1,86 @@
+---
+// One plugin in a list: what you need to decide whether to open it.
+import type { Plugin } from "../content.config";
+import { TYPE_LABELS } from "../lib/facts";
+import { href } from "../lib/paths";
+
+interface Props {
+  plugin: Plugin;
+}
+const { plugin } = Astro.props;
+---
+
+<li class="card">
+  <div>
+    <h3>
+      <a href={href(`plugins/${plugin.name}`)}>{plugin.display_name}</a>
+    </h3>
+    {plugin.summary && <p class="summary">{plugin.summary}</p>}
+  </div>
+  <div class="details">
+    <p class="meta">
+      <span>{plugin.authors.join(", ") || "Unknown authors"}</span>
+      {plugin.last_updated && (
+        <span>
+          Updated <time datetime={plugin.last_updated}>{plugin.last_updated}</time>
+        </span>
+      )}
+    </p>
+    {plugin.plugin_types.length > 0 && (
+      <ul class="tags" aria-label="Plugin type">
+        {plugin.plugin_types.map((t) => (
+          <li>{TYPE_LABELS[t]}</li>
+        ))}
+      </ul>
+    )}
+  </div>
+</li>
+
+<style>
+  /* No content-visibility: auto here. Whenever the address changes, as it
+     will with each filter, Firefox measures every paragraph to decide on its
+     Reader View button (not on a site's root, "/"). Each skipped card then
+     needs its own layout, which froze the page for seconds. */
+  .card {
+    display: grid;
+    gap: 0.35rem 2rem;
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--napari-color-border);
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+  }
+  .summary {
+    margin: 0.35rem 0 0;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin: 0;
+    color: var(--napari-color-text-muted);
+    font-size: 0.875rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+  }
+  .tags li {
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--napari-color-border);
+    border-radius: 999px;
+  }
+</style>

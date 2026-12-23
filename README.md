@@ -45,6 +45,7 @@ src/
   loaders/plugin-api.ts reads those records
   lib/                  plain functions
     paths.ts            links that work under any base path
+    facts.ts            what we say about a plugin
   styles/global.css     the one global stylesheet
   brand/                made by scripts/brand.py
 scripts/                build steps and checks

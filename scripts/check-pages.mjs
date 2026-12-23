@@ -80,6 +80,9 @@ async function scan(name, p, options = {}) {
   const { page, errors, close: done } = await open(p, options);
   try {
     const builder = new AxeBuilder({ page }).withTags(TAGS);
+    // The home page's rows all come from one template: the first 24 are
+    // enough, and all 720 made each home scan take 15 s instead of 2.
+    builder.exclude("#plugins > li:nth-child(n+25)");
     const { violations } = await builder.analyze();
     return [
       ...violations.map(

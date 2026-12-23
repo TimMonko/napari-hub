@@ -1,5 +1,6 @@
 ---
 // Every page's frame: head, header and footer.
+import { pagePath } from "../lib/paths";
 
 interface Props {
   title?: string;
@@ -7,6 +8,11 @@ interface Props {
 }
 
 const { title = "napari hub", description = "Discover napari plugins" } = Astro.props;
+// HUB_NOINDEX=1 keeps a whole build out of search engines: the pull
+// request previews (.github/workflows/checks.yml).
+const noindex = process.env.HUB_NOINDEX === "1";
+// Pages link without ".html"; the canonical address is the same.
+const canonical = new URL(pagePath(Astro.url.pathname), Astro.site);
 ---
 
 <!doctype html>
@@ -16,6 +22,14 @@ const { title = "napari hub", description = "Discover napari plugins" } = Astro.
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {/* Link previews (chat, social). No og:image yet: napari-resources ships no PNG logo. */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="napari hub" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
     <main>

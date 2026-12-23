@@ -2,10 +2,14 @@ name: Checks
 
 # Lints, type-checks, tests and builds the hub, then checks the build.
 # docs/checks.md says what each does and how to run it locally.
+# A pull request's build is made for its preview address and kept as an
+# artifact, which preview.yml publishes.
 
 on:
   workflow_dispatch:
   pull_request:
+    # labeled: the label "preview" asks for a preview (preview.yml).
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 
@@ -21,6 +25,11 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+    env:
+      # A pull request is built, checked and previewed where preview.yml
+      # serves it; anything else as the live site is.
+      HUB_BASE: ${{ github.event_name == 'pull_request' && format('/napari-hub/pr-preview/pr-{0}/', github.event.number) || '/napari-hub/' }}
+      HUB_NOINDEX: ${{ github.event_name == 'pull_request' && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,3 +44,17 @@ jobs:
         run: pixi run check
       - name: Build
         run: pixi run build
+      # For preview.yml, which can't see the pull request's number.
+      - name: Note the pull request's number
+        if: github.event_name == 'pull_request'
+        env:
+          NUMBER: ${{ github.event.number }}
+        run: echo "$NUMBER" > pr-number
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: |
+            dist
+            pr-number
+          retention-days: 7

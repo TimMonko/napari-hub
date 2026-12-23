@@ -4,6 +4,8 @@ Every napari plugin in one searchable list, with a page each. It's a static site
 built with [Astro](https://astro.build) from
 [plugin-api](https://github.com/napari/plugin-api)'s records.
 
+Online, rebuilt every four hours: https://napari.org/napari-hub/
+
 ## Run it
 
 You need [pixi](https://pixi.sh). It installs everything else.
@@ -24,6 +26,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | Page | Says |
 |---|---|
 | [docs/checks.md](docs/checks.md) | What CI checks, and how to run it here |
+| [docs/deploying.md](docs/deploying.md) | Where the site goes, and pull request previews |
 
 ## Where things are
 
@@ -32,6 +35,8 @@ src/
   pages/                a file per address
     index.astro         home
   layouts/Base.astro    every page's frame
+  lib/                  plain functions
+    paths.ts            links that work under any base path
 astro.config.mjs        Astro's settings
 pixi.toml               the commands above, and the tools they need
 ```

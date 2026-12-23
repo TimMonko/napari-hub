@@ -1,0 +1,142 @@
+name: Preview
+
+# Publishes the site a pull request's Checks run built (checks.yml) at
+# https://napari.org/napari-hub/pr-preview/pr-<number>/, on the
+# gh-pages branch, and links it in a comment on the pull request.
+# pages.yml removes the previews of closed pull requests.
+#
+# This runs in the base repository with a write token, so it works for
+# pull requests from forks, but it never checks out or runs their code: it
+# only copies the static files Checks built, after making sure the build
+# belongs to the pull request it names. A preview is served from the same
+# address as the hub, so a pull request from someone without write access
+# is previewed only once someone with it has looked at its changes and
+# added the label "preview". That runs Checks again, and this after it, for
+# the commit there was at that moment. The next push needs another look.
+#
+# (workflow_run starts from the default branch's copy of this file, so a
+# change here takes effect once it's on main.)
+
+on:
+  # Never runs pull request code; checks the build belongs to the pull
+  # request it names (see above).
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Checks]
+    types: [completed]
+
+permissions: {}
+
+# A newer build of the same pull request replaces one still waiting. Pushes
+# to gh-pages from different pull requests, or from pages.yml, retry when
+# the branch moved under them.
+concurrency:
+  group: preview-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read # the Checks run's artifact
+      contents: write # gh-pages
+      pull-requests: write # the comment
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview
+          path: ${{ runner.temp }}/preview
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - id: pr
+        name: Check the build belongs to the pull request it names
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ACTOR: ${{ github.event.workflow_run.actor.login }}
+          RUN_CREATED: ${{ github.event.workflow_run.created_at }}
+        run: |
+          number=$(cat "$RUNNER_TEMP/preview/pr-number")
+          [[ "$number" =~ ^[0-9]+$ ]] || { echo "::error::not a pull request number: $number"; exit 1; }
+          read -r head state author < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" \
+            --jq '[.head.sha, .state, .user.login] | @tsv')
+          if [ "$head" != "$HEAD_SHA" ] || [ "$state" != open ]; then
+            echo "::notice::pull request $number is now at $head ($state); this build is of $HEAD_SHA"
+            exit 0
+          fi
+          can_write() {
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$1/permission" --jq .permission)" =~ ^(admin|write)$ ]]
+          }
+          # Someone who can write here added the label, and that started this run.
+          # The run's actor and commit come from GitHub: a pull request can't fake
+          # them, so a label never counts for a commit pushed after it.
+          read -r labeler labeled < <(gh api "repos/$GITHUB_REPOSITORY/issues/$number/events" --paginate --jq '.[]
+            | select(.event == "labeled" and .label.name == "preview")
+            | [.actor.login, (.created_at | fromdate)] | @tsv' | tail -1) || true
+          delay=$(($(date -d "$RUN_CREATED" +%s) - ${labeled:-0}))
+          if can_write "$author" ||
+            { [ "$labeler" = "$RUN_ACTOR" ] && [ "${delay#-}" -le 120 ] && can_write "$labeler"; }; then
+            echo "number=$number" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::no preview: $author can't write here. Look at the changes, then add the label \"preview\""
+          fi
+      - id: publish
+        if: steps.pr.outputs.number
+        name: Copy the site to gh-pages/pr-preview/pr-N/
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+          TOKEN: ${{ github.token }}
+        run: |
+          # git runs commands a .git folder's settings name, so a build with one
+          # could run its own code here, next to the token.
+          bad=$(find "$RUNNER_TEMP/preview/dist" \( -iname '.git*' -o -type l \) -print -quit)
+          [ -z "$bad" ] || { echo "::error::a site has no .git files or links: $bad"; exit 1; }
+          dir="pr-preview/pr-$NUMBER"
+          pages="$RUNNER_TEMP/gh-pages"
+          git init -q "$pages" && cd "$pages"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          remote="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          for attempt in 1 2 3 4 5; do
+            git fetch -q --depth=1 "$remote" gh-pages
+            git checkout -q --force --detach FETCH_HEAD
+            rm -rf "$dir" && mkdir -p "$dir"
+            cp -R "$RUNNER_TEMP/preview/dist/." "$dir/"
+            git add -A "$dir"
+            git diff --cached --quiet && break
+            git commit -qm "Preview pull request $NUMBER"
+            git push -q "$remote" HEAD:gh-pages && break
+            [ "$attempt" = 5 ] && exit 1
+            sleep $((RANDOM % 10 + 5))
+          done
+          echo "url=https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/$dir/" >> "$GITHUB_OUTPUT"
+      - name: Link it on the pull request
+        if: steps.publish.outputs.url
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+          URL: ${{ steps.publish.outputs.url }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          marker="<!-- napari-hub-preview -->"
+          body="$marker
+          Preview: $URL
+          <sub>Built from $HEAD_SHA; GitHub Pages takes a minute or two to serve it.</sub>"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -f body="$body" > /dev/null
+          fi
+
+      # So it can be added again for the next push. There may be none.
+      - if: steps.pr.outputs.number
+        name: Take the label off
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels/preview" > /dev/null 2>&1 || true

@@ -48,8 +48,10 @@ const image = thumbnail(plugin.name);
 </li>
 
 <style>
-  /* No content-visibility: auto here: with it, Firefox (162) takes seconds
-     to show a filter's results on the deployed site. */
+  /* No content-visibility: auto here. Whenever the address changes, as it
+     does with each filter, Firefox measures every paragraph to decide on its
+     Reader View button (not on a site's root, "/"). Each skipped card then
+     needs its own layout, which froze the page for seconds. */
   .card {
     display: grid;
     gap: 0.35rem 2rem;

@@ -42,6 +42,7 @@ src/
     index.astro         home
     plugins/[name].astro  one page per plugin
     pagefind-records.json.ts  what the search index reads (deleted after the build)
+    search-plugins.json.ts    names and summaries, for the header search's suggestions
   layouts/Base.astro    every page's frame
   components/           the pieces pages are made of; each styles itself
   content.config.ts     the fields we use from plugin-api's records

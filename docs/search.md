@@ -26,3 +26,9 @@ says which plugin each result is, so a search fetches nothing per result. The bu
 fails unless every plugin has a page, a row and a search entry.
 
 `pixi run dev` uses the last build's index, so run `pixi run build` once first.
+
+## Search in the header
+
+Every other page has the search in its header. It suggests six plugins while you
+type, and Enter opens the home page with that search, where the filters are. It
+loads nothing until someone goes to the box.

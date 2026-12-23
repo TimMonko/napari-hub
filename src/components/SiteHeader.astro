@@ -1,6 +1,8 @@
 ---
 // napari.org's navbar: the logo, the site's pages, the theme toggle.
+// The home page has its own search, so its header has none.
 import { href, pagePath } from "../lib/paths";
+import HeaderSearch from "./HeaderSearch.astro";
 import Logo from "./Logo.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
@@ -16,6 +18,7 @@ const here = pagePath(Astro.url.pathname);
     <Logo />
     napari hub
   </a>
+  {here !== href() && <HeaderSearch />}
   <nav aria-label="Site">
     {nav.map((item) => (
       <a href={item.url} aria-current={item.url === here ? "page" : undefined}>

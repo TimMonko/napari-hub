@@ -8,6 +8,8 @@ name: Checks
 on:
   workflow_dispatch:
   pull_request:
+    # labeled: the label "preview" asks for a preview (preview.yml).
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 

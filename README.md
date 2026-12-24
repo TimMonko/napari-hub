@@ -4,7 +4,7 @@ Every napari plugin in one searchable list, with a page each. It's a static site
 built with [Astro](https://astro.build) from
 [plugin-api](https://github.com/napari/plugin-api)'s records.
 
-Online, rebuilt daily: https://napari.org/napari-hub/
+Online, rebuilt every four hours: https://napari.org/napari-hub/
 
 ## Run it
 
@@ -35,6 +35,7 @@ You need [pixi](https://pixi.sh). It installs everything else.
 | [docs/look.md](docs/look.md) | Colours, icons and the logo, and where they come from |
 | [docs/data.md](docs/data.md) | What we read from plugin-api, and how it's shown |
 | [docs/search.md](docs/search.md) | How search and the filters work |
+| [docs/thumbnails.md](docs/thumbnails.md) | For plugin authors: which README image the home page shows |
 
 ## Where things are
 

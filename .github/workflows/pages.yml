@@ -10,8 +10,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Daily, for new plugins and releases.
-    - cron: 0 6 * * *
+    # Every four hours, for new plugins and releases: half an hour after
+    # plugin-api starts its own update (at :23).
+    - cron: 53 */4 * * *
 
 permissions: {}
 
@@ -61,7 +62,7 @@ jobs:
         env:
           HUB_BASE: /napari-hub/
       # A build that fails its own checks isn't deployed: the site stays on
-      # the last good one. The daily run is the first to see new records, so
+      # the last good one. The scheduled run is the first to see new records, so
       # this is where they are checked.
       - name: Internal links and sitemap
         run: pixi run links

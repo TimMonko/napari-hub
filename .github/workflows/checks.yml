@@ -47,7 +47,7 @@ jobs:
         run: pixi run check
       - name: Unit tests
         run: pixi run test
-      # The README thumbnails the daily deploy made (pages.yml), read-only,
+      # The README thumbnails the last deploy made (pages.yml), read-only,
       # so the build and its preview look like the live site.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

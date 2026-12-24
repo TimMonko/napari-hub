@@ -12,7 +12,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { Loader } from "astro/loaders";
 
-/** plugin-api's daily deploy on Cloudflare (TimMonko's fork, its own fetch),
+/** plugin-api's deploy on Cloudflare (TimMonko's fork, its own fetch),
  * until api.napari.org serves it.
  * scripts/thumbnails.py has the same default.
  */

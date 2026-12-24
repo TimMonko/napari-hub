@@ -14,6 +14,7 @@ The rule is automatic: the first README image that isn't a badge or logo by
 its address, is at least 320 x 180, not a banner or a strip, opaque (logos
 rarely are) and has something in the middle (many screenshots and GIFs start
 on an empty napari window). GIFs give the first of a few frames that has.
+docs/thumbnails.md explains it to plugin authors: keep the two the same.
 
 READMEs come from PLUGIN_API_RECORDS if set, else from the API. Addresses
 looked at and not usable are kept in src/generated/thumbnails-rejected.json.
@@ -209,15 +210,16 @@ def main() -> None:
     def make(name: str) -> dict | None:
         """The plugin's entry in the manifest, its picture written."""
         file = OUT / f"{name}.webp"
+        old = before.get(name) if file.exists() else None
         try:
             found = candidates(readme_html(name))[:TRIES]
         except (OSError, HTTPException) as error:
             print(f"{name}: {error}")
-            return before.get(name) if file.exists() else None
-        if name in before and before[name]["src"] in found and file.exists():
-            return before[name]
+            return old
         silent = None  # a server that didn't answer isn't asked again for this plugin
         for src in found:
+            if old and src == old["src"]:
+                return old
             server = src.split("/")[2]
             if src in rejected or server == silent:
                 continue

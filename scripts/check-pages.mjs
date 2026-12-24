@@ -485,6 +485,12 @@ await behaviour("a missing plugin page offers a search", async () => {
   await done();
 });
 
+await behaviour("another spelling of a plugin goes to its page", async () => {
+  const { page, close: done } = await open("plugins/Napari_Animation");
+  await page.waitForURL((u) => u.pathname === `${base}plugins/napari-animation`, { timeout: 15_000 });
+  await done();
+});
+
 await behaviour("/plugins goes to the home page with its search", async () => {
   const { page, close: done } = await open("plugins?search=tiff");
   await page.waitForURL((u) => u.pathname === base && u.searchParams.get("q") === "tiff", { timeout: 15_000 });

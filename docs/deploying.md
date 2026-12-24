@@ -8,9 +8,10 @@ where it will live:
   `https://napari.org`).
 
 `.github/workflows/pages.yml` builds the site and puts it on the `gh-pages`
-branch, which GitHub Pages serves. It runs on every push to `main`, and daily at
-06:00 UTC to pick up new plugins. Each deploy replaces the branch with a single
-commit, so it doesn't grow.
+branch, which GitHub Pages serves. It runs on every push to `main`, and every four
+hours to pick up new plugins and releases, half an hour after plugin-api starts its
+own update. GitHub may start a scheduled run late, or skip one. Each deploy replaces
+the branch with a single commit, so it doesn't grow.
 
 ## Pull request previews
 
@@ -43,6 +44,8 @@ Addresses people already use keep working:
 - `/plugins`, which the old hub linked to, goes to the home page with any search.
 - The old hub's `?search=`, `?readerFileExtensions=` and `?writerFileExtensions=`
   still set the search and filters.
+- Another spelling of a plugin's name goes to its page: `/plugins/Napari_Foo` to
+  `/plugins/napari-foo`. The 404 page does this, as hub-lite's did.
 - At a missing plugin's address, the 404 page offers a search for its name.
 
 `sitemap-index.xml` lists the home page and every plugin page, and `robots.txt`

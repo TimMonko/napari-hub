@@ -36,10 +36,9 @@ in our components by itself; one added to the HTML some other way is blocked.
 
 ## Thumbnails
 
-`pixi run thumbnails` makes a small picture per plugin from its README: the first
-image that isn't a badge, a logo or an empty napari window. Nobody picks them by
-hand.
+`pixi run thumbnails` makes a small picture per plugin from its README.
+[thumbnails.md](thumbnails.md) says how it chooses, for plugin authors.
 
 `dev` and `preview` make them once if there are none. `build` doesn't, so run
-`thumbnails` first if you want them, and again to pick up new plugins. The daily
-deploy makes them too, and keeps them between runs.
+`thumbnails` first if you want them, and again to pick up new plugins. Every deploy
+makes the new ones too, and keeps them between runs.

@@ -1,6 +1,6 @@
 ---
-// Not found. A missing plugin page offers a search for its name, since
-// plugins get renamed and removed.
+// Not found. Another spelling of a plugin's name goes to its page; a missing
+// plugin offers a search for its name, since plugins get renamed and removed.
 import Base from "../layouts/Base.astro";
 import { href } from "../lib/paths";
 ---
@@ -26,6 +26,14 @@ import { href } from "../lib/paths";
   const name = location.pathname.match(/\/plugins\/([^/]+?)(?:\.html)?\/?$/)?.[1];
   if (name) {
     const plugin = decodeURIComponent(name);
+    // Napari_Foo is napari-foo, as on PyPI.
+    const folder = location.pathname.slice(0, location.pathname.lastIndexOf("/plugins/"));
+    const page = `${folder}/plugins/${plugin.replace(/[-_.]+/g, "-").toLowerCase()}`;
+    if (page !== location.pathname) {
+      fetch(page, { method: "HEAD" }).then((response) => {
+        if (response.ok) location.replace(page + location.hash);
+      });
+    }
     const search = document.querySelector<HTMLElement>(".search")!;
     search.querySelector(".name")!.textContent = plugin;
     const link = search.querySelector<HTMLAnchorElement>(".search-link")!;

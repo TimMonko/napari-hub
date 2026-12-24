@@ -12,7 +12,7 @@
 | `pixi run links` | The last build's internal links and sitemap |
 | `pixi run check-pages` | The last build in Chromium: accessibility, behaviour, weight |
 
-The daily deploy checks its build too, so new records that break a page leave the
+Every deploy checks its build too, so new records that break a page leave the
 site on the last good build.
 
 ## Lint

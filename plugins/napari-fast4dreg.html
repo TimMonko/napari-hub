@@ -1,0 +1,642 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fast4DReg | napari hub</title><meta name="description" content="Drift and rotation correction for 4D microscopy (torch + dask + zarr)"><link rel="canonical" href="https://timmonko.github.io/napari-hub/plugins/napari-fast4dreg"><meta property="og:type" content="website"><meta property="og:site_name" content="napari hub"><meta property="og:title" content="Fast4DReg | napari hub"><meta property="og:description" content="Drift and rotation correction for 4D microscopy (torch + dask + zarr)"><meta property="og:url" content="https://timmonko.github.io/napari-hub/plugins/napari-fast4dreg"><meta name="twitter:card" content="summary"><link rel="sitemap" href="https://timmonko.github.io/napari-hub/sitemap-index.xml"><link rel="icon" href="/napari-hub/_astro/logo.CWgAlTx1.svg" type="image/svg+xml"><meta name="theme-color" content="#80d1ff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#4d485c" media="(prefers-color-scheme: dark)"><script>
+      try {
+        const t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch {
+        // Storage blocked: follow the OS.
+      }
+    </script><meta http-equiv="content-security-policy" content="default-src 'self';img-src * data:;media-src *;object-src 'none';base-uri 'self';form-action 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-mrLWJSB8c2+5Smtys4PhYGedTWOWy9M5knzXYPENluo=' 'sha256-I8e9h8QPCwL7i6Q/noFDJycojobeC+v92dHKyYMVc+k=' 'sha256-dN3+hFlQ1rod2CdMd7wBmuOmF9k9OQ9O7MqzV4LHEB4=' 'sha256-xIb/Pa7FUshAu4ihwjchYcQpyCI8eS8kt40GpOAYCz8=' 'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I=' 'sha256-kmZE/W8I1iuTnl1b3yqzv9/DQZenPngd3NjSKMQl7y0=' 'sha256-Y8t0ntteBwH+PqGKUyjWW3CAk+BNJKSoQc0xZ68FjhM=' 'sha256-0O7iB6zr9x0r6X6eWYITC9V5q+yWCGAoFvcysBGbY9Q='; style-src 'self' 'sha256-oNCAuL4tPbNDZ+JkTkulmgIyXE933kr2Xk+fDietMlM='; style-src-attr 'unsafe-inline';"><link rel="stylesheet" href="/napari-hub/_astro/_name_.CA4kDe5q.css"><link rel="stylesheet" href="/napari-hub/_astro/Base.DCewCiqh.css"></head><body><header class="site-header" data-astro-cid-fzpbxy5g><a class="site-title" href="/napari-hub/" data-astro-cid-fzpbxy5g><span class="logo" style="--size: 2rem" data-astro-cid-f7espo7c><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="824" height="824" viewBox="0 0 824 824" version="1.1" id="napari-gradient-plain-auto-svg22">
+  <defs id="napari-gradient-plain-auto-defs19"><radialGradient id="napari-gradient-plain-auto-a-3" cx="103.55" cy="103.55" fx="14.832241" fy="15.612816" r="196.89" gradientUnits="userSpaceOnUse" gradientTransform="matrix(4.9444712,0,0,4.9444712,-2.9648209e-5,1.824029e-6)">
+      <stop offset="0" stop-color="#4b475b" id="napari-gradient-plain-auto-stop4" style="stop-color:#4c425d;stop-opacity:1;"/>
+      <stop offset="0.56898302" stop-color="#4b475b" id="napari-gradient-plain-auto-stop13" style="stop-color:#75678f;stop-opacity:1;"/>
+      <stop offset="1" stop-color="#bcb5d9" id="napari-gradient-plain-auto-stop10" style="stop-color:#bab3d1;stop-opacity:1;"/>
+    </radialGradient>
+    <linearGradient id="napari-gradient-plain-auto-b-1" x1="61.343052" y1="27.19577" x2="135.23416" y2="177.1032" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0.72185568,0,0,0.73037896,-0.88729692,-1.9750596)" spreadMethod="reflect">
+      <stop offset="0" stop-color="#526a77" id="napari-gradient-plain-auto-stop2" style="stop-color:#406379;stop-opacity:1;"/>
+      <stop offset="0.54454893" stop-color="#526a77" id="napari-gradient-plain-auto-stop12" style="stop-color:#5b899a;stop-opacity:1;"/>
+      <stop offset="1" stop-color="#94d1d6" id="napari-gradient-plain-auto-stop19" style="stop-color:#72b5d1;stop-opacity:1;"/>
+    </linearGradient>
+    <radialGradient xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#napari-gradient-plain-auto-b-1" id="napari-gradient-plain-auto-radialGradient2" cx="50.519199" cy="83.665291" fx="50.519199" fy="83.665291" r="51.052189" gradientTransform="matrix(1.6300632,0.21960867,-0.16740543,1.2425806,-17.824276,-31.267664)" gradientUnits="userSpaceOnUse"/>
+    <radialGradient xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#napari-gradient-plain-auto-a-3" id="napari-gradient-plain-auto-radialGradient25" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-0.58778896,1.4487093,-2.0536813,-0.83324607,97.059234,-193.37168)" cx="122.9096" cy="-190.81799" fx="122.9096" fy="-190.81799" r="476.82007" spreadMethod="reflect"/>
+  </defs>
+  <g id="napari-gradient-plain-auto-g22">
+    <rect x="0" y="0" width="824" height="824" rx="187.33615" id="napari-gradient-plain-auto-rect20-8" style="fill:light-dark(#1f0b26, #ccb98f);fill-opacity:1;stroke-width:0.217168"/>
+    <rect x="28.308777" y="28.308777" width="767.38245" height="767.38245" rx="159.38022" id="napari-gradient-plain-auto-rect25" style="fill:url(#napari-gradient-plain-auto-radialGradient25);fill-opacity:1;stroke-width:0.202246"/>
+    <g id="napari-gradient-plain-auto-g32" transform="matrix(5.4795874,0,0,5.4795874,-10.939427,10.822515)" style="stroke-width:0.0369091">
+      <path d="M 81.380379,134.81583 C 75.450898,134.44482 69.758684,132.43166 64.5057,128.30993 59.962151,124.82767 56.168663,120.46368 53.352731,115.47965 49.841243,109.28953 46.950989,96.055764 41.509962,87.967537 38.290938,83.231525 33.578441,79.97178 29.325924,76.269996 25.500278,72.908486 20.466221,68.439417 17.635636,61.014531 13.686279,50.519993 17.530081,39.180515 21.404119,31.570982 27.852827,17.963725 42.687422,8.3605115 57.339046,12.387293 c 4.809202,1.179028 9.106944,3.884539 12.249388,7.711233 3.311041,4.095231 4.647066,9.243314 5.72897,16.221181 0.964761,5.474896 0.800378,11.357069 3.064162,16.504362 1.452202,3.04964 4.225923,4.828597 6.048453,6.004887 4.753278,3.08654 11.735982,4.240982 21.006211,3.557913 5.03999,-0.584399 10.0293,-1.192409 15.01584,0.108916 10.40979,2.738802 14.14233,8.740358 16.40271,18.639106 0.77874,3.377832 2.79575,13.960222 0.0653,23.307969 -4.28423,13.99058 -15.97813,21.68976 -21.86302,24.63674 -14.26316,6.99433 -30.222004,6.04363 -33.676738,5.73623 z" id="napari-gradient-plain-auto-path20" style="fill:#1f0b26;fill-opacity:1;stroke-width:0.0369091"/>
+      <path d="m 81.87413,129.2829 c -5.172974,-0.20596 -9.960902,-2.29901 -14.050131,-5.40222 -3.929091,-3.02523 -7.208536,-6.81091 -9.642671,-11.13118 C 55.02344,107.16053 52.024427,93.639556 46.055378,84.80172 42.621904,79.655699 37.556969,76.125414 32.970969,72.131198 29.380816,68.986217 25.181974,65.245217 22.820024,59.104875 19.346157,50.244204 23.516665,39.690577 26.341632,34.141392 31.462931,23.233855 43.463253,14.356925 55.886836,17.760468 c 3.675622,0.859571 6.968298,2.899959 9.374013,5.808838 2.178315,2.737415 3.448998,6.418768 4.559939,13.578161 0.967164,6.044424 1.032034,12.412613 3.550655,18.072748 2.178314,4.451022 5.808838,6.832646 8.03798,8.24855 5.862215,3.786956 13.987066,5.232965 24.440687,4.4365 4.39137,-0.43055 8.75821,-1.21669 13.10619,-0.06535 8.48539,2.259193 10.64393,6.597493 12.4527,14.522092 0.58989,2.555322 2.54375,12.310221 0.14522,20.512473 -3.93079,12.73524 -15.11227,19.26939 -19.04573,21.22403 -13.091842,6.42901 -28.195722,5.40193 -30.63436,5.18439 z" id="napari-gradient-plain-auto-path21" style="fill:#ccb98f;fill-opacity:1;stroke-width:0.0369091"/>
+      <path d="m 54.72507,22.124358 c 2.760141,0.635158 5.231918,2.167251 7.028693,4.356629 1.619214,1.996789 2.628499,5.082734 3.630524,11.421629 0.991649,6.499689 1.218288,13.274476 3.942749,19.350691 2.708374,5.591008 7.261044,8.546254 9.649929,10.078336 8.105718,5.135967 17.873934,5.768527 27.207145,5.148085 5.56923,-0.413887 7.77659,-1.248907 11.58137,-0.21057 6.54095,1.605737 7.86089,5.141098 9.22154,11.131187 0.42306,1.824178 2.34095,10.951367 0.21783,18.232495 -3.31528,10.6491 -12.74062,16.47062 -16.72945,18.44305 -8.71602,4.24735 -20.132397,5.3789 -28.223703,4.6979 -4.313912,-0.15576 -8.296713,-1.89126 -11.690278,-4.50184 -3.451697,-2.64837 -6.331645,-5.96796 -8.466386,-9.75885 C 59.107808,105.13608 56.122123,91.50793 49.773034,82.195011 46.179118,76.711111 40.85016,72.904696 35.977043,68.682198 32.443349,65.582971 29.020199,62.497607 27.074999,57.478401 24.317747,50.080564 27.920427,41.040705 30.400558,36.174486 30.791576,35.338977 38.823414,18.644315 54.72507,22.124358 Z" id="napari-gradient-plain-auto-path22" style="fill:url(#napari-gradient-plain-auto-radialGradient2);fill-opacity:1;stroke-width:0.0369091;stroke:none"/>
+    </g>
+  </g>
+</svg>
+</span>napari hub</a><search class="header-search" data-astro-cid-2odkx2fk><form action="/napari-hub/" method="get" data-astro-cid-2odkx2fk><label for="header-q" class="visually-hidden" data-astro-cid-2odkx2fk>Search plugins</label><input id="header-q" name="q" type="search" required autocomplete="off" spellcheck="false" placeholder="Search plugins" data-astro-cid-2odkx2fk><kbd title="Press / to search" aria-hidden="true" data-astro-cid-2odkx2fk>/</kbd></form><div class="suggestions" id="header-suggestions" role="listbox" aria-label="Plugins" hidden data-astro-cid-2odkx2fk></div><p class="visually-hidden" role="status" data-astro-cid-2odkx2fk></p></search><script type="module" src="/napari-hub/_astro/HeaderSearch.astro_astro_type_script_index_0_lang.BxHU9HHd.js"></script><nav aria-label="Site" data-astro-cid-fzpbxy5g><a href="/napari-hub/" data-astro-cid-fzpbxy5g>Browse plugins</a><a href="https://napari.org/stable/plugins/" data-astro-cid-fzpbxy5g>Plugin docs</a></nav><button type="button" class="theme-toggle" hidden data-astro-cid-l6lhmie6><svg data-for="light" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-l6lhmie6><circle cx="12" cy="12" r="4.5" fill="currentColor" data-astro-cid-l6lhmie6></circle><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-astro-cid-l6lhmie6></path></svg><svg data-for="dark" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-l6lhmie6><path d="M20.5 14.6A8.5 8.5 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1Z" fill="currentColor" data-astro-cid-l6lhmie6></path></svg><svg data-for="auto" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-l6lhmie6><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-l6lhmie6></circle><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" data-astro-cid-l6lhmie6></path></svg><span class="visually-hidden" data-astro-cid-l6lhmie6></span></button><script type="module">var e={auto:`light`,light:`dark`,dark:`auto`},t={auto:`Theme: follows your system. Switch to light`,light:`Theme: light. Switch to dark`,dark:`Theme: dark. Switch to following your system`},n=document.documentElement,r=()=>n.dataset.theme===`light`||n.dataset.theme===`dark`?n.dataset.theme:`auto`;for(let i of document.querySelectorAll(`.theme-toggle`)){let a=()=>{let e=r();i.dataset.mode=e,i.querySelector(`.visually-hidden`).textContent=t[e],i.title=t[e]};i.addEventListener(`click`,()=>{let t=e[r()];t===`auto`?delete n.dataset.theme:n.dataset.theme=t;try{t===`auto`?localStorage.removeItem(`theme`):localStorage.setItem(`theme`,t)}catch{}a()}),a(),i.hidden=!1}</script></header><main><article data-astro-cid-dvlniy4z><header data-astro-cid-dvlniy4z><h1 data-astro-cid-dvlniy4z>Fast4DReg</h1><p class="summary" data-astro-cid-dvlniy4z>Drift and rotation correction for 4D microscopy (torch + dask + zarr)</p><p class="byline" data-astro-cid-dvlniy4z>Marcel Issler</p><ul data-astro-cid-pj2lbztw><li data-astro-cid-pj2lbztw><a href="https://pypi.org/project/napari-fast4dreg/" rel="noreferrer" data-astro-cid-pj2lbztw><svg class="icon" aria-hidden="true" focusable="false" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.922 13.58v3.912L20.55 18.72l-.078.055.052.037 3.45-1.256.026-.036v-3.997l-.053-.036-.025.092z M23.621 5.618l-3.04 1.107v3.912l3.339-1.215V5.509zM23.92 13.457V9.544l-3.336 1.215v3.913zM20.47 14.71V10.8L17.17 12v3.913zM17.034 19.996v-3.912l-3.313 1.206v3.912zM17.17 16.057v3.868l3.314-1.206V14.85l-3.314 1.206zm2.093 1.882c-.367.134-.663-.074-.663-.463s.296-.814.663-.947c.365-.133.662.075.662.464s-.297.814-.662.946z M13.225 9.315l.365-.132-3.285-1.197-3.323 1.21.102.037 3.184 1.16zM20.507 10.664V6.751L17.17 7.965v3.913zM17.058 11.918V8.005l-3.302 1.202v3.912zM13.643 9.246l-3.336 1.215v3.913l3.336-1.215zM6.907 13.165l3.322 1.209v-3.913L6.907 9.252z M10.34 7.873l3.281 1.193V5.198l-3.28-1.193zM20.507 2.715L17.19 3.922v3.913l3.317-1.207zM16.95 3.903L13.724 2.73l-3.269 1.19 3.225 1.174zM15.365 4.606l-1.624.592v3.868l3.317-1.207V3.991l-1.693.615zm-.391 2.778c-.367.134-.662-.074-.662-.464s.295-.813.662-.946c.366-.133.663.074.663.464s-.297.813-.663.946z M10.229 18.41v-3.914l-3.322-1.209V17.2zM13.678 17.182v-3.913l-3.371 1.227v3.913z M13.756 17.154l3.3-1.2V12.04l-3.3 1.2zM13.678 21.217l-3.371 1.227v-3.912h-.078v3.912l-3.322-1.209v-3.913l-.053-.058-.025-.06-3.336-1.21v-3.948l.034.013 3.287 1.196.015-.078-3.261-1.187 3.26-1.187v-.109L3.876 9.62l-.307-.112 3.26-1.188v.877l.079-.055V6.769l3.257 1.185.058-.061L7.084 6.75l-.102-.037 3.24-1.179v-.083L6.854 6.677v.018l-.025.018v1.523L3.44 9.47v.02l-.025.017v4.007l-3.39 1.233v.019L0 14.784v3.995l.025.037 3.4 1.237.008-.006.007.01 3.4 1.238.008-.006.006.01 3.4 1.237.014-.009.012.01 3.45-1.256.026-.037-.078-.027zM3.493 9.563l3.257 1.185-3.257 1.187V9.562zM3.4 19.96L.078 18.752v-3.913l2.361.86.96.349v3.913zm.015-3.99L.335 14.85l-.182-.066 3.262-1.187v2.374zm3.399 5.231l-3.321-1.209v-3.912l3.321 1.209v3.912zM23.791 5.434l-3.21-1.17v2.338zM20.387 2.643l-3.24-1.18-3.27 1.19 3.247 1.182z"/></svg>
+PyPI</a></li></ul></header><div class="body" data-astro-cid-dvlniy4z><details class="facts" data-astro-cid-dvlniy4z><summary data-astro-cid-dvlniy4z>Plugin details</summary><dl data-astro-cid-pdne5ib7><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>PyPI version</dt><dd data-astro-cid-pdne5ib7><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>0.3.0</li></ul></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>Last updated</dt><dd data-astro-cid-pdne5ib7><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>2026-12-10</li></ul></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>First released</dt><dd data-astro-cid-pdne5ib7><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>2024-07-03</li></ul></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>License</dt><dd data-astro-cid-pdne5ib7><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>BSD-3-Clause</li></ul></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>Plugin type</dt><dd data-astro-cid-pdne5ib7><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>Widget</li></ul></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>Category</dt><dd data-astro-cid-pdne5ib7><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>Registration</li><li data-astro-cid-hfoeqrtz>Acquisition</li></ul></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>Python versions</dt><dd data-astro-cid-pdne5ib7><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>3.11</li><li data-astro-cid-hfoeqrtz>3.12</li><li data-astro-cid-hfoeqrtz>3.13</li></ul></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>Operating systems</dt><dd data-astro-cid-pdne5ib7><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>Windows</li><li data-astro-cid-hfoeqrtz>macOS</li><li data-astro-cid-hfoeqrtz>Linux</li></ul></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>conda-forge version</dt><dd data-astro-cid-pdne5ib7><span class="none" data-astro-cid-pdne5ib7>Unavailable</span></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>Requirements</dt><dd data-astro-cid-pdne5ib7><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>numpy&gt;=1.25</li><li data-astro-cid-hfoeqrtz>dask[array]&gt;=2025.1.0</li><li data-astro-cid-hfoeqrtz>zarr&gt;=3.0.8</li><li data-astro-cid-hfoeqrtz>torch&gt;=2.3</li><li data-astro-cid-hfoeqrtz>tifffile&gt;=2025.1.10</li><li data-astro-cid-hfoeqrtz>pandas</li><li data-astro-cid-hfoeqrtz>matplotlib</li></ul></dd></div><div data-astro-cid-pdne5ib7><dt data-astro-cid-pdne5ib7>Extras</dt><dd data-astro-cid-pdne5ib7><p class="group" data-astro-cid-pdne5ib7><code data-astro-cid-pdne5ib7>api-only</code> <span class="none" data-astro-cid-pdne5ib7>(adds nothing)</span></p><details class="group" data-astro-cid-pdne5ib7><summary data-astro-cid-pdne5ib7><code data-astro-cid-pdne5ib7>napari</code> <span class="none" data-astro-cid-pdne5ib7>(4)</span></summary><ul class="values" data-astro-cid-hfoeqrtz><li data-astro-cid-hfoeqrtz>napari</li><li data-astro-cid-hfoeqrtz>magicgui</li><li data-astro-cid-hfoeqrtz>qtpy</li><li data-astro-cid-hfoeqrtz>pyqt6</li></ul></details></dd></div></dl></details><section aria-labelledby="about" data-astro-cid-dvlniy4z><h2 id="about" class="visually-hidden" data-astro-cid-dvlniy4z>About</h2><div class="readme" data-astro-cid-mwp5pyvd><p><a href="https://github.com/Macl-I/napari-fast4dreg/raw/main/LICENSE" rel="noopener noreferrer nofollow"><img src="https://img.shields.io/pypi/l/napari-fast4dreg.svg?color=green" alt="License BSD-3"></a>
+<a href="https://pypi.org/project/napari-fast4dreg" rel="noopener noreferrer nofollow"><img src="https://img.shields.io/pypi/v/napari-fast4dreg.svg?color=green" alt="PyPI"></a>
+<a href="https://python.org" rel="noopener noreferrer nofollow"><img src="https://img.shields.io/pypi/pyversions/napari-fast4dreg.svg?color=green" alt="Python Version"></a>
+<a href="https://github.com/Macl-I/napari-fast4dreg/actions" rel="noopener noreferrer nofollow"><img src="https://github.com/Macl-I/napari-fast4dreg/workflows/tests/badge.svg" alt="tests"></a>
+<a href="https://codecov.io/gh/Macl-I/napari-fast4dreg" rel="noopener noreferrer nofollow"><img src="https://codecov.io/gh/Macl-I/napari-fast4dreg/branch/main/graph/badge.svg" alt="codecov"></a>
+<a href="https://napari-hub.org/plugins/napari-fast4dreg" rel="noopener noreferrer nofollow"><img src="https://img.shields.io/endpoint?url=https://api.napari-hub.org/shields/napari-fast4dreg" alt="napari hub"></a></p>
+<p>Drift and rotation correction for 4D (and 2D+t) microscopy, built on torch, dask and zarr: GPU-accelerated on NVIDIA, AMD and Apple Silicon, out-of-memory by design.</p>
+<p>This is a Python port of the original Fast4DReg Fiji Plugin, with added rotation correction, support for out-of-memory processing, and advanced registration options.</p>
+<p><strong>Original paper:</strong> <a href="https://journals.biologists.com/jcs/article/136/4/jcs260728/287682/Fast4DReg-fast-registration-of-4D-microscopy" rel="noopener noreferrer nofollow">Fast4DReg: fast registration of 4D microscopy</a></p>
+<hr>
+<h3 id="user-content--disclaimer">⚠️ Disclaimer</h3>
+<p><strong>For versions &gt; 0.1.0:</strong> AI was used to implement features and improvements in this package. While all changes have been tested, not all features may perform exactly as expected. If you encounter any issues or unexpected behavior, please <strong>immediately raise a GitHub PR</strong> so problems can be fixed as soon as possible. Your feedback helps improve the reliability and quality of this package.</p>
+<hr>
+<h3 id="user-content--features">✨ Features</h3>
+<ul>
+<li><strong>Multi-dimensional registration</strong>: XY and Z translation (sub-pixel) and rotation in the XY, ZX and ZY planes</li>
+<li><strong>Estimate once, resample once</strong>: all corrections are combined into one rigid transform per timepoint and applied in a single interpolation pass (no repeated blurring, far less disk I/O)</li>
+<li><strong>Seam-free tiled resampling</strong>: each output tile reads exactly the input region it needs, so large volumes are processed in bounded memory without chunk-border artefacts</li>
+<li><strong>Physical units</strong>: voxel sizes are read from OME-TIFF, ImageJ TIFF and OME-Zarr metadata (or given explicitly), so rotations are correct for anisotropic data</li>
+<li><strong>Safe rotation</strong>: ZX/ZY rotation is skipped for thin stacks, and implausible or low-confidence angles are rejected with a warning</li>
+<li><strong>GPU acceleration (torch)</strong>: NVIDIA (CUDA) or AMD (ROCm) GPUs, then Apple Silicon (MPS) or Intel Arc (XPU), then CPU; pick a specific GPU from the widget's dropdown</li>
+<li><strong>OME-Zarr output</strong>: zarr v3 / OME-Zarr 0.5 with sharding (few files, HPC friendly) and the transforms stored in the metadata</li>
+<li><strong>Multipage TIFF export</strong> (optional): an ImageJ hyperstack with one page per plane and channel that opens directly in Fiji; written plane by plane, so it works for data larger than memory</li>
+<li><strong>Flexible projection methods</strong>: Average, Max, Median, or Min projection</li>
+<li><strong>Reference modes</strong>: Relative (frame-to-frame) or First Frame correction</li>
+<li><strong>Multi-channel support</strong>: Use multiple reference channels with optional normalization</li>
+<li><strong>Progress tracking</strong>: real-time progress and ETA, non-blocking napari UI</li>
+<li><strong>Flexible axis ordering</strong>: any combination of C, T, Z, Y, X (ImageJ TZCYX, CTZYX, TZYX, ZYX, ...)</li>
+</ul>
+<h3 id="user-content-example-results">Example Results</h3>
+<p>
+
+</p>
+<h3 id="user-content-installation">Installation</h3>
+<blockquote>
+<p><strong>Upgrading from 0.2?</strong> Scripts written for 0.2 keep working unchanged. <code>register_image</code>, <code>register_image_from_file</code>, <code>fast4dreg</code> and <code>register</code> keep their 0.2 parameters, defaults, result keys and output file (one plain zarr v2 array in your axis order). The new features (OME-Zarr output, etc.) are in <code>correct_drift()</code>.
+<strong>The environment does change:</strong> 0.3 needs Python ≥ 3.11, zarr ≥ 3 and torch, and no longer uses scipy or scikit-image. The napari widget now writes OME-Zarr and has rotation correction off by default. See <a rel="noopener noreferrer nofollow">CHANGELOG.md</a>. To stay on 0.2, use <code>pip install "napari-fast4dreg&lt;0.3"</code>.</p>
+</blockquote>
+<h4 id="user-content-quick-install-with-pip">Quick Install (with pip)</h4>
+<p>You can install <code>napari-fast4dreg</code> via <a href="https://pypi.org/project/pip/" rel="noopener noreferrer nofollow">pip</a>:</p>
+<pre tabindex="0" class="highlight"><code class="language-bash"><span class="c1"># full install</span>
+pip<span class="w"> </span>install<span class="w"> </span>napari-fast4dreg
+
+<span class="c1"># api-only access (i.e. HPC) </span>
+pip<span class="w"> </span>install<span class="w"> </span>napari-fast4dreg<span class="o">[</span>api-only<span class="o">]</span>
+</code></pre>
+
+<h4 id="user-content-recommended-using-condamamba">Recommended: Using Conda/Mamba</h4>
+<p>For the best experience and easier dependency management, we recommend using <a href="https://www.anaconda.com/download" rel="noopener noreferrer nofollow">Anaconda</a> or <a href="https://github.com/conda-forge/miniforge" rel="noopener noreferrer nofollow">Miniforge/Mambaforge</a>:</p>
+<ol>
+<li>
+<p><strong>Install Conda/Mamba</strong> (if not already installed):</p>
+<ul>
+<li>Download and install <a href="https://github.com/conda-forge/miniforge" rel="noopener noreferrer nofollow">Miniforge</a> (recommended, includes mamba)</li>
+<li>Or download <a href="https://www.anaconda.com/download" rel="noopener noreferrer nofollow">Anaconda</a> / <a href="https://docs.conda.io/en/latest/miniconda.html" rel="noopener noreferrer nofollow">Miniconda</a></li>
+</ul>
+</li>
+<li>
+<p><strong>Create a new environment</strong>:</p>
+<pre tabindex="0" class="highlight"><code class="language-bash">conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>napari-env<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.12
+conda<span class="w"> </span>activate<span class="w"> </span>napari-env
+</code></pre>
+
+<p>Or with mamba (faster):</p>
+<pre tabindex="0" class="highlight"><code class="language-bash">mamba<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>napari-env<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.12
+mamba<span class="w"> </span>activate<span class="w"> </span>napari-env
+</code></pre>
+
+</li>
+<li>
+<p><strong>Install napari and the plugin</strong>:</p>
+<pre tabindex="0" class="highlight"><code class="language-bash">pip<span class="w"> </span>install<span class="w"> </span>napari<span class="o">[</span>all<span class="o">]</span><span class="w"> </span>napari-fast4dreg
+</code></pre>
+
+</li>
+<li>
+<p><strong>Launch napari</strong>:</p>
+<pre tabindex="0" class="highlight"><code class="language-bash">napari
+</code></pre>
+
+</li>
+</ol>
+<h4 id="user-content-from-source-for-development">From Source (for development)</h4>
+<pre tabindex="0" class="highlight"><code class="language-bash">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/COSC-Lab/napari-fast4dreg.git
+<span class="nb">cd</span><span class="w"> </span>napari-fast4dreg
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+</code></pre>
+
+<h4 id="user-content-gpu-acceleration-torch">GPU acceleration (torch)</h4>
+<p>napari-fast4dreg requires Python ≥ 3.11 and uses <a href="https://pytorch.org" rel="noopener noreferrer nofollow">PyTorch</a> for estimation and resampling. <strong>Which GPU is used depends on the torch build you install</strong>; <code>pip install napari-fast4dreg</code> pulls the default wheel for your platform:</p>
+<table>
+<thead>
+<tr>
+<th>Hardware</th>
+<th>How to install torch</th>
+<th>Device</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NVIDIA GPU</td>
+<td><code>pip install torch --index-url https://download.pytorch.org/whl/cu128</code> (or the CUDA version matching your driver)</td>
+<td><code>cuda:N</code></td>
+</tr>
+<tr>
+<td>AMD GPU (Linux)</td>
+<td><code>pip install torch --index-url https://download.pytorch.org/whl/rocm6.3</code> (see pytorch.org for the current ROCm version)</td>
+<td><code>cuda:N</code></td>
+</tr>
+<tr>
+<td>Apple Silicon</td>
+<td>default wheel (<code>pip install torch</code>)</td>
+<td><code>mps</code></td>
+</tr>
+<tr>
+<td>Intel Arc</td>
+<td><code>pip install torch --index-url https://download.pytorch.org/whl/xpu</code></td>
+<td><code>xpu:N</code></td>
+</tr>
+<tr>
+<td>no GPU</td>
+<td>default wheel</td>
+<td><code>cpu</code></td>
+</tr>
+</tbody>
+</table>
+<p>Install torch first, then <code>pip install napari-fast4dreg</code>.</p>
+<p>Device selection (<code>device="auto"</code>): NVIDIA/AMD first (the GPU with the most free memory), then Apple MPS / Intel XPU, then CPU. Each device runs a quick self-test; operations a device lacks fall back to CPU (estimation) or to a portable kernel (resampling). Override with <code>device="cuda:1"</code> (API), the <strong>Compute device</strong> dropdown (widget), <code>set_device("cuda:1")</code> (default for later runs), or the <code>FAST4DREG_DEVICE</code> environment variable; they take precedence in that order.</p>
+<pre tabindex="0" class="highlight"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">napari_fast4dreg</span><span class="w"> </span><span class="kn">import</span> <span class="n">list_devices</span><span class="p">,</span> <span class="n">set_device</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">list_devices</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">label</span><span class="p">)</span>    <span class="c1"># e.g. "cuda:0 GPU 0: NVIDIA RTX 5000 Ada (32 GB) [cuda:0]", ..., "cpu CPU (16 threads) [cpu]"</span>
+<span class="n">set_device</span><span class="p">(</span><span class="s2">"cuda:0"</span><span class="p">)</span>
+</code></pre>
+
+<h3 id="user-content-usage">Usage</h3>
+<p><strong>New to Fast4DReg?</strong> Follow the step-by-step <a rel="noopener noreferrer nofollow">TUTORIAL.md</a>, with screenshots, on the example data in this repository.</p>
+<h4 id="user-content-quick-start">Quick Start</h4>
+<ol>
+<li>
+<p><strong>Load your image</strong>: Drag and drop your image (or use the test image from this repository) into napari. Don't worry about file size—napari uses dask internally to handle even the largest images.</p>
+</li>
+<li>
+<p><strong>Open the plugin</strong>: choose <strong>Fast4DReg</strong> in the napari <strong>Plugins</strong> menu.</p>
+</li>
+<li>
+<p><strong>Configure settings</strong>:</p>
+<ul>
+<li>
+<p><strong>Image Layer</strong>: Select your image from the dropdown menu</p>
+</li>
+<li>
+<p><strong>Reference Channel(s)</strong>: Specify which channel(s) to use for drift detection</p>
+<ul>
+<li>Single channel: <code>0</code> (first channel), <code>1</code> (second channel), etc.</li>
+<li>Multiple channels: <code>0,3,5</code> or <code>0 3 5</code> (comma or space-separated, sums channels)</li>
+<li>Example: For a nuclear signal in channel 1, enter <code>1</code></li>
+</ul>
+</li>
+<li>
+<p><strong>Balance brightness of reference channels</strong>: Enable this when using multiple reference channels with different intensity ranges (each is scaled to 0–1 before summing)</p>
+</li>
+<li>
+<p><strong>Projection for drift</strong>: drift is measured on 2D projections of each 3D stack (top view for X/Y, side view for Z); this sets how the stack is flattened:</p>
+<ul>
+<li><code>Average</code> - mean intensity (default, robust)</li>
+<li><code>Max</code> - maximum intensity (sparse bright objects)</li>
+<li><code>Median</code> - median intensity (noisy data, slower)</li>
+<li><code>Min</code> - minimum intensity</li>
+</ul>
+</li>
+<li>
+<p><strong>Axis order (T, C, Z, Y, X)</strong>: one letter per image dimension, in napari's order (T = time, C = channel, Z = depth, Y/X = image plane):</p>
+<ul>
+<li><code>CTZYX</code> - Channels, Time, Z, Y, X (default, 5D)</li>
+<li><code>TZCYX</code> - ImageJ hyperstack order</li>
+<li><code>TZYX</code> - Time, Z, Y, X (4D, single channel)</li>
+<li><code>ZYX</code> - Z, Y, X (3D, single timepoint + channel)</li>
+<li><code>ZCYX</code> - Z, Channels, Y, X</li>
+<li><code>CYX</code> - Channels, Y, X (2D, single timepoint)</li>
+<li><code>TYX</code> - 2D time-lapse (no Z: Z drift correction and ZX/ZY rotation are skipped with a message)</li>
+<li>Any other combination works! Missing dimensions (C, T, Z) are automatically added as singletons</li>
+</ul>
+</li>
+<li>
+<p><strong>Compare each frame with</strong>:</p>
+<ul>
+<li><em>Previous frame (drift adds up)</em> - frame-to-frame comparison, best when the sample changes over time (default; API: <code>reference_mode="relative"</code>)</li>
+<li><em>First frame</em> - every frame against frame 0, no accumulation; best when the sample looks the same throughout (API: <code>"first_frame"</code>)</li>
+</ul>
+</li>
+<li>
+<p><strong>Voxel size: z-step, pixel y, pixel x</strong>: physical size of one voxel, same unit for all three (e.g. µm), e.g. <code>2, 0.5, 0.5</code>; prefilled from the layer scale. Only needed for tilt (ZX/ZY) rotation when the z-step differs from the pixel size.</p>
+</li>
+<li>
+<p><strong>Output Directory</strong>: Specify where to save results and temporary files</p>
+</li>
+<li>
+<p><strong>Align channels instead of timepoints</strong>: for channels that are offset from each other (e.g. two cameras): the channels are aligned to the reference channel instead of the timepoints to each other</p>
+</li>
+<li>
+<p><strong>Corrections</strong>: Select which corrections to apply:</p>
+<ul>
+<li>☑ <strong>XY Drift Correction</strong> - Lateral drift</li>
+<li>☑ <strong>Z Drift Correction</strong> - Axial drift</li>
+<li>☐ <strong>Rotation Correction</strong> - off by default; tick the planes to correct: <em>XY</em> (turning in the image plane), <em>ZX</em> / <em>ZY</em> (tilt). Tilt is skipped for stacks with fewer z-slices than <em>Min z-slices for tilt</em> (default 16), and angles above <em>Max rotation between frames</em> are rejected</li>
+<li>☐ <strong>Crop Output</strong> - cut away the empty borders the correction shifts in</li>
+<li>☑ <strong>Export drift table and plot</strong> - save the drift per frame (CSV), transforms (JSON) and a plot (PNG)</li>
+<li>☐ <strong>Also save as multipage TIFF (Fiji)</strong> - also save the result as <code>&lt;layer&gt;_registered.tif</code>, an ImageJ hyperstack that opens directly in Fiji</li>
+</ul>
+</li>
+<li>
+<p><strong>Compute device (GPU / CPU)</strong>: <em>Auto</em> or a specific GPU/CPU (use <em>Refresh devices</em> after plugging in an eGPU)</p>
+</li>
+<li>
+<p><strong>Processing</strong>: <em>In tiles</em> (default; fastest, works for data larger than memory), <em>Whole 3D stacks</em>, or <em>Auto</em> (whole stacks if they fit in memory)</p>
+</li>
+</ul>
+<p>Hover over any entry for an explanation.</p>
+</li>
+<li>
+<p><strong>Check the status line</strong>: before you run, it already tells you what is wrong or will be skipped for the selected layer, e.g. <em>"Cannot run: Invalid axis order 'TZYX' for this image: the image has 3 dimensions…"</em> or <em>"Note: Z drift correction skipped: the data has no Z axis (axis order 'TYX')…"</em>. Hover over it for the full text.</p>
+</li>
+<li>
+<p><strong>Run</strong>: Click the "Run Registration" button and monitor progress with real-time ETA. Problems found while running (e.g. implausible rotation estimates) pop up as napari notifications and are printed to the console.</p>
+</li>
+<li>
+<p><strong>Results</strong>: The registered image will be automatically added to the napari viewer and saved to your output directory</p>
+</li>
+</ol>
+<h4 id="user-content-advanced-features">Advanced Features</h4>
+<h5 id="user-content-multi-channel-reference">Multi-Channel Reference</h5>
+<p>Use multiple channels for more robust drift detection:</p>
+<ul>
+<li>Enter channels as comma-separated values: <code>0,2,4</code></li>
+<li>Enable "Balance brightness of reference channels" if channels have greatly different brightness ranges.</li>
+<li>The plugin will sum (or normalize+sum) the specified channels before drift detection</li>
+</ul>
+<h5 id="user-content-progress-tracking">Progress Tracking</h5>
+<p>The plugin provides detailed progress updates:</p>
+<ul>
+<li><strong>Live progress</strong>: per-pass progress (reading, estimation, resampling)</li>
+<li><strong>Real-time ETA</strong>: Estimated time remaining</li>
+<li><strong>Completion report</strong>: Total processing time displayed when finished</li>
+<li><strong>Non-blocking UI</strong>: Continue using napari while processing runs in the background</li>
+</ul>
+<h5 id="user-content-projection-methods">Projection Methods</h5>
+<p>Different projection types are optimized for different data:</p>
+<ul>
+<li><strong>Average</strong>: Best for uniform samples, reduces noise</li>
+<li><strong>Max</strong>: Highlights bright features, good for sparse structures</li>
+<li><strong>Median</strong>: Robust to outliers, good for noisy data</li>
+<li><strong>Min</strong>: Highlights dark features, i.e. brightfield</li>
+</ul>
+<h5 id="user-content-reference-modes">Reference Modes</h5>
+<ul>
+<li><strong>Relative</strong> (default): Compares consecutive frames (t → t+1 → t+2...). Best for continuous drift.</li>
+<li><strong>First Frame</strong>: Compares all frames to t=0. Best for periodic or intermittent drift.</li>
+</ul>
+<h4 id="user-content-programmatic-api-no-gui">Programmatic API (No GUI)</h4>
+<p>Fast4DReg can be integrated into your workflows without the napari GUI using the programmatic API. There are two entry points with the same parameters:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>correct_drift()</code> (new in 0.3)</th>
+<th><code>register_image()</code> (0.2 API)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output file</td>
+<td>OME-Zarr 0.5 (TCZYX, voxel size in metadata)</td>
+<td>one plain zarr v2 array in your axis order, as in 0.2</td>
+</tr>
+<tr>
+<td><code>correct_rotation</code> default</td>
+<td><code>False</code></td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td>Drift table and plot</td>
+<td>written</td>
+<td>not written (<code>export_data=True</code> to write them)</td>
+</tr>
+<tr>
+<td>Result drift keys</td>
+<td>always all five</td>
+<td>only for the corrections that ran, as in 0.2</td>
+</tr>
+</tbody>
+</table>
+<p>Both run the same 0.3 engine and accept every option, so <code>register_image(..., output_format="ome-zarr")</code> is the same as <code>correct_drift(..., correct_rotation=True)</code>. <code>register_image_from_file</code> / <code>correct_drift_from_file</code> load a file first; <code>fast4dreg</code> and <code>register</code> are aliases of <code>register_image</code>, as in 0.2.</p>
+<pre tabindex="0" class="highlight"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">napari_fast4dreg</span><span class="w"> </span><span class="kn">import</span> <span class="n">correct_drift</span>
+
+<span class="c1"># Load your image (CTZYX format)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"my_timelapse.npy"</span><span class="p">)</span>  <span class="c1"># Shape: (C, T, Z, Y, X)</span>
+
+<span class="c1"># Run registration</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">correct_drift</span><span class="p">(</span>
+    <span class="n">image</span><span class="p">,</span>
+    <span class="n">ref_channel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">voxel_size</span><span class="o">=</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span>   <span class="c1"># z, y, x (e.g. micrometer)</span>
+    <span class="n">correct_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">correct_z</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">correct_rotation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>        <span class="c1"># off by default in correct_drift</span>
+    <span class="n">output_dir</span><span class="o">=</span><span class="s2">"./results"</span>
+<span class="p">)</span>
+
+<span class="c1"># Access results</span>
+<span class="n">registered</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s1">'registered_image'</span><span class="p">]</span>
+<span class="n">xy_drift</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s1">'xy_drift'</span><span class="p">]</span>
+<span class="n">z_drift</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s1">'z_drift'</span><span class="p">]</span>
+</code></pre>
+
+<p><strong>Or load directly from file:</strong></p>
+<pre tabindex="0" class="highlight"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">napari_fast4dreg</span><span class="w"> </span><span class="kn">import</span> <span class="n">correct_drift_from_file</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">correct_drift_from_file</span><span class="p">(</span>
+    <span class="s2">"my_image.tif"</span><span class="p">,</span>
+    <span class="n">axis_order</span><span class="o">=</span><span class="s2">"TZCYX"</span><span class="p">,</span>  <span class="c1"># ImageJ format</span>
+    <span class="n">ref_channel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">output_dir</span><span class="o">=</span><span class="s2">"./results"</span>
+<span class="p">)</span>
+</code></pre>
+
+<p><strong>With progress tracking:</strong></p>
+<pre tabindex="0" class="highlight"><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">show_progress</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Progress: </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">correct_drift</span><span class="p">(</span>
+    <span class="n">image</span><span class="p">,</span>
+    <span class="n">ref_channel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">progress_callback</span><span class="o">=</span><span class="n">show_progress</span><span class="p">,</span>
+    <span class="n">output_dir</span><span class="o">=</span><span class="s2">"./results"</span>
+<span class="p">)</span>
+</code></pre>
+
+<p><strong>Advanced options:</strong></p>
+<pre tabindex="0" class="highlight"><code class="language-python"><span class="n">result</span> <span class="o">=</span> <span class="n">correct_drift</span><span class="p">(</span>
+    <span class="n">image</span><span class="p">,</span>
+    <span class="n">ref_channel</span><span class="o">=</span><span class="s2">"0,3,5"</span><span class="p">,</span>  <span class="c1"># Multi-channel reference</span>
+    <span class="n">normalize_channels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">projection_type</span><span class="o">=</span><span class="s1">'max'</span><span class="p">,</span>
+    <span class="n">reference_mode</span><span class="o">=</span><span class="s1">'first_frame'</span><span class="p">,</span>
+    <span class="n">correct_rotation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">rotation_planes</span><span class="o">=</span><span class="p">(</span><span class="s2">"xy"</span><span class="p">,),</span>  <span class="c1"># only in-plane rotation</span>
+    <span class="n">max_rotation_deg</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>     <span class="c1"># reject larger per-step angles</span>
+    <span class="n">device</span><span class="o">=</span><span class="s2">"cuda:1"</span><span class="p">,</span>          <span class="c1"># or "auto", "mps", "cpu"</span>
+    <span class="n">keep_temp_files</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>     <span class="c1"># Keep temporary files</span>
+    <span class="n">export_tiff</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>         <span class="c1"># also write registered.tif (ImageJ hyperstack)</span>
+    <span class="n">return_drifts</span><span class="o">=</span><span class="kc">True</span>        <span class="c1"># Include drift data in result</span>
+<span class="p">)</span>
+</code></pre>
+
+<p>See <code>examples_api_usage.py</code> for more examples of programmatic usage.</p>
+<h3 id="user-content-output-files">Output Files</h3>
+<p>Written to the output directory (<code>&lt;name&gt;</code> is <code>registered</code> for the API, <code>&lt;layer&gt;_registered</code> in the widget). This is the <code>correct_drift</code> / widget output; <code>register_image</code> (0.2 API) writes only <code>registered.zarr</code>, in the 0.2 layout (last item).</p>
+<ul>
+<li><strong><code>&lt;name&gt;.zarr/</code></strong>: the registered image as OME-Zarr 0.5 (zarr v3), array <code>0</code>, axes <strong>t, c, z, y, x</strong> with the voxel size in the metadata
+<ul>
+<li>sharded by output tile (one whole volume, or chunk-wise tiles of ≤ 512 MiB as float32, flat for thin stacks), Blosc/zstd compressed; each tile is written once, as soon as it is resampled</li>
+<li>open with <code>da.from_zarr("results/registered.zarr", component="0")</code>, napari-ome-zarr, or any OME-Zarr 0.5 reader</li>
+<li>it is also returned as <code>result["registered_image"]</code>, a dask array in your input axis order</li>
+<li>the drift matrices and run parameters are stored under the <code>fast4dreg</code> attribute</li>
+<li><code>output_format="legacy"</code> (the <code>register_image</code> default) writes the 0.2 layout instead: one plain zarr <strong>v2</strong> array in your input axis order, readable with zarr 2 and 3 (<code>zarr.open("results/registered.zarr")</code>); chunks are the output tiles, Blosc/lz4 compressed, axis names in the <code>_ARRAY_DIMENSIONS</code> attribute</li>
+</ul>
+</li>
+<li><strong><code>&lt;name&gt;_drifts.csv</code></strong>: per-frame corrections: <code>x-drift</code>, <code>y-drift</code>, <code>z-drift</code> (pixels), <code>rotation-xy</code>, <code>rotation-zx</code>, <code>rotation-zy</code> (degrees) and the confidence of each estimate</li>
+<li><strong><code>&lt;name&gt;_transforms.json</code></strong>: one 4×4 drift matrix per frame (physical units, zyx order; <code>registered(p) = raw_t(A_t @ p)</code>)</li>
+<li><strong><code>&lt;name&gt;_drift_analysis.png</code></strong>: 4-panel plot of all corrections</li>
+<li><strong><code>&lt;name&gt;.tif</code></strong> (with <code>export_tiff=True</code>, widget: <em>Also save as multipage TIFF</em>): the registered image as a multipage ImageJ hyperstack in <strong>TZCYX</strong> order, one page per z-plane and channel, with the voxel size as ImageJ calibration. It opens directly in Fiji/ImageJ. It is written from the zarr output one z-slab at a time, so it works for data larger than memory. It is uncompressed, so it needs as much disk space as the raw image. Files over 4 GB use ImageJ's large-file layout, which Fiji, tifffile and napari read. ImageJ only stores uint8, uint16, int16 and float32; other types are saved as float32, with a note.</li>
+<li><strong><code>&lt;name&gt;_tmp/</code></strong>: staged input and projections while running; removed at the end unless <code>keep_temp_files=True</code></li>
+</ul>
+<h3 id="user-content-performance-tips">Performance Tips</h3>
+<ul>
+<li><strong>Disk</strong>: the input is staged once and the output written once; use a fast local or parallel filesystem (SSD/NVMe, or GPFS scratch on HPC) for the output directory.</li>
+<li><strong>Memory</strong> (<code>memory_mode</code>, widget: <em>Processing</em>): processing is chunk-wise by default. The input is read in blocks of about <code>max_tile_mb</code> (default 512 MiB, lowered automatically, down to 32 MiB, when the free memory cannot hold two such tasks at once), projections are built block by block, and each output tile is written as soon as it is done. No step holds a whole volume or a whole plane, so stacks larger than RAM work, deep or wide, at roughly <code>workers × ~6 × max_tile_mb</code> plus about 1.5 GiB. It is also the fastest mode: tiles keep all cores busy even with few timepoints (on a 16-core node, 3–7× faster than whole volumes for stacks of 3 × 4–6 GiB, equal for small stacks). <code>memory_mode="whole"</code> processes one whole volume per task; <code>"auto"</code> uses whole volumes when they fit in the free memory and restarts chunk-wise after an out-of-memory error. The mode used is in the status line and in <code>result["memory_mode"]</code>.</li>
+<li><strong>Large planes</strong>: when a projection is bigger than one tile, drift is measured coarse to fine (a ≤ 2048 px preview, then a few full-resolution patches), so it is never loaded whole.</li>
+<li><strong>Input chunks</strong>: uncompressed TIFF and <code>.npy</code> are memory-mapped, so any region is read directly. Other inputs are read in their own chunks; if those are very large (e.g. one 16k × 16k compressed TIFF page), each is read whole once and a warning says so.</li>
+<li><strong>Multi-channel reference</strong>: Enable normalization when channels have vastly different intensities</li>
+<li><strong>Projection method</strong>: Try Max projection for sparse/bright features, Median for noisy data</li>
+<li><strong>Reference mode</strong>: Use "First Frame" if drift is periodic or intermittent</li>
+<li><strong>Rotation</strong>: only enable it when the sample actually rotates; give the voxel size for anisotropic data.</li>
+<li><strong>Temporary files</strong>: about 1× the input size (compressed) in <code>&lt;name&gt;_tmp/</code></li>
+</ul>
+<h3 id="user-content-messages-and-troubleshooting">Messages and Troubleshooting</h3>
+<p>Fast4DReg checks your settings against the data <strong>before</strong> reading it and tells you what to change. The same checks run in the widget and the API.</p>
+<p><strong>Errors</strong>: the run does not start (the widget shows an error notification; the API raises <code>ValueError</code> / <code>FileNotFoundError</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Message starts with</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Invalid axis order 'TZYX' for this image: the image has 3 dimensions…</code></td>
+<td>One letter per dimension. The message lists suitable orders for the number of dimensions.</td>
+</tr>
+<tr>
+<td><code>Invalid axis order 'TZDC': unknown letter(s) D</code> / <code>…appears more than once</code> / <code>…has no X</code></td>
+<td>Use only C, T, Z, Y, X, each once; Y and X are required.</td>
+</tr>
+<tr>
+<td><code>Reference channel(s) [2] do not exist…</code></td>
+<td>Valid channels are listed. With a single channel and no <code>C</code> in the axis order, the hint says you may have to add C.</td>
+</tr>
+<tr>
+<td><code>Rotation correction is switched on, but no rotation plane is selected</code></td>
+<td>Tick XY, ZX or ZY (or pass <code>rotation_planes=</code>), or switch rotation off.</td>
+</tr>
+<tr>
+<td><code>Voxel size must be three positive numbers in z, y, x order</code></td>
+<td>e.g. <code>2.0, 0.5, 0.5</code>.</td>
+</tr>
+<tr>
+<td><code>Device 'cuda' is not available on this computer…</code></td>
+<td>Lists the available devices and how to install a GPU build of PyTorch; use <code>auto</code>.</td>
+</tr>
+<tr>
+<td><code>The output folder … is not writable</code> / <code>…is a file, not a folder</code></td>
+<td>Choose another output directory.</td>
+</tr>
+<tr>
+<td><code>The image is boolean (a mask)</code> / <code>Unsupported pixel type</code></td>
+<td>Register an intensity image (integer or float).</td>
+</tr>
+<tr>
+<td><code>Layer '…' is an RGB image</code></td>
+<td>Split the RGB layer into channels first.</td>
+</tr>
+<tr>
+<td><code>No output region is valid for every frame…</code></td>
+<td>Cropping is impossible because the drift is larger than the image; run without <em>Crop Output</em> and inspect the drift table.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Warnings</strong>: the run continues, but something you asked for is skipped or changed. They appear in the widget status line and as notifications, are sent to <code>progress_callback</code> as <code>"Warning: …"</code>, are raised as <code>Fast4DRegWarning</code>, and are listed in <code>result["notes"]</code>:</p>
+<ul>
+<li><strong>Z drift correction skipped</strong>: the data has no Z axis (e.g. axis order <code>TYX</code>) or only one plane.</li>
+<li><strong>ZX/ZY rotation skipped</strong>: no Z axis, or fewer z-planes than <code>min_axial_planes</code> (default 16). Rotating a thin stack in ZX/ZY pushes the data out of the volume, so it is never attempted.</li>
+<li><strong>No voxel size given</strong>: ZX/ZY rotation assumes cubic voxels.</li>
+<li><strong>Single timepoint</strong>: nothing to align; check that the time axis is not labelled Z or C.</li>
+<li><strong>Reference channel empty or uniform in some frames</strong>: their drift cannot be measured and is treated as 0; check <code>ref_channel</code> and the axis order.</li>
+<li><strong>Rotation estimates rejected</strong>: angles above <code>max_rotation_deg</code> per frame or with low confidence are set to 0. This usually means the sample does not rotate.</li>
+<li><strong>No correction enabled</strong> or <strong>Normalize channels with one reference channel</strong>: the setting has no effect.</li>
+</ul>
+<p>To turn warnings into errors in a script, use <code>warnings.simplefilter("error", napari_fast4dreg.Fast4DRegWarning)</code>.</p>
+<h3 id="user-content-recent-updates">Recent Updates</h3>
+<h4 id="user-content-030">0.3.0</h4>
+<p>The full changelog is in <a rel="noopener noreferrer nofollow">CHANGELOG.md</a>.</p>
+<p><strong>Scripts written for 0.2 keep working.</strong> <code>register_image</code>, <code>register_image_from_file</code>, <code>fast4dreg</code> and <code>register</code> keep the 0.2 behaviour, enforced by tests:</p>
+<ul>
+<li>the same parameters, in the same order, with the same defaults (including <code>correct_rotation=True</code>);</li>
+<li>the same result keys;</li>
+<li>the same output file: <code>registered.zarr</code>, one plain zarr v2 array in your axis order.</li>
+</ul>
+<p>The new defaults (OME-Zarr output, rotation off, drift table and plot) are in the new <code>correct_drift()</code>.</p>
+<p>What changes for everyone (environment, not code):</p>
+<ul>
+<li><strong>Python ≥ 3.11</strong> (was ≥ 3.8)</li>
+<li><strong>zarr ≥ 3</strong> and <strong>torch</strong> are required (see the table below)</li>
+<li>Temporary files live in <code>&lt;name&gt;_tmp/</code> instead of <code>tmp_data_1.zarr</code> / <code>tmp_data_2.zarr</code> (only visible with <code>keep_temp_files=True</code>)</li>
+<li>Results can differ from 0.2 by sub-pixel amounts (new resampling engine), and more where the 0.2 bugs listed under <em>Fixes</em> applied</li>
+<li><strong>Widget:</strong> writes OME-Zarr (<code>&lt;layer&gt;_registered.zarr</code>, array <code>0</code>, TCZYX), and <em>Correct rotation</em> is off by default</li>
+</ul>
+<p>Dependencies:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>0.2</th>
+<th>0.3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Added</td>
+<td></td>
+<td><code>torch&gt;=2.3</code>, <code>tifffile&gt;=2025.1.10</code></td>
+</tr>
+<tr>
+<td>Raised minimum</td>
+<td><code>numpy</code>, <code>zarr</code>, <code>dask</code> (any version)</td>
+<td><code>numpy&gt;=1.25</code>, <code>zarr&gt;=3.0.8</code>, <code>dask[array]&gt;=2025.1.0</code></td>
+</tr>
+<tr>
+<td>Removed</td>
+<td><code>scikit-image</code>, <code>scipy</code>, <code>tqdm</code> (and the optional <code>pyclesperanto</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td>Kept</td>
+<td><code>pandas</code>, <code>matplotlib</code></td>
+<td><code>pandas</code>, <code>matplotlib</code></td>
+</tr>
+</tbody>
+</table>
+<p>On a GPU machine, install the torch build that matches your driver first (see <em>GPU acceleration</em>).</p>
+<p>Speed and memory, compared with 0.2. Measured on a VSC Mindwell CPU node (16 cores, 64 GB RAM), best of 2 runs, XY + Z drift, and XY/ZY rotation for <em>deep</em>. 0.3 ran chunk-wise with <code>max_tile_mb=64</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Dataset (T × Z × Y × X)</th>
+<th>0.2 time / peak RAM</th>
+<th>0.3 time / peak RAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>organoid example</td>
+<td>2.7 s / 1.8 GiB</td>
+<td>2.1 s / 1.8 GiB</td>
+</tr>
+<tr>
+<td>20 × 64 × 1024 × 1024</td>
+<td>12.7 s / 7.7 GiB</td>
+<td>10.6 s / 7.7 GiB</td>
+</tr>
+<tr>
+<td>deep: 3 × 256 × 2048 × 2048, with rotation</td>
+<td>194 s / 13.2 GiB</td>
+<td>40 s / 7.9 GiB (<strong>4.9× faster</strong>)</td>
+</tr>
+<tr>
+<td>wide: 3 × 6 × 16384 × 16384</td>
+<td>280 s / 19.5 GiB</td>
+<td>41 s / 6.2 GiB (<strong>6.8× faster</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>Because processing is chunk-wise, 0.3 also completed <em>deep</em> and <em>wide</em> inside a 4 GB Slurm memory limit, smaller than one float32 volume (peak 3.0–3.5 GiB).</p>
+<p>Also unchanged: the <code>_fast4Dreg_functions</code> helpers (including <code>translate_z_stack</code>), <code>set_gpu_acceleration</code> and <code>get_gpu_info</code>. All new parameters are optional keywords.</p>
+<p>Fixes:</p>
+<ul>
+<li>Rotation in ZX/ZY was measured on a patch no wider than the number of z-planes, producing random angles (e.g. −161°) on thin stacks and emptying timepoints. It is now measured on the whole projection in physical units, skipped for thin stacks, and implausible angles are rejected.</li>
+<li>ZY rotation was applied in the wrong direction (CPU path); XY/Z drift and XY rotation were applied in the wrong direction on the pyclesperanto GPU path.</li>
+<li>Crop swapped the X and Y limits (wrong for non-square images).</li>
+<li>The returned <code>registered_image</code> pointed at deleted temporary files.</li>
+<li>Drift plots were written to the current working directory; X/Y plot labels were swapped.</li>
+</ul>
+<p>New:</p>
+<ul>
+<li><code>correct_drift()</code> / <code>correct_drift_from_file()</code>: the 0.3 entry points. They write OME-Zarr 0.5, have rotation off, and export the drift table and plot. <code>output_format=</code> chooses between OME-Zarr and the 0.2 layout in either API</li>
+<li>One transform per timepoint, single resampling pass, seam-free tiling, sub-pixel translation</li>
+<li>Out-of-memory processing: fully chunk-wise by default, with bounded memory for deep and wide stacks and all cores busy (<code>max_tile_mb</code>, <code>tile_shape</code>); whole volumes optional (<code>memory_mode="whole"</code> / <code>"auto"</code>)</li>
+<li>torch backend for NVIDIA/AMD/Apple/Intel GPUs with device dropdown; <code>list_devices()</code>, <code>set_device()</code></li>
+<li>Voxel size from file metadata, <code>voxel_size=</code> parameter</li>
+<li>Multipage ImageJ TIFF export (<code>export_tiff=True</code>; widget checkbox <em>Also save as multipage TIFF (Fiji)</em>), written plane by plane for data larger than memory</li>
+<li>Step-by-step <a rel="noopener noreferrer nofollow">TUTORIAL.md</a> with screenshots</li>
+<li>Synthetic round-trip test suite and VSC (Slurm) validation scripts in <code>vsc/</code></li>
+<li>Clear error and warning messages (see <em>Messages and Troubleshooting</em>): settings are checked before any data is read, skipped corrections (e.g. Z correction without a Z axis) are reported instead of silently ignored, and the widget shows problems in its status line before you run</li>
+</ul>
+<h4 id="user-content-enhanced-features-2024-2026">Enhanced Features (2024-2026)</h4>
+<ul>
+<li>✨ <strong>Programmatic API</strong>: Complete API for workflow integration without napari GUI
+<ul>
+<li><code>register_image()</code> function for direct Python access</li>
+<li><code>register_image_from_file()</code> for loading and registering in one step</li>
+<li>Progress callbacks, drift data export, and full parameter control</li>
+<li>See <code>API_REFERENCE.md</code> and <code>examples_api_usage.py</code> for details</li>
+</ul>
+</li>
+<li>✨ <strong>Zarr-based storage</strong>: Replaced NPY stacks and TIFF output with Zarr for better performance
+<ul>
+<li>Optimized chunking (1, 1, Z, Y, X) for multi-channel images</li>
+<li>Built-in compression reduces storage by 2-3×</li>
+<li>Faster random access for individual channels/timepoints</li>
+<li>Final output saved as <code>registered.zarr</code> instead of TIFF</li>
+</ul>
+</li>
+<li>✨ <strong>Multi-channel reference support</strong>: Use multiple channels (e.g., <code>0,3,5</code>) with optional normalization</li>
+<li>✨ <strong>Flexible projection methods</strong>: Choose between Average, Max, Median, or Min projection</li>
+<li>✨ <strong>Reference mode options</strong>: Select Relative (frame-to-frame) or First Frame correction</li>
+<li>✨ <strong>Fine-grained progress tracking</strong>: 23 detailed steps with real-time ETA and completion time</li>
+<li>✨ <strong>Thread-based execution</strong>: Non-blocking UI allows continued napari interaction during processing</li>
+<li>✨ <strong>Enhanced UI</strong>: Single unified widget with all controls in one place</li>
+<li>✨ <strong>Improved compatibility</strong>: npe2-compatible plugin architecture</li>
+</ul>
+<h3 id="user-content-roadmap--future-enhancements">Roadmap / Future Enhancements</h3>
+<ul>
+<li>[x] <s>Implement Zarr storage as alternative to NPY stacks</s> ✅ (Completed 2026)</li>
+<li>[ ] <s>Test alternative affine transform functions (SimpleITK, OpenCV)</s> (Postponed: bottleneck is read-write speed, not transform functions)</li>
+<li>[x] <s>Add CUDA support for GPU acceleration</s> ✅ (torch backend, 0.3.0)</li>
+<li>[ ] Add drift prediction/interpolation for missing frames</li>
+</ul>
+<h3 id="user-content-contributing">Contributing</h3>
+<p>Contributions are very welcome! Please feel free to:</p>
+<ul>
+<li>Submit bug reports and feature requests via <a href="https://github.com/COSC-Lab/napari-fast4dreg/issues" rel="noopener noreferrer nofollow">GitHub Issues</a></li>
+<li>Submit pull requests with enhancements</li>
+<li>Contact: <a href="mailto:marcel.issler@kuleuven.be" rel="noopener noreferrer nofollow">marcel.issler@kuleuven.be</a></li>
+</ul>
+<h3 id="user-content-credit">Credit</h3>
+<p>This <a href="https://github.com/napari/napari" rel="noopener noreferrer nofollow">napari</a> plugin was generated with <a href="https://github.com/audreyr/cookiecutter" rel="noopener noreferrer nofollow">Cookiecutter</a> using <a href="https://github.com/napari" rel="noopener noreferrer nofollow">@napari</a>'s <a href="https://github.com/napari/cookiecutter-napari-plugin" rel="noopener noreferrer nofollow">cookiecutter-napari-plugin</a> template.</p>
+<h3 id="user-content-license">License</h3>
+<p>Distributed under the terms of the <a href="http://opensource.org/licenses/BSD-3-Clause" rel="noopener noreferrer nofollow">BSD-3</a> license,
+"napari-fast4dreg" is free and open source software</p>
+<h3 id="user-content-issues">Issues</h3>
+<p>If you encounter any problems, please [file an issue] along with a detailed description.</p>
+</div></section></div></article></main><footer class="site-footer" data-astro-cid-nns7i3if><nav aria-label="napari community" data-astro-cid-nns7i3if><a href="https://napari.org" title="napari.org" data-astro-cid-nns7i3if><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 824 824" xmlns="http://www.w3.org/2000/svg" ><path class="silhouette" d="M 113.3,188.39 C 105.13385,187.87904 97.294474,185.1065 90.06,179.43 83.80257,174.6342 78.578135,168.62405 74.7,161.76 69.863938,153.23489 65.883447,135.00919 58.39,123.87 53.956723,117.3475 47.466618,112.85815 41.61,107.76 36.341276,103.1305 29.408316,96.975635 25.51,86.75 20.070899,72.2968 25.364629,56.679938 30.7,46.2 39.581235,27.459928 60.011612,14.23427 80.19,19.78 c 6.623293,1.623772 12.542186,5.349832 16.87,10.62 4.56,5.64 6.4,12.73 7.89,22.34 1.32868,7.54009 1.10229,15.641087 4.22,22.73 2,4.2 5.82,6.65 8.33,8.27 6.54627,4.250824 16.16294,5.84073 28.93,4.9 6.94113,-0.804841 13.81247,-1.642201 20.68,0.15 14.33648,3.77191 19.47697,12.03733 22.59,25.67 1.07249,4.65199 3.85034,19.22617 0.09,32.1 -5.90028,19.26799 -22.00527,29.87139 -30.11,33.93 -19.6434,9.63269 -41.6221,8.32337 -46.38,7.9 z" style="stroke-width:1.00006;stroke-dasharray:none;fill-opacity:1;fill:currentColor" transform="matrix(3.9787542,0,0,3.9787542,-15.801455,-2e-6)" /></svg>
+<span data-astro-cid-nns7i3if>napari</span></a><a href="https://napari-hub.org" title="napari hub" data-astro-cid-nns7i3if><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 487 512" fill="none" xmlns="http://www.w3.org/2000/svg" ><circle cx="243.036" cy="256" r="85.3333" fill="currentColor" stroke="currentColor" stroke-width="56.8889" ></circle><circle cx="243.036" cy="42.6667" r="42.6667" fill="currentColor"></circle><circle cx="243.036" cy="469.333" r="42.6667" fill="currentColor"></circle><path d="M243.036 28.4444L243.036 142.222" stroke="currentColor" stroke-width="56.8889" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M243.036 369.778L243.036 483.556" stroke="currentColor" stroke-width="56.8889" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="58.2838" cy="149.333" r="42.6667" transform="rotate(-60 58.2838 149.333)" fill="currentColor" ></circle><circle cx="427.788" cy="362.667" r="42.6667" transform="rotate(-60 427.788 362.667)" fill="currentColor" ></circle><path d="M45.967 142.222L144.501 199.111" stroke="currentColor" stroke-width="56.8889" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M341.57 312.889L440.105 369.778" stroke="currentColor" stroke-width="56.8889" stroke-linecap="round" stroke-linejoin="round" ></path><circle cx="58.2838" cy="362.667" r="42.6667" transform="rotate(-120 58.2838 362.667)" fill="currentColor" ></circle><circle cx="427.788" cy="149.333" r="42.6667" transform="rotate(-120 427.788 149.333)" fill="currentColor" ></circle><path d="M45.967 369.778L144.501 312.889" stroke="currentColor" stroke-width="56.8889" stroke-linecap="round" stroke-linejoin="round" ></path><path d="M341.57 199.111L440.105 142.222" stroke="currentColor" stroke-width="56.8889" stroke-linecap="round" stroke-linejoin="round" ></path></svg>
+<span data-astro-cid-nns7i3if>Plugins</span></a><a href="https://github.com/napari/napari" title="GitHub" data-astro-cid-nns7i3if><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" ><path d="M7 0.173252C3.1325 0.173252 0 3.3075 0 7.17325C0 10.2667 2.0055 12.8899 4.78625 13.8145C5.13625 13.8804 5.26458 13.664 5.26458 13.4779C5.26458 13.3117 5.25875 12.8713 5.25583 12.2879C3.30867 12.7103 2.898 11.3488 2.898 11.3488C2.5795 10.5408 2.11925 10.325 2.11925 10.325C1.48517 9.891 2.16825 9.89975 2.16825 9.89975C2.87117 9.94875 3.24042 10.6208 3.24042 10.6208C3.86458 11.6912 4.879 11.382 5.27917 11.2029C5.34217 10.7503 5.52242 10.4417 5.7225 10.2667C4.16792 10.0917 2.534 9.48967 2.534 6.8075C2.534 6.04334 2.80525 5.41917 3.25442 4.92917C3.17567 4.75242 2.93942 4.04075 3.31567 3.0765C3.31567 3.0765 3.90192 2.88867 5.24067 3.794C5.80067 3.63825 6.39567 3.56125 6.99067 3.55775C7.58567 3.56125 8.18067 3.63825 8.74067 3.794C10.0707 2.88867 10.6569 3.0765 10.6569 3.0765C11.0332 4.04075 10.7969 4.75242 10.7269 4.92917C11.1732 5.41917 11.4444 6.04334 11.4444 6.8075C11.4444 9.49667 9.80817 10.0888 8.25067 10.2608C8.49567 10.4708 8.72317 10.9002 8.72317 11.5558C8.72317 12.4927 8.71442 13.2452 8.71442 13.4727C8.71442 13.6564 8.83692 13.8752 9.19567 13.8052C11.9962 12.887 14 10.262 14 7.17325C14 3.3075 10.8657 0.173252 7 0.173252Z" fill="currentColor" ></path></svg>
+<span data-astro-cid-nns7i3if>Code</span></a><a href="https://bsky.app/profile/napari.org" title="Bluesky" data-astro-cid-nns7i3if><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 600 530" fill="none" xmlns="http://www.w3.org/2000/svg" ><path d="m135.72 44.03c66.496 49.921 138.02 151.14 164.28 205.46 26.262-54.316 97.782-155.54 164.28-205.46 47.98-36.021 125.72-63.892 125.72 24.795 0 17.712-10.155 148.79-16.111 170.07-20.703 73.984-96.144 92.854-163.25 81.433 117.3 19.964 147.14 86.092 82.697 152.22-122.39 125.59-175.91-31.511-189.63-71.766-2.514-7.3797-3.6904-10.832-3.7077-7.8964-0.0174-2.9357-1.1937 0.51669-3.7077 7.8964-13.714 40.255-67.233 197.36-189.63 71.766-64.444-66.128-34.605-132.26 82.697-152.22-67.108 11.421-142.55-7.4491-163.25-81.433-5.9562-21.282-16.111-152.36-16.111-170.07 0-88.687 77.742-60.816 125.72-24.795z" fill="currentColor" ></path></svg>
+<span data-astro-cid-nns7i3if>Bluesky</span></a><a href="https://www.linkedin.com/company/napari" title="LinkedIn" data-astro-cid-nns7i3if><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" ><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 4.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" fill="currentColor" ></path></svg>
+<span data-astro-cid-nns7i3if>LinkedIn</span></a><a href="https://forum.image.sc/tag/napari" title="image.sc" data-astro-cid-nns7i3if><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" ><path d="M12.9987 4.65361V2.01143C12.9987 2.00512 12.9936 2 12.9873 2H6.95296C6.94665 2 6.94153 2.00512 6.94153 2.01143V8.04571C6.94153 8.05203 6.94665 8.05714 6.95296 8.05714H10.9701" stroke="currentColor" stroke-width="2.34286" ></path><path d="M6.94153 15.3464V17.9886C6.94153 17.9949 6.94665 18 6.95296 18H12.9873C12.9936 18 12.9987 17.9949 12.9987 17.9886V11.9543C12.9987 11.948 12.9936 11.9429 12.9873 11.9429H8.9701" stroke="currentColor" stroke-width="2.34286" ></path><path d="M16.1145 9.9496L18.4027 8.62852C18.4082 8.62536 18.4101 8.61837 18.4069 8.6129L15.3898 3.38706C15.3866 3.38159 15.3796 3.37972 15.3742 3.38288L10.1483 6.40002C10.1429 6.40317 10.141 6.41016 10.1441 6.41563L12.1527 9.89458" stroke="currentColor" stroke-width="2.34286" ></path><path d="M3.82577 10.0503L1.53758 11.3714C1.53211 11.3745 1.53024 11.3815 1.5334 11.387L4.55054 16.6128C4.5537 16.6183 4.56069 16.6202 4.56615 16.617L9.792 13.5999C9.79746 13.5967 9.79934 13.5897 9.79618 13.5842L7.78761 10.1053" stroke="currentColor" stroke-width="2.34286" ></path><path d="M13.086 15.2962L15.3742 16.6173C15.3796 16.6205 15.3866 16.6186 15.3898 16.6131L18.4069 11.3873C18.4101 11.3818 18.4082 11.3748 18.4027 11.3717L13.1769 8.35456C13.1714 8.35141 13.1644 8.35328 13.1613 8.35875L11.1527 11.8377" stroke="currentColor" stroke-width="2.34286" ></path><path d="M6.85434 4.70397L4.56614 3.38288C4.56068 3.37973 4.55369 3.3816 4.55053 3.38707L1.53339 8.61291C1.53023 8.61838 1.53211 8.62537 1.53757 8.62852L6.76342 11.6457C6.76888 11.6488 6.77587 11.647 6.77903 11.6415L8.7876 8.16254" stroke="currentColor" stroke-width="2.34286" ></path></svg>
+<span data-astro-cid-nns7i3if>Forum</span></a><a href="https://napari.zulipchat.com" title="Zulip" data-astro-cid-nns7i3if><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" ><path d="M15.178 2.39267C15.178 3.19867 14.816 3.91467 14.2647 4.34867L8.90869 9.13133C8.80935 9.21667 8.68002 9.07933 8.75202 8.96467L10.716 5.03133C10.7714 4.92133 10.7 4.786 10.5867 4.786H2.96802C1.78802 4.786 0.822021 3.70933 0.822021 2.39267C0.822021 1.07733 1.78802 3.09431e-07 2.96802 3.09431e-07H13.032C14.212 -0.000666357 15.178 1.076 15.178 2.39267ZM2.96802 16H13.032C14.212 16 15.178 14.9227 15.178 13.6067C15.178 12.2907 14.212 11.2133 13.032 11.2133H5.41335C5.30002 11.2133 5.22869 11.0787 5.28402 10.9687L7.24802 7.03533C7.32002 6.92067 7.19069 6.78333 7.09135 6.86867L1.73602 11.6507C1.18402 12.084 0.822688 12.8007 0.822688 13.6067C0.822688 14.9227 1.78802 16 2.96802 16Z" fill="currentColor" ></path></svg>
+<span data-astro-cid-nns7i3if>Chat</span></a></nav><p data-astro-cid-nns7i3if>Plugin data from the napari plugin API.</p></footer></body></html>

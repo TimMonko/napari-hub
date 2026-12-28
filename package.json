@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "pagefind": "^1.6.0"
   },
   "devDependencies": {
@@ -26,13 +26,13 @@
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
-    "globals": "^17.15.0",
-    "knip": "^6.56.0",
-    "playwright": "^1.66.0",
+    "globals": "^17.15.1",
+    "knip": "^6.57.0",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   },
   "overrides": {

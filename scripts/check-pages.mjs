@@ -491,11 +491,13 @@ await behaviour("another spelling of a plugin goes to its page", async () => {
   await done();
 });
 
-await behaviour("/plugins goes to the home page with its search", async () => {
-  const { page, close: done } = await open("plugins?search=tiff");
-  await page.waitForURL((u) => u.pathname === base && u.searchParams.get("q") === "tiff", { timeout: 15_000 });
-  await done();
-});
+for (const address of ["plugins", "plugins/"]) {
+  await behaviour(`/${address} goes to the home page with its search`, async () => {
+    const { page, close: done } = await open(`${address}?search=tiff`);
+    await page.waitForURL((u) => u.pathname === base && u.searchParams.get("q") === "tiff", { timeout: 15_000 });
+    await done();
+  });
+}
 
 await browser.close();
 close();

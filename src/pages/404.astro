@@ -23,6 +23,9 @@ import { href } from "../lib/paths";
 </Base>
 
 <script>
+  // "/plugins/": the host only knows /plugins, which goes to the home page.
+  if (location.pathname.endsWith("/plugins/")) location.replace(location.pathname.slice(0, -1) + location.search);
+
   const name = location.pathname.match(/\/plugins\/([^/]+?)(?:\.html)?\/?$/)?.[1];
   if (name) {
     const plugin = decodeURIComponent(name);

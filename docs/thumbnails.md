@@ -26,7 +26,7 @@ Put the picture you want first in your README, then release a new version on PyP
 the hub reads the README of your newest release. It should show up within a day.
 
 If you replace an image but keep its address, the hub keeps the picture it made
-before. Give the new file another name.
+before for up to a month. Give the new file another name to see it sooner.
 
 ## No picture?
 

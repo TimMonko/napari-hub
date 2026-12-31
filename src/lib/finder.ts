@@ -189,7 +189,7 @@ export function readState(params: URLSearchParams): FinderState {
   state.format = normalizeFormat(params.get("format") ?? "");
   const mode = params.get("formatMode");
   if (isFormatMode(mode)) state.formatMode = mode;
-  // napari hub's older names, which plugin pages and old links use.
+  // napari hub's older names, which old links use.
   const reader = params.get("readerFileExtensions");
   const writer = params.get("writerFileExtensions");
   if (reader) [state.format, state.formatMode] = [normalizeFormat(reader), "reads"];

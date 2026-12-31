@@ -25,8 +25,8 @@ Every pull request gets its own copy of the site, linked in a comment:
 3. The next deploy removes the previews of closed pull requests.
 
 A preview is served from the hub's own address, so it could do anything the hub
-can. For a pull request from someone without write access, somebody who has it
-looks at the changes first, then adds the label `preview`. That runs Checks again,
+can. For a pull request from someone without write access, or from a branch on
+anybody else's fork, somebody who has it looks at the changes first, then adds the label `preview`. That runs Checks again,
 previews that commit and takes the label off, so each new push needs another look.
 
 GitHub runs `preview.yml` from `main`, so a change to it works only once merged.

@@ -91,6 +91,10 @@ async function suggest() {
   } catch (error) {
     // Offline, or the index failed to load: Enter still opens the home page.
     console.error(error);
+    if (input.value.trim() === term) {
+      options = [];
+      status.textContent = "Search isn't available right now.";
+    }
     show(false);
   }
 }
@@ -104,7 +108,11 @@ input.addEventListener("focus", () => {
   load();
   if (options.length && input.value.trim()) show(true);
 });
-input.addEventListener("input", suggest);
+// Until the new results are in, Enter must not open one of the old.
+input.addEventListener("input", () => {
+  highlight(-1);
+  suggest();
+});
 
 input.addEventListener("keydown", (event) => {
   if (event.isComposing) return;

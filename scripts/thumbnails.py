@@ -30,9 +30,12 @@ import os
 import re
 import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPException
 from pathlib import Path
+from queue import Empty, SimpleQueue
+from threading import Thread
 from typing import cast
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -144,6 +147,29 @@ def download(src: str) -> bytes | None:
         raise
 
 
+def within(
+    seconds: float, get: Callable[[str], bytes | None], src: str
+) -> bytes | None:
+    """get(src), or a TimeoutError. A server that sends its headers bit by bit gets
+    past urlopen's own timeout; the thread left waiting for it ends with the script."""
+    answers: SimpleQueue[bytes | Exception | None] = SimpleQueue()
+
+    def run() -> None:
+        try:
+            answers.put(get(src))
+        except Exception as error:
+            answers.put(error)
+
+    Thread(target=run, daemon=True).start()
+    try:
+        answer = answers.get(timeout=seconds)
+    except Empty:
+        raise TimeoutError(src) from None
+    if isinstance(answer, Exception):
+        raise answer
+    return answer
+
+
 def is_empty(middle: Image.Image) -> bool:
     """Whether an image's middle is an empty napari window.
 
@@ -224,7 +250,7 @@ def main() -> None:
             if src in rejected or server == silent:
                 continue
             try:
-                data = download(src)
+                data = within(TIMEOUT + 5, download, src)
             except (OSError, HTTPException):
                 unanswered.append(src)  # asked again next time
                 silent = server

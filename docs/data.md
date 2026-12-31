@@ -33,6 +33,8 @@ As a second line of defence, every page has a Content Security Policy
 (`security.csp` in `astro.config.mjs`) that only lets our own scripts run. If a
 `<script>` ever got through, the browser would refuse it. Astro lists the scripts
 in our components by itself; one added to the HTML some other way is blocked.
+To add one from another site, such as analytics, allow it in `security.csp` first:
+its address in `scriptDirective`, and a `connect-src` for where it sends data.
 
 ## Thumbnails
 

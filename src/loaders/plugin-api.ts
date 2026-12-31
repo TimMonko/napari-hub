@@ -62,6 +62,8 @@ export function pluginApiLoader({ url, dir, concurrency = 16, timeout = 30_000, 
     load: async ({ store, logger, parseData, generateDigest }) => {
       const started = performance.now();
       const cards = (await read("plugins.json")) as Card[];
+      // An empty hub would pass every other check, and be deployed.
+      if (!Array.isArray(cards) || !cards.length) throw new Error(`${dir ?? url} lists no plugins`);
       const entries: { id: string; data: Record<string, unknown>; digest: string }[] = [];
       let next = 0;
       const worker = async () => {

@@ -13,8 +13,6 @@ type JsonSchema = {
   type?: string | string[];
   anyOf?: JsonSchema[];
   $ref?: string;
-  enum?: unknown[];
-  items?: JsonSchema;
   properties?: Record<string, JsonSchema>;
 };
 
@@ -45,7 +43,9 @@ test("every field the site uses accepts what plugin-api sends", async () => {
       [...sent].filter((t) => !accepted.has(t)),
       `"${field}": plugin-api sends types the site rejects`,
     ).toEqual([]);
-    const theirItems = theirs[field].items?.enum;
-    if (theirItems) expect(schema.items?.enum, `"${field}": item values`).toEqual(expect.arrayContaining(theirItems));
   }
 }, 30_000); // fetches over the network, sometimes on a cold start
+
+test("a plugin type the site doesn't know is left out", () => {
+  expect(pluginSchema.shape.plugin_types.parse(["reader", "new_type"])).toEqual(["reader"]);
+});

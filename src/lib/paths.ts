@@ -11,5 +11,5 @@ export function href(path = ""): string {
 
 /** A built page's address as the site links to it: "/plugins/ndevio.html" -> "/plugins/ndevio", "/index.html" -> "/". */
 export function pagePath(pathname: string): string {
-  return pathname.replace(/(index)?\.html$/, "");
+  return pathname.replace(/(\/index)?\.html$/, (_, index) => (index ? "/" : ""));
 }

@@ -12,6 +12,12 @@ const PLUGIN_API_URL = process.env.PLUGIN_API_URL || DEFAULT_API_URL;
 
 const date = z.iso.date().nullable();
 
+// plugin-api can add a value to a fixed list at any time (its docs/v1.md), so one
+// the site has no words for is left out instead of stopping the build.
+const PLUGIN_TYPES = ["reader", "writer", "widget", "sample_data", "theme"] as const;
+type PluginType = (typeof PLUGIN_TYPES)[number];
+const isPluginType = (value: string): value is PluginType => (PLUGIN_TYPES as readonly string[]).includes(value);
+
 export const pluginSchema = z.object({
   name: z.string(),
   display_name: z.string(),
@@ -22,10 +28,10 @@ export const pluginSchema = z.object({
   authors: z.array(z.string()),
   license: z.string().nullable(),
   links: z.array(z.object({ label: z.string(), url: z.url(), kind: z.string() })),
-  plugin_types: z.array(z.enum(["reader", "writer", "widget", "sample_data", "theme"])),
+  plugin_types: z.array(z.string()).transform((types) => types.filter(isPluginType)),
   categories: z.array(z.string()),
   python_versions: z.array(z.string()),
-  operating_systems: z.array(z.enum(["Windows", "macOS", "Linux"])),
+  operating_systems: z.array(z.string()),
   read_formats: z.array(z.string()),
   write_formats: z.array(z.string()),
   requirements: z.array(z.string()),

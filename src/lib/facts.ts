@@ -30,7 +30,7 @@ export interface Fact {
 const one = (value: string | null | undefined): string[] => (value ? [value] : []);
 
 const FACTS: Fact[] = [
-  { label: "PyPI version", values: (p) => [p.version], fallback: "Unknown" },
+  { label: "PyPI version", values: (p) => one(p.version), fallback: "Unknown" },
   {
     label: "Last updated",
     values: (p) => one(p.last_updated),

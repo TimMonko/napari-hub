@@ -26,7 +26,7 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
 
 <div class="finder">
   <search class="search">
-    <form role="search" class="search-form">
+    <form class="search-form">
       <label for="q" class="visually-hidden">
         Search plugins
       </label>
@@ -41,9 +41,8 @@ const pythonVersions = [...new Set(plugins.flatMap((p) => p.python_versions))].s
         autocomplete="off"
         spellcheck="false"
         placeholder="Search plugins: a task, method, author…"
-        aria-describedby="search-hint"
       />
-      <kbd id="search-hint" class="hint" title="Press / to search">
+      <kbd class="hint" title="Press / to search" aria-hidden="true">
         /
       </kbd>
     </form>

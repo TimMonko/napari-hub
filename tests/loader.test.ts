@@ -76,6 +76,14 @@ describe("pluginApiLoader", () => {
     expect(down).toHaveBeenCalledTimes(3);
   });
 
+  test.each([[[]], [{ error: "x" }]])("fails on a list without plugins: %j", async (list) => {
+    vi.stubGlobal(
+      "fetch",
+      fakeFetch(() => Response.json(list)),
+    );
+    await expect(load()).rejects.toThrow("lists no plugins");
+  });
+
   test("a failed load leaves the store as it was", async () => {
     vi.stubGlobal(
       "fetch",

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://timmonko.github.io/napari-hub/sitemap-index.xml
